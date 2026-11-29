@@ -1,5 +1,7 @@
 # Guion en cola — 2026-11-24 #2: PlayStation iba a ser de Nintendo
 
+> **descartado (truco repetido: PlayStation nació del acuerdo roto con Nintendo; ya salió el 2026-11-07, "PlayStation existe porque Nintendo traicionó a Sony")** — revisado 2026-11-29.
+
 Categoría: videojuegos famosos con un secreto.
 Fórmula de gancho: **iba a ser otra cosa**.
 

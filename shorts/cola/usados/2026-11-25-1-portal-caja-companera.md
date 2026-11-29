@@ -1,5 +1,7 @@
 # Guion en cola — 2026-11-25 #1: Portal te hizo querer a una caja
 
+> **descartado (variedad: es de la serie "el juego te ayuda/engaña en secreto" y en los últimos 7 días ya hubo 4 — Max Payne, The Last of Us, Assassin's Creed, Fortnite; máximo 1 por semana)** — revisado 2026-11-29. Puede volver cuando haya pasado una semana sin Shorts de la serie.
+
 Serie: **El juego te ayuda en secreto** (nombre de la serie en el primer cuadro y en la descripción).
 Categoría: videojuegos famosos con un secreto.
 Fórmula de gancho: **el juego te engaña** (te hace encariñarte con una caja a propósito).
