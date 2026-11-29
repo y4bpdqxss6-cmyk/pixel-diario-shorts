@@ -1,5 +1,7 @@
 # Guion en cola — 2026-11-26 #2: Metroid te escondió a su heroína
 
+> **descartado (ya publicado en YouTube: Metroid te escondió quién era su héroe 🚀, 2026-11-29)** — 2026-11-29 (2.ª ejecución)
+
 Categoría: videojuegos famosos con un secreto.
 Fórmula de gancho: **iba a ser otra cosa** (el héroe de armadura resultó ser otra persona de la que todos creían).
 

@@ -1,5 +1,7 @@
 # Guion en cola — 2026-11-26 #1: Pokémon X y Y te salva si quieres a tu Pokémon
 
+> **descartado (variedad: ya salió un Short de "el juego te ayuda en secreto" en los últimos 7 días —Fortnite, 26 nov—; truco casi igual a Doom/Assassin's Creed: aguantar con 1 de vida)** — 2026-11-29 (2.ª ejecución)
+
 Serie: **El juego te ayuda en secreto** (nombre de la serie en el primer cuadro y en la descripción).
 Categoría: videojuegos famosos con un secreto.
 Fórmula de gancho: **el juego te engaña** (te ayuda sin decírtelo).
