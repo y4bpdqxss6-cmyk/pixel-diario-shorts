@@ -19,4 +19,4 @@ COMENTARIO FIJADO: ¿Tú alguna vez buscaste a Herobrine en tu mundo? Hay un sec
 ETIQUETAS: minecraft, herobrine, mojang, notch, removed herobrine, creepypasta minecraft, mitos de videojuegos, secretos de videojuegos, curiosidades gamer, leyendas de minecraft
 
 ## Publicación
-(pendiente: se completa tras la subida con Zapier)
+**PUBLICADO con Zapier el 2026-11-29 a las 17:25 UTC (12:25 ET), ID de YouTube 2FXdm96dPas** — https://www.youtube.com/watch?v=2FXdm96dPas (público, Educación, es, notificar suscriptores). No se usó Metricool (sin cupo hasta el 1 dic; sus posts fallan tras programarse). Antes de subir se confirmó que el título no estaba en el canal. Falta que Dany fije el comentario.
