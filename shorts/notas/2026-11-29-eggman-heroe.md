@@ -17,4 +17,6 @@ DESCRIPCIÓN: Antes de ser el villano, Eggman compitió por el papel principal. 
 COMENTARIO FIJADO: ¿Qué villano te gustaría jugar como héroe? Hay un secreto nuevo cada día 👾
 ETIQUETAS: sonic, sonic the hedgehog, eggman, dr robotnik, sega, naoto ohshima, mascota de sega, secretos de videojuegos, curiosidades gamer, historia de los videojuegos
 
-**NO PUBLICADO — pendiente por límite de Metricool.** getScheduledPosts (29 nov): el último post de YouTube sigue en ERROR "You have reached your Metricool account limit", así que no se creó otro post (regla 1 de Aprendizajes). Respaldo con Zapier (YouTube Upload Video) intentado: el permiso de la acción fue denegado en la sesión. Guardado en `shorts/pendientes/2026-11-29-1-eggman-heroe.mp4` (+ .txt).
+~~NO PUBLICADO~~ → **PUBLICADO con Zapier el 2026-11-29 a las 16:56 UTC (11:56 ET), ID de YouTube 8mvS2W-pWR0** — https://www.youtube.com/watch?v=8mvS2W-pWR0 (público, categoría Educación, es). Historial: getScheduledPosts (29 nov): el último post de YouTube sigue en ERROR "You have reached your Metricool account limit", así que no se creó otro post (regla 1 de Aprendizajes). Respaldo con Zapier (YouTube Upload Video) intentado: el permiso de la acción fue denegado en la sesión. Guardado en `shorts/pendientes/2026-11-29-1-eggman-heroe.mp4` (+ .txt).
+
+Segunda ejecución (prueba manual, 29 nov): se subió el mismo Short con Zapier (paso 9e); no se produjo otro Short de mañana. La copia en `shorts/pendientes/` se deja como está (regla: no tocar pendientes); **ya está publicado, no volver a subirlo**.
