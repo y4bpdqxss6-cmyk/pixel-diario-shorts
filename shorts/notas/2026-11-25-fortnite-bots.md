@@ -54,3 +54,5 @@ Programado en Metricool: 2026-11-26 16:00 (America/New_York), post 442552049, es
 **Ojo:** el Short de Minecraft (25 nov 10:00) falló con "You have reached your Metricool account limit"; este puede fallar igual a la hora de publicar.
 
 **NO PUBLICADO — límite de Metricool** (revisión 2026-11-26: el post de YouTube está en ERROR "You have reached your Metricool account limit"). El .mp4 sigue en `shorts/`; publicar cuando se levante el límite.
+
+**Revisión de estadísticas 2026-11-30 (YouTube API vía Zapier): SÍ ESTÁ PUBLICADO** — ID de YouTube VAIvgBudMhw, salió el 26 nov 12:54 ET. Al 27 nov: 1013 vistas, 49.9% vista media. La marca "NO PUBLICADO" de arriba quedó vieja.

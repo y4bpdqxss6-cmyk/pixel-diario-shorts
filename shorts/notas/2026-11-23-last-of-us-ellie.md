@@ -52,3 +52,5 @@ COMENTARIO FIJADO: ¿Te diste cuenta alguna vez?
 ETIQUETAS: the last of us, ellie, joel, naughty dog, playstation, sigilo, inteligencia artificial, secretos de videojuegos, el juego te ayuda en secreto, curiosidades gamer
 
 Programado en Metricool: 2026-11-24 16:00 (America/New_York), post 439700255, estado PENDING al programar. ID de YouTube: lo asigna Metricool al publicar. Ojo: los 4 Shorts anteriores (22-23 nov) fallaron al publicarse con "You have reached your Metricool account limit"; si este también falla, reprogramar cuando Dany resuelva el límite.
+
+**Revisión de estadísticas 2026-11-30 (YouTube API vía Zapier): SÍ ESTÁ PUBLICADO** — ID de YouTube hDJqQZSvzQk, salió el 23 nov 15:45 ET. Al 27 nov: 485 vistas, 63.0% vista media. La marca "NO PUBLICADO" de arriba quedó vieja.

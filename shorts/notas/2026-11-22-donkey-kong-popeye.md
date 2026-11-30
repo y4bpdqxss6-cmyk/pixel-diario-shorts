@@ -52,3 +52,5 @@ COMENTARIO FIJADO: ¿Qué personaje crees que casi fue otro?
 ETIQUETAS: donkey kong, donkey kong 1981, popeye, jumpman, mario, shigeru miyamoto, nintendo, arcade, secretos de videojuegos, curiosidades gamer
 
 **NO PUBLICADO — límite de Metricool.** Revisión 2026-11-23: el post quedó en ERROR ("You have reached your Metricool account limit."). Reprogramar cuando se resuelva el límite.
+
+**Revisión de estadísticas 2026-11-30 (YouTube API vía Zapier): SÍ ESTÁ PUBLICADO** — ID de YouTube 2TBQRVuEY7c, salió el 22 nov 12:05 ET. Al 27 nov: 1031 vistas, 73.5% vista media. La marca "NO PUBLICADO" de arriba quedó vieja.

@@ -168,3 +168,50 @@ Donkey Kong (22 nov 10:00, post 437557326) · Mario Wii (22 nov 16:00, post 4371
 **Cambios aplicados:** "Aprendizajes de estadísticas" reescritas (regla nueva: con el límite activo, seguir produciendo pero no crear más posts en Metricool que van a fallar; publicar los atrasados por orden cuando se arregle; fin de semana suavizado). Notas de Zelda, Minecraft y Fortnite marcadas NO PUBLICADO; Assassin's Creed marcado como borrador sin publicar. No existe `shorts/temas.md`. Horas de las tareas sin cambios.
 
 **Próxima revisión:** confirmar si el límite se levantó (¿se reinicia el 1 dic?) y si los 9 atrasados salieron; comparar vistas/día de los días sin Shorts contra ~2,420.
+
+## 2026-11-30 — Revisión automática (YouTube Analytics vía Zapier + Metricool)
+
+**Novedad: primeros datos por video.** Metricool sigue dando las métricas por video en null y sus datos diarios solo llegan al 24 nov, así que esta vez se leyeron directo de la API de YouTube con la conexión de Zapier (canal UChUARj8iytygW1C2QDv_e-g; Data API para vistas actuales y Analytics para vista media, subs y tráfico, datos completos hasta el 27 nov). El repo `noticias-bots` no se adjuntó (todo vive en `pixel-diario-shorts`); `shorts/temas.md` no está aquí y no se tocó.
+
+**Corrección importante:** los 9 Shorts que la revisión anterior daba por no publicados **sí salieron** entre el 22 y el 26 nov (fuera de Metricool), más Eggman el 27 nov (ID qo3JlJpgqNQ; el 8mvS2W-pWR0 de sus notas ya no existe). Hay además un Short que no está en el repo: "por qué GTA 5 ganó mil millones en 3 días #gta6" (22 nov 23:05 ET, 956 vistas). Notas de los 10 corregidas con su ID real.
+
+**Canal:**
+- Suscriptores: **34** (30 nov) vs 31 el 26 nov. Vistas totales: **50,741** en 24 días (~2,100/día). 50 videos.
+- Vistas diarias recientes: 21 nov 3,230 · 22 nov 3,093 · 23 nov 1,707 · 24 nov 755 · 25 nov 1,604 · 26 nov 1,141 · 27 nov 1,124 (28 nov incompleto).
+- Tráfico (2–30 nov): feed de Shorts 46,177 (94 %), búsqueda 1,424, canal 741, otras páginas 385, suscriptores 90, notificaciones 79.
+- Conversión: ~0.7 subs por cada 1,000 vistas.
+
+**Por video (44 Shorts con 4+ días):** mediana 1,070 vistas, media 1,088. Casi todos entre 950 y 1,700: techo claro del feed (nadie pasó la primera ronda de prueba).
+
+| Top | Vistas | Vista media | Subs |
+|---|---|---|---|
+| GTA existe gracias a policías locos | 1,723 | 51 % | 0 |
+| Mario tiene bigote por culpa de los píxeles | 1,684 | 57 % | 0 |
+| Mario tiene arbustos en el cielo | 1,559 | 71 % | 1 |
+| Resident Evil 4 se ablanda | 1,481 | 52 % | 0 |
+| Pokémon Rojo tenía un error que daba objetos | 1,475 | 61 % | 1 |
+
+| Bottom | Vistas | Vista media | Probable causa |
+|---|---|---|---|
+| Primera webcam / cafetera | 17 | 36 % | 48 s, historia, sin nombre famoso; YouTube casi no lo mostró |
+| Assassin's Creed te miente con tu vida | 291 | 66 % | saga de nicho, día con subidas desordenadas |
+| Metal Gear Solid espiaba tus partidas | 451 | 55 % | saga de nicho / adulta |
+| The Last of Us vuelve invisible a Ellie | 485 | 63 % | 1 h después de Los Sims (501) |
+| Max Payne te ayuda si juegas mal | 687 | 54 % | 7 min después de Mario Wii |
+| Zelda se llama así por la esposa de un autor | 817 | 35 % | el título regala el dato |
+
+Más subs: Creeper iba a ser un cerdo (6; 97 % vista media), Pac-Man (3; 84 %), Eggman (3), BioShock (2; 109 %).
+
+**Hallazgos:**
+1. **Separación entre Shorts:** los 5 subidos en 19 h (22–23 nov) promediaron 738 vistas vs 1,070 de mediana. Es la señal más clara.
+2. **Franquicias top > nicho:** GTA, Mario, Pokémon, Minecraft y RE arriba; AC, MGS, TLOU y Max Payne abajo. La categoría (videojuegos vs historia) no marca diferencia por sí sola (historia ~1,120 sin contar la webcam).
+3. **Vista media alta = suscriptores, no vistas:** la correlación vista media–vistas es casi nula (0.12), pero los de 84 % o más dan 2–6 subs. Hora: mañana ~1,116 vs tarde ~1,025, sin diferencia real. Duración: 40 s+ promediaron 1,224 vs 986 los de ≤35 s, confundido con la edad del canal.
+4. Metricool sin cupo todavía (Mew 30 nov: ERROR); se publica con Zapier. Mejores horas Metricool 30 nov–6 dic: 16:00 pico, 10:00 segundo → **sin cambio de hora** en las tareas.
+
+**Ritmo hacia la meta (1,000 subs + 10 M vistas de Shorts en 90 días):**
+- Vistas: ~2,100/día ≈ 190 k en 90 días = **1.9 %** de 10 M (harían falta ~111 k/día, ×53). Con 2 Shorts/día a ~1,000 cada uno el canal se queda en ~2,000/día: hace falta que algún Short rompa el techo del feed.
+- Subs: faltan 966; a ~1.3/día (15 → 34 entre 12 y 30 nov) ≈ 2 años.
+
+**Cambios aplicados:** "Aprendizajes de estadísticas" reescritas (no hay atrasados; separación de 4 h con datos; franquicias top; vista media 80 %+; título sin respuesta; duración 34–40 s). Notas de 10 Shorts corregidas con ID real. Horas de las tareas sin cambios.
+
+**Próxima revisión:** usar otra vez YouTube Analytics vía Zapier (Make API GET Request a youtubeanalytics.googleapis.com/v2/reports, dimensions=video). Ver si algún Short pasa de 2,000 vistas y si la regla de 4 h sube la mediana.

@@ -52,3 +52,5 @@ COMENTARIO FIJADO: ¿Qué fue lo primero que construías en Los Sims?
 ETIQUETAS: los sims, the sims, the sims 2000, will wright, maxis, simuladores, origen de los sims, secretos de videojuegos, curiosidades gamer, historia de los videojuegos
 
 **NO PUBLICADO — límite de Metricool.** Revisión 2026-11-23: el post quedó en ERROR ("You have reached your Metricool account limit."). Reprogramar cuando se resuelva el límite.
+
+**Revisión de estadísticas 2026-11-30 (YouTube API vía Zapier): SÍ ESTÁ PUBLICADO** — ID de YouTube F_PaQQ_g81c, salió el 23 nov 14:46 ET. Al 27 nov: 501 vistas, 44.5% vista media. La marca "NO PUBLICADO" de arriba quedó vieja.

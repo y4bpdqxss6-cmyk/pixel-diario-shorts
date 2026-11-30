@@ -54,3 +54,5 @@ ETIQUETAS: the legend of zelda, zelda, princesa zelda, miyamoto, zelda fitzgeral
 Programado en Metricool: 2026-11-24 10:00 (America/New_York), post 440270287, estado PENDING al crearlo. ID de YouTube: lo asigna Metricool al publicar.
 
 **NO PUBLICADO — límite de Metricool** (revisión 2026-11-26: el post de YouTube está en ERROR "You have reached your Metricool account limit"). El .mp4 sigue en `shorts/`; publicar cuando se levante el límite.
+
+**Revisión de estadísticas 2026-11-30 (YouTube API vía Zapier): SÍ ESTÁ PUBLICADO** — ID de YouTube Buo2bCu5Pgc, salió el 24 nov 10:16 ET. Al 27 nov: 817 vistas, 35.4% vista media. La marca "NO PUBLICADO" de arriba quedó vieja.

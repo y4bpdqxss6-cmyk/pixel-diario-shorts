@@ -53,3 +53,5 @@ Programado en Metricool: 2026-11-25 16:00 (America/New_York), post 441148979, es
 **Ojo:** al revisar getScheduledPosts, los 6 Shorts del 22 al 24 nov (incluido Zelda de hoy a las 10:00) quedaron en ERROR "You have reached your Metricool account limit"; este puede fallar igual a la hora de publicar.
 
 **NO PUBLICADO — quedó como borrador** (revisión 2026-11-26: post 441864418 en Metricool con `draft: true`, estado PENDING, fecha 25 nov 16:00 ya pasada). El .mp4 sigue en `shorts/`; publicar cuando se levante el límite de Metricool.
+
+**Revisión de estadísticas 2026-11-30 (YouTube API vía Zapier): SÍ ESTÁ PUBLICADO** — ID de YouTube 4ADqZcmbiMo, salió el 25 nov 10:01 ET. Al 27 nov: 291 vistas, 66.1% vista media. La marca "NO PUBLICADO" de arriba quedó vieja.

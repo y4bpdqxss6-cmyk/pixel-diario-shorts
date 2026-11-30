@@ -53,3 +53,5 @@ Programado en Metricool: 2026-11-25 10:00 (America/New_York), post 441734139, es
 **Ojo:** los Shorts del 22 al 24 nov fallaron con "You have reached your Metricool account limit"; este puede fallar igual a la hora de publicar.
 
 **NO PUBLICADO — límite de Metricool** (revisión 2026-11-26: el post de YouTube está en ERROR "You have reached your Metricool account limit"). El .mp4 sigue en `shorts/`; publicar cuando se levante el límite.
+
+**Revisión de estadísticas 2026-11-30 (YouTube API vía Zapier): SÍ ESTÁ PUBLICADO** — ID de YouTube 6jmxmaJsJWM, salió el 25 nov 22:15 ET. Al 27 nov: 1307 vistas, 60.2% vista media. La marca "NO PUBLICADO" de arriba quedó vieja.
