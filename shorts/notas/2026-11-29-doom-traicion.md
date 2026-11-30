@@ -18,4 +18,4 @@ COMENTARIO FIJADO: ¿Tú los dejabas pelear o disparabas a todo? Mañana hay otr
 ETIQUETAS: doom, doom 1993, doom 2, id software, monster infighting, monstruos de doom, secretos de videojuegos, curiosidades gamer, juegos retro, historia de los videojuegos
 
 ## Publicación
-Pendiente (ver abajo).
+**PROGRAMADO para el 2026-11-30 a las 16:00 ET, subida con Zapier (YouTube Upload Video).** El 29 nov ya salieron 2 Shorts (Metroid 12:01 ET y Herobrine 12:25 ET); subirlo esta noche habría sido el 3.º del día (regla 5 de Aprendizajes: máx. 2 por día). Metricool no se usó: sigue sin cupo hasta el 1 dic y sus posts fallan al publicarse (regla 1). Como Zapier no programa la hora, esta misma sesión tiene un recordatorio a las 16:00 ET del 30 nov para subirlo (comprobando antes que el título no esté en el canal). Enlace público: https://raw.githubusercontent.com/y4bpdqxss6-cmyk/pixel-diario-shorts/main/shorts/2026-11-29-doom-traicion.mp4 (200, 15,365,212 bytes). Aquí se anotará la hora real y el ID de YouTube.
