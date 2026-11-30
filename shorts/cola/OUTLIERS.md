@@ -124,3 +124,46 @@ Gancho exacto, texto del primer segundo y ritmo de tomas: no se pudieron ver (Yo
 **Aprendizajes diarios:** sin cambios (no hay outliers nuevos; las 3 reglas siguen con 3 outliers; el refuerzo de FaulesGaming a ~5× confirma la regla 1).
 
 **Guiones nuevos para la cola:** `2026-11-26-1-pokemon-carino-te-salva.md` (serie "El juego te ayuda en secreto", fórmula el juego te engaña) y `2026-11-26-2-metroid-heroina-escondida.md` (fórmula iba a ser otra cosa). En Metroid se quitaron las horas exactas de cada final y el nombre de quien propuso la idea (las fuentes revisadas no los confirman).
+
+## 2026-11-29 (noche)
+
+**Outliers del nicho (paso 10.2): 17 comprobados (8 en español, 9 en inglés).** Vistas leídas de vidiq.com (páginas de subidas `/videos/`, vistas totales a la fecha indicada). Mediana calculada solo con los Shorts de cada canal en la ventana. Para todos: **URL del video, gancho exacto de la primera línea, texto en pantalla del primer segundo, ritmo de tomas, descripción y etiquetas: no se pudieron ver** (YouTube no se lee desde la sesión; vidiq no da el ID del video). Fuente: la página de vidiq del canal. Bucle o giro final: no verificable; solo se anota la duración. Contexto: GTA 6 salió el 18-19 nov y el remake de Ocarina of Time el 4-5 nov; la mayoría de estos outliers son de esos dos juegos.
+
+**Vandal (español)**, vidiq.com/es/youtube-stats/channel/@vandal/videos/ (vistas al 29 nov). 42 Shorts del 14 al 28 nov: mediana 92,303; sin los 9 patrocinados, 239,921. Se usa la mediana estricta (3× ≈ 720 k).
+1. "Otros 5 DETALLES ALUCINANTES de GTA 6 🔥 #gta6 #detallesalucinantes" (21 nov, 0:36): 1,808,619 vistas, ~7.5×. Palabras clave: DETALLES, ALUCINANTES, "Otros" (serie). Fórmula: secreto de diseño (lista).
+2. "TRUCO para JUGAR a GTA 6 en PRIMERA PERSONA 🔥 #gta6 #grandtheftauto #trucosgta" (20 nov, 0:34): 1,172,549, ~4.9×. Palabras clave: TRUCO, JUGAR, PRIMERA PERSONA. Fórmula: lo has hecho mal toda la vida / secreto.
+3. "¿Qué PASA si BEBES demasiada CERVEZA en GTA 6? 🍺 #gta6 #grandtheftauto #curiosidades" (19 nov, 0:35): 836,890, ~3.5×. Palabras clave: "¿Qué pasa si…?", #curiosidades. Fórmula: secreto de diseño (el juego reacciona a algo raro).
+   También pasan: "5 DETALLES ALUCINANTES de GTA 6 🌴" (18 nov, 0:57) 1,747,880 (~7.3×); "¿Cuánto DURA GTA 6? Respondemos SIN SPOILERS" (18 nov, 0:33) 1,494,695 (~6.2×, informativo).
+   Foto anterior de vidiq (vistas al 4 nov; mediana de la página 40,765):
+4. "¿Por qué UBISOFT ha añadido ESTO? 🦶🤔 #assassinscreedblackflagresynced" (30 oct, 0:26): 194,958, ~4.8×. Palabras clave: "¿Por qué…?", ESTO (sin decir qué). Fórmula: secreto de diseño con gancho sin respuesta.
+5. "Kirby Azul vs. Kirby Rosa: el 'gender reveal' viral de estos padres GAMERS 😂 #supersmashbros" (30 oct, 0:43): 162,909, ~4.0×. Palabras clave: personaje famoso, "vs.", viral. Fórmula: comparación.
+6. "El DETALLE MÁS POLÉMICO de GTA 6 tiene explicación 🕶️ #gta6" (1 nov, 0:34): 443,642, ~10.9× (con 3 días publicado). Palabras clave: DETALLE, POLÉMICO, "tiene explicación". Fórmula: secreto de diseño con el porqué prometido.
+
+**3DJuegos (español)**, vidiq.com/es/youtube-stats/channel/@3djuegos/videos/ (vistas al 29 nov). 37 Shorts del 3 al 27 nov: mediana 68,412 (3× ≈ 205 k).
+7. "5 Detalles GENIALES de GTA VI Parte 3 🚓🚬🌴" (19 nov, 0:38): 480,805, ~7.0×. Palabras clave: Detalles, GENIALES, "Parte 3" (serie). Fórmula: secreto de diseño (lista).
+8. "5 COSAS que puedes HACER en GTA VI 🚘⚡🌴" (24 nov, 0:39): 373,386, ~5.5×. Fórmula: secreto de diseño (lista).
+   También pasan: "5 Detalles GENIALES de GTA VI" (18 nov) 271,244 (~4.0×); "Análisis de GTA 6 ¡qué locura!" (18 nov, 1:14) 223,120 (~3.3×); "Cómo MEJORAR la relación con LUCÍA en GTA VI" (20 nov, 0:27) 213,559 (~3.1×).
+
+**GameXplain (inglés)**, vidiq.com/youtube-stats/channel/@gamexplain/videos/ (vistas al 29 nov). 15 Shorts del 7 al 26 nov: mediana 24,818 (3× ≈ 74.5 k).
+9. "Same Hyrule, Different Games | Ocarina Remake vs Breath of the Wild" (10 nov, 1:49): 847,039, ~34×. Palabras clave: Same/Different, vs, dos juegos famosos. Fórmula: comparación.
+10. "Nintendo Does What PS5 Don't" (9 nov, 0:13): 817,607, ~33×. Palabras clave: marca famosa contra rival (meme). Fórmula: comparación. Duración mínima (se repite fácil).
+11. "Is the Shark Back in Ocarina of Time Remake?!" (7 nov, 0:30): 160,888, ~6.5×. Pregunta con "?!" sobre un secreto viejo. Fórmula: secreto de diseño.
+   Contraste: "Nintendo Hid an Announcer Who Hates You" (24 nov, 1:10) 14,236 (~0.6×).
+
+**GameSpot (inglés)**, vidiq.com/youtube-stats/channel/@gamespot/videos/ (vistas al 18 nov). 17 Shorts del 30 oct al 17 nov: mediana 29,930 (3× ≈ 89.8 k).
+12. "Lank And Lonk In Ocarina Of Time Remake" (9 nov, 0:09): 145,492, ~4.9×. Easter egg con nombre absurdo. Fórmula: secreto de diseño. 9 s.
+13. "Saria's Breath Of The Wild Reference In Ocarina of Time Remake" (8 nov, 0:13): 122,562, ~4.1×. Palabras clave: Reference, dos Zelda famosos. Fórmula: secreto de diseño.
+   También pasa: "3 Unspoken Rules for Duelist Mains" (Marvel Rivals, 13 nov, 1:41) 101,562 (~3.4×; consejo).
+
+**Polygon (inglés)**, vidiq.com/youtube-stats/channel/@polygon/videos/ (vistas al 29 nov). 37 Shorts del 30 oct al 28 nov: mediana 17,558 (3× ≈ 52.7 k).
+14. "GTA 6 cast and where you know them from" (25 nov, 1:02): 424,518, ~24×. Fórmula: objeto con historia (de dónde viene).
+15. "Grace Ashcroft's voice actor had one suggestion for Resident Evil Requiem" (4 nov, 0:40): 104,107, ~5.9×. Fórmula: detrás de cámaras.
+16. "Heavy Rain was overrated and here's why:" (17 nov, 0:46): 95,886, ~5.5×. Fórmula: afirmación contraria.
+17. "Someone stole Griffin's gold Ocarina of Time?!" (16 nov, 0:59): 94,701, ~5.4×. Fórmula: objeto con historia.
+   No de videojuegos (no cuentan): Critical Role (D&D) y "Mayor Zohran Mamdani's plans for GTA 6" (político).
+
+**NO CUENTAN:** IGN (solo 4 días de muestra), GVG (máx. 2.9×), Nintendo Life (ninguno pasa 3×), IGN España (sin tabla por video), El Gamer Friki, Pepe el Mago, MeriStation (casi solo videos largos); DidYouKnowGaming, Inside Gaming, Dexerto, HobbyConsolas, Atomix, LevelUp, IGN Latinoamérica (vidiq no carga).
+
+**Patrones (sobre los 17):** juego famoso del momento en las primeras palabras: 11/17 · prometer un secreto o detalle sin decir cuál: 10/17 · ≤40 s: 12/17 (≤46 s: 14/17) · pregunta o contraste en el título: 9/17 · en español, 1-2 palabras en MAYÚSCULAS + emoji: 8/8 (0/9 en inglés) · series numeradas: 3/17 (no copiar: van contra "un solo dato").
+**Mis propios outliers (paso 10.3):** sin dato; Metricool todavía no da vistas por video (ver ESTADISTICAS.md), así que no se pudo comparar contra el promedio de 14 días.
+**Guiones de hoy:** `2026-11-30-1-mew-300-bytes.md` (Récords y números) y `2026-11-30-2-zelda-ninjas.md` (Conexión con el mundo real).
