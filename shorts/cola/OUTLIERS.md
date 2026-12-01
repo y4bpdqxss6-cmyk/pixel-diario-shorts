@@ -167,3 +167,39 @@ Gancho exacto, texto del primer segundo y ritmo de tomas: no se pudieron ver (Yo
 **Patrones (sobre los 17):** juego famoso del momento en las primeras palabras: 11/17 · prometer un secreto o detalle sin decir cuál: 10/17 · ≤40 s: 12/17 (≤46 s: 14/17) · pregunta o contraste en el título: 9/17 · en español, 1-2 palabras en MAYÚSCULAS + emoji: 8/8 (0/9 en inglés) · series numeradas: 3/17 (no copiar: van contra "un solo dato").
 **Mis propios outliers (paso 10.3):** sin dato; Metricool todavía no da vistas por video (ver ESTADISTICAS.md), así que no se pudo comparar contra el promedio de 14 días.
 **Guiones de hoy:** `2026-11-30-1-mew-300-bytes.md` (Récords y números) y `2026-11-30-2-zelda-ninjas.md` (Conexión con el mundo real).
+
+## 2026-11-30 (noche)
+**Outliers del nicho (paso 10.2): 16 revisados (8 en español, 8 en inglés); 13 cuentan.** Vistas leídas de vidiq.com (páginas `/videos/`, al 30 nov). Mediana solo con los Shorts del canal que muestra la página (vidiq enseña máx. 48 subidas; en varios canales no se ve el mes entero). Los de fines de noviembre siguen sumando, así que su múltiplo se queda corto. Para todos: **gancho hablado, texto en pantalla del primer segundo, ritmo de tomas y qué lo hace volver a verse: no verificables** (no se pudo ver ningún video); las únicas etiquetas visibles son los hashtags del título.
+
+**Vandal (español)**, vidiq.com/es/youtube-stats/channel/@vandal/videos/ — 42 Shorts del 14 al 28 nov, mediana 92,300 (3× ≈ 277 k).
+1. "ROCKSTAR nos la COLÓ con el TRÁILER de GTA 6 🤯 #gta6 #grandtheftauto #curiosidades" (22 nov, 0:27): 586,937, ~6.4×. Palabras clave: Rockstar, "nos la coló", tráiler. Fórmula: el juego te engaña.
+2. "GTA 6 se PASÓ de REALISTA con este DETALLE 👕 #gta6 #grandtheftauto #curiosidades" (26 nov, 0:24): 523,898, ~5.7×. Palabras clave: realista, "este detalle" (sin decir cuál). Fórmula: secreto de diseño.
+3. "DOBLE REFERENCIA en GTA 6 🛵 #gta6 #grandtheftauto #curiosidades" (23 nov, 0:30): 458,434, ~5.0×. Palabras clave: referencia. Fórmula: secreto de diseño.
+4. "La REFERENCIA a LEO MESSI en GTA 6 ⚽ #gta6 #leomessi #curiosidades" (26 nov, 0:27): 412,148, ~4.5×. Palabras clave: famoso real + referencia. Fórmula: objeto con historia.
+   También pasan: "¿Qué PASA si CONSIGUES las 6 ESTRELLAS en GTA 6? ⭐️" (21 nov, 0:38, ~4.9×); "¿Qué PASA si llegas al LÍMITE DEL MAPA en GTA 6? 🗺️" (19 nov, 0:47, ~4.9×); "¿Cómo de GORDO puedes ponerte en GTA 6? 🌮" (24 nov, 0:31, ~3.9×); "Cómo CONSEGUIR el COCHE de PAUL WALKER en GTA 6 🚗" (20 nov, 0:25, ~3.9×); recopilación y análisis largos (no cuentan como dato curioso).
+
+**Hobby Consolas (español)**, vidiq.com/youtube-stats/channel/@hobby-consolas/videos/ — 26 Shorts del 9 al 29 nov, mediana 4,516 (3× ≈ 13.5 k). Títulos en minúsculas y sin emoji.
+5. "Así es el Dualsense Edición Limitada de GTA 6 para PS5" (13 nov, 0:29): 32,282, ~7.1×. Fórmula: objeto con historia (producto).
+6. "El combate en GTA 6 es increíble y tiene infinitas posibilidades" (24 nov, 1:11): 23,523, ~5.2×. Fórmula: secreto de diseño.
+7. "Este perro tan molón de GTA 6 vendrá a rescatarte" (19 nov, 0:33): 15,766, ~3.5×. Fórmula: secreto de diseño (tipo "el juego te ayuda").
+
+**3DJuegos LATAM (español)**, vidiq.com/youtube-stats/channel/@3djuegosmx/videos/ — 37 Shorts del 19 al 29 nov, mediana 6,081 (3× ≈ 18.2 k).
+8. "La parodia de la PS5 en GTA VI... #gtavi #viral #retomado #data" (22 nov, 0:26): 20,748, ~3.4×. Palabras clave: parodia de algo real. Fórmula: objeto con historia.
+   No cuentan: colaboración de Fortnite (sin dato) y un Short de Avengers (no es videojuegos).
+
+**Polygon (inglés)**, vidiq.com/youtube-stats/channel/@polygon/videos/ — 35 Shorts en la ventana, mediana 17,558 (3× ≈ 52.7 k).
+9. "Control Resonant voice actor had to say this word A LOT..." (8 nov, 0:45): 137,726, ~7.8×. Palabras clave: "this word" (sin decir cuál), A LOT. Fórmula: número que no cuadra / secreto de diseño.
+   Ya anotados o no de videojuegos (no cuentan): Critical Role (rol de mesa) y "Mayor Zohran Mamdani's plans for GTA 6" (político).
+
+**Every Game Shorts (inglés)**, vidiq.com/youtube-stats/channel/@everygameshorts/videos/ — 28 Shorts del 22 al 29 nov, mediana 4,031 (3× ≈ 12.1 k). Canal de clips, no de curiosidades: sirve solo para títulos.
+10. "I Followed This Rich NPC Just to Steal His Car 😭" (25 nov, 0:42): 64,696, ~16×. Clip, sin fórmula.
+11. "How Many GUNS Does This GTA 6 NPC Have?! 💀" (28 nov, 0:10): 33,719, ~8.4×. Fórmula: número que no cuadra.
+12. "GTA 6 Endings (Good,Bad, Secret )" (24 nov, 0:14): 32,819, ~8.1×. Fórmula: secreto de diseño.
+13. "This Secret GTA 6 Ending Hits Totally Different…" (23 nov, 0:40): 21,627, ~5.4×. Fórmula: secreto de diseño.
+
+**Repetido (no cuenta):** Gaming In The Wild, "An indie horror 'modern classic' with 12 Steam reviews" (ya en la tanda del 23 nov).
+**NO CUENTAN:** GameXplain (nada nuevo ≥3× después del 18 nov), GameSpot y Kotaku (páginas de vidiq desactualizadas), 3DJuegos España (sus ≥3× ya estaban anotados), IGN (6 Shorts), Nintendo Life, WhatCulture Gaming (2.3×), GameRant, Eurogamer España (1.8×), Nintendo Prime, Dexerto (youtubers); sin Shorts: El Gamer Friki, DidYouKnowGaming, Gaming Historian, otros; vidiq no carga: Inside Gaming, Xataka, LevelUp, Atomix.
+
+**Patrones (sobre los 13 que cuentan):** GTA 6 en las primeras palabras: 12/13 · prometer un detalle sin decir cuál ("nos la coló", "este detalle", "this word", "secret ending"): 8/13 · ≤40 s: 10/13 · referencia a algo o alguien famoso fuera del juego (Messi, PS5, Paul Walker, Rockstar tráiler): 4 (contando el de Paul Walker de "también pasan") · pregunta en el título: 1/13 (y 3 de los "también pasan" de Vandal) · en español, mayúsculas + emoji: 4/8 (solo Vandal; Hobby Consolas y 3DJuegos LATAM tienen outliers sin ellas).
+**Mis propios outliers (paso 10.3):** con los datos por video de ESTADISTICAS.md (YouTube vía Zapier, 30 nov), ningún Short de los últimos 14 días llegó al doble de la mediana (máximo 1,723 "GTA existe gracias a policías locos" vs ~1,070). Metricool sigue sin vistas por video. No aplica variación obligatoria.
+**Guiones de hoy:** `2026-12-01-1-pong-demasiadas-monedas.md` (Historia u origen) y `2026-12-01-2-mario-hoja-de-cuaderno.md` (Secretos de desarrollo).
