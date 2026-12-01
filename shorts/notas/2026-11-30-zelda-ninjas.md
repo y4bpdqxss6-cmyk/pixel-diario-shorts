@@ -19,3 +19,4 @@ ETIQUETAS: zelda, ocarina of time, zelda ocarina of time, fijado z, z targeting,
 
 ## Publicación
 Enlace público: https://raw.githubusercontent.com/y4bpdqxss6-cmyk/pixel-diario-shorts/main/shorts/2026-11-30-zelda-ninjas.mp4
+Programado en Metricool: 2026-12-01 16:00 (America/New_York), post 448725403, estado PENDING. Planner: https://app.metricool.com/planner/calendar?blogId=8066507&openWithPostUuid=346166782578344792 (ojo: el de la mañana falló al publicar por 'account limit'; la siguiente ejecución debe revisar si quedó en ERROR y usar Zapier de respaldo).
