@@ -18,3 +18,4 @@ COMENTARIO FIJADO: ¿Cuál fue la primera maquinita en la que gastaste tus moned
 ETIQUETAS: pong, atari, pong 1972, al alcorn, historia de los videojuegos, primer videojuego, maquinitas, arcade, curiosidades gamer, secretos de videojuegos
 
 ## Publicación
+Programado en Metricool (id 449407340) para el 2026-12-01 a las 10:00 am hora del Este (America/New_York). https://app.metricool.com/planner/calendar?blogId=8066507&openWithPostUuid=-9106484177735236822
