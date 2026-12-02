@@ -18,4 +18,5 @@ COMENTARIO FIJADO: ¿Tú habrías curado a los demás o habrías esparcido la pl
 ETIQUETAS: world of warcraft, wow, sangre corrupta, corrupted blood, blizzard, epidemia en videojuegos, hakkar, curiosidades gamer, secretos de videojuegos, historia de los videojuegos
 
 ## Publicación
-(pendiente)
+Programado en Metricool (id 450991284) para el 2 dic 2026, 10:00 am hora del Este, público, Short, Educación. Planner: https://app.metricool.com/planner/calendar?blogId=8066507&openWithPostUuid=5307725994516104104
+Falta: fijar el comentario en YouTube cuando salga.
