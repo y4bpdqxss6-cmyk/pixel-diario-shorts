@@ -16,3 +16,6 @@ TÍTULO: Mario nació en una hoja de cuaderno 📝
 DESCRIPCIÓN: Antes de existir en tu consola, el nivel más famoso de Nintendo existió en otro lugar mucho más simple. #Mario #SuperMarioBros #Videojuegos #Curiosidades #Shorts
 COMENTARIO FIJADO: ¿Tú también dibujabas niveles en tu cuaderno de la escuela? Mañana sale otro secreto ✏️
 ETIQUETAS: super mario bros, mario, nintendo, miyamoto, takashi tezuka, mundo 1-1, papel cuadriculado, historia de los videojuegos, curiosidades gamer, secretos de videojuegos
+
+## Publicación
+Programado en Metricool (id 450353605) para el 2026-12-02 a las 4:00 pm hora del Este (America/New_York). https://app.metricool.com/planner/calendar?blogId=8066507&openWithPostUuid=2850184501372403896
