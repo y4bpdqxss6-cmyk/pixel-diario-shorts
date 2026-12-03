@@ -16,3 +16,7 @@ TÍTULO: Pokémon Rojo se pasó con un millón de manos 🎮
 DESCRIPCIÓN: Un juego hecho para una sola persona terminó en manos de todo un chat al mismo tiempo. #Pokemon #PokemonRojo #Videojuegos #Curiosidades #Shorts
 COMENTARIO FIJADO: ¿Tú habrías votado por anarquía o por democracia? 🎮 Mañana hay otro secreto.
 ETIQUETAS: pokemon, pokemon rojo, twitch plays pokemon, pokemon red, partida colectiva, comunidad gamer, historia de los videojuegos, curiosidades gamer, record guinness videojuegos, datos de pokemon
+
+## Publicación
+Programado en Metricool (id 452554315) para el 3 dic 2026, 10:00 am hora del Este, público, Short, Educación. Planner: https://app.metricool.com/planner/calendar?blogId=8066507&openWithPostUuid=8884877600286133863
+Falta: fijar el comentario en YouTube cuando salga.
