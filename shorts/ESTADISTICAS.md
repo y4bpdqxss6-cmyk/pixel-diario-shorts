@@ -215,3 +215,47 @@ Más subs: Creeper iba a ser un cerdo (6; 97 % vista media), Pac-Man (3; 84 %), 
 **Cambios aplicados:** "Aprendizajes de estadísticas" reescritas (no hay atrasados; separación de 4 h con datos; franquicias top; vista media 80 %+; título sin respuesta; duración 34–40 s). Notas de 10 Shorts corregidas con ID real. Horas de las tareas sin cambios.
 
 **Próxima revisión:** usar otra vez YouTube Analytics vía Zapier (Make API GET Request a youtubeanalytics.googleapis.com/v2/reports, dimensions=video). Ver si algún Short pasa de 2,000 vistas y si la regla de 4 h sube la mediana.
+
+## 2026-12-03 — Revisión automática (YouTube Analytics vía Zapier + Metricool)
+
+**Fuentes:** Metricool sigue sin métricas por video (0 filas en "published in range", tráfico vacío) y sus datos diarios llegan al 30 nov; por video y por día se leyó YouTube Analytics con Zapier (datos completos hasta el **1 dic**) y la Data API para las vistas actuales (3 dic, ~17:00 ET). El repo `noticias-bots` no se adjuntó (no hay `add_repo` en la sesión; todo vive en `pixel-diario-shorts`). No existe `shorts/temas.md`.
+
+**Buena noticia: Metricool vuelve a publicar.** Desde el 1 dic los 6 Shorts programados salieron solos (PUBLISHED); el último ERROR por "account limit" fue Mew (30 nov). Ya no hace falta Zapier como vía normal.
+
+**Canal:**
+- Suscriptores: **37** (3 dic) vs 34 el 30 nov → +3 en 3 días. 28 días (5 nov–1 dic): 48 ganados, 13 perdidos.
+- Vistas: **55,750** del 6 nov al 1 dic; 57,693 totales del canal, 56 videos.
+- Últimos 7 días con datos (25 nov–1 dic): **10,929 (~1,560/día)** vs ~2,175/día la semana anterior (**−28 %**). La caída viene de los días sin Shorts: 24 nov 755 (1 Short), **28 nov 223 (0 Shorts)**. Con 2 Shorts/día a su hora vuelve a ~2,500 (30 nov 2,457 · 1 dic 2,551).
+- Conversión: ~0.6 subs netos por cada 1,000 vistas (35 / 55.7 k). Sigue muy baja.
+
+**Shorts nuevos desde la última revisión (vistas al 3 dic):**
+
+| Short | Salió (ET) | Fórmula | Vistas | Vista media |
+|---|---|---|---|---|
+| Mario nació en una hoja de cuaderno | 2 dic 16:05 | secreto de diseño | **1,410 en ~1 día** | — |
+| Minecraft borra a alguien que nunca existió (Herobrine) | 29 nov 12:25 | el juego te engaña | 1,439 | 58 % |
+| Doom tiene monstruos que se traicionan | 30 nov 16:01 | secreto de diseño | 1,196 | 43 % |
+| Mew se coló con 300 bytes | 30 nov 10:16 | número que no cuadra | 1,170 | 61 % |
+| Zelda aprendió a pelear viendo ninjas | 1 dic 16:05 | iba a ser otra cosa | 1,158 | 59 % |
+| Pong se descompuso por ganar demasiado | 1 dic 10:12 | error que se volvió genial | 1,058 | 52 % |
+| Pokémon Rojo con un millón de manos | 3 dic 10:10 | número que no cuadra | 1,020 en ~7 h | — |
+| Metroid te escondió quién era su héroe | 29 nov 12:01 | — | 817 | 58 % |
+| **World of Warcraft terminó en una revista médica** | 2 dic 10:10 | error que se volvió genial | **556 en ~1.5 días** | — |
+| Atari tuvo un secreto que ni Atari conocía | 3 dic 16:04 | objeto con historia | 452 en ~1 h (sin juzgar) | — |
+
+**Top del periodo (todo el canal):** GTA policías 1,727 · Mario bigote 1,684 · Mario arbustos 1,559 · RE4 1,481 · Pokémon error 1,475 · Herobrine 1,439 · Mario cuaderno 1,410 (en 1 día).
+**Bottom (2+ días):** webcam 17 · Assassin's Creed 291 · Metal Gear 451 · TLOU 486 · Los Sims 503 · WoW 556 · Max Payne 689 · Metroid 817.
+
+**Hallazgos:**
+1. **La franquicia es el factor más fuerte que vemos.** Mario, Pokémon, Minecraft, GTA, Sonic, Pac-Man y Zelda promedian **~1,270 vistas** (16 Shorts); AC, MGS, TLOU, Max Payne, WoW y Metroid promedian **~550** (6 Shorts). WoW lo confirma esta semana: buen gancho, saga que el público del canal (joven, hispano, de feed) no reconoce al instante. Retro (Pong, Tetris, Space Invaders, Konami, Donkey Kong) queda en ~1,000.
+2. **Publicar todos los días importa más de lo que pensábamos:** el día sin Short (28 nov) el canal cayó a 223 vistas; el catálogo viejo casi no da vistas. Y dos Shorts casi juntos se canibalizan otra vez: Metroid (12:01) sacó 817 y Herobrine, 24 min después, 1,439.
+3. **El techo sigue en ~1,000–1,700:** ningún Short pasó de 1,727 y el 94 % de vistas es feed. Mario cuaderno (1,410 en 1 día) es el único con ritmo para pasar 2,000; revisar la próxima vez. Vista media 80 %+ sigue siendo lo que trae suscriptores (Creeper 97 % → 6, Pac-Man 84 % → 3), y ningún Short nuevo llegó a 80 %.
+4. **Horario:** Metricool (3–9 dic, ET) sigue marcando 16:00 como pico y 10:00 como segundo todos los días; sáb/dom ~la mitad. **Sin cambio de hora** en las tareas.
+
+**Ritmo hacia la meta (1,000 subs + 10 M vistas de Shorts en 90 días):**
+- Vistas: a ~2,100/día (media del canal) ≈ 190 k en 90 días = **1.9 %** de 10 M (harían falta ~111 k/día, ×53).
+- Subs: faltan 963; a ~1.3/día (15 → 37 entre 12 nov y 3 dic) ≈ 2 años. Solo un Short que rompa el techo del feed cambia esto.
+
+**Cambios aplicados:** "Aprendizajes de estadísticas" reescritas: Metricool otra vez como vía normal (Zapier solo si falla); franquicias top como regla dura (nada de sagas de nicho/adultas); nunca un día sin Short; separación de 4 h confirmada con Metroid/Herobrine; buscar vista media 80 %+. Horas de las tareas sin cambios.
+
+**Próxima revisión:** ¿Mario cuaderno pasó 2,000? ¿WoW se recuperó? Comparar vistas/día de 2–8 dic contra ~1,560 y subs contra 37.
