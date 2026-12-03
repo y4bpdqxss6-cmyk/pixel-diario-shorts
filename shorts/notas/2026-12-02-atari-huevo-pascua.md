@@ -16,3 +16,7 @@ TÍTULO: Atari tuvo un secreto que ni Atari conocía 🥚
 DESCRIPCIÓN: Uno de los juegos más vendidos de Atari guardaba algo que la propia empresa no sabía que estaba ahí. #Atari #EasterEgg #Videojuegos #Curiosidades #Shorts
 COMENTARIO FIJADO: ¿Cuál es el huevo de pascua más loco que has encontrado en un juego? 🥚 Mañana hay otro secreto.
 ETIQUETAS: atari, adventure atari, atari 2600, warren robinett, easter egg, huevo de pascua videojuegos, primer easter egg, historia de los videojuegos, curiosidades gamer, secretos de videojuegos
+
+## Publicación
+Programado en Metricool (id 451898121) para el 3 dic 2026, 4:00 pm hora del Este, público, Short, Educación. Planner: https://app.metricool.com/planner/calendar?blogId=8066507&openWithPostUuid=8408042132115311933
+Falta: fijar el comentario en YouTube cuando salga.
