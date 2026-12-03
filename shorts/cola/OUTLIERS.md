@@ -211,3 +211,30 @@ Dato suelto (no cuenta): Vandal, "Encuentran un PECULIAR BUG en GTA 6 🍑😅" 
 **Patrones:** sin conteos nuevos; siguen vigentes los del 29 y 30 nov. Por eso no se tocó "Aprendizajes diarios de outliers" en la guía.
 **Mis propios outliers (paso 10.3):** Metricool (YouTube, "videos published in range", 17 nov–1 dic) devolvió 0 filas; sin dato por video, no aplica variación obligatoria.
 **Guiones de hoy:** `2026-12-02-1-world-of-warcraft-epidemia.md` (Conexión con el mundo real; inspirado en la regla 4: WoW volvió a las noticias el 18 nov) y `2026-12-02-2-atari-secreto-protesta.md` (Historia u origen). Orden de categorías: Mario hoja de cuaderno (Secretos de desarrollo, producido hoy) → WoW (Conexión con el mundo real) → Atari (Historia u origen). Ninguno es de "el juego te ayuda o te engaña" (Fortnite, 26 nov, sigue dentro de los 7 días). Trucos revisados contra notas, cola/usados y YouTube: el de Atari (programador sin crédito esconde su nombre como protesta) es distinto al de Mew (personaje metido en el espacio sobrante).
+
+## 2026-12-02 (noche)
+**Outliers del nicho (paso 10.2): 6 nuevos que cuentan (3 en español, 3 en inglés), de 5 canales revisados.** Vistas leídas de vidiq.com (páginas `/videos/`, al 30 nov–2 dic según el canal). La mediana es solo de los Shorts (<61 s) que muestra la página (máx. 48 subidas). Para todos: **gancho hablado, texto en pantalla del primer segundo, ritmo de tomas y qué lo hace volver a verse: no verificables** (no se pudo ver ningún video); las únicas etiquetas visibles son los hashtags del título. No se llegó a 15: los demás canales ya estaban anotados o vidiq no los tiene al día.
+
+**3DJuegos LATAM (español)**, vidiq.com/youtube-stats/channel/@3djuegosmx/videos/ (al 2 dic) — 31 Shorts del 19 al 30 nov, mediana 8,343 (3× ≈ 25 k). Casi todo son clips "#retomado" de otros jugadores.
+1. "Así se juegan en el último momento......#retomado #gaming #fortnite" (29 nov, 0:31): 37,642, ~4.5×. Palabras clave: "así se juegan", "último momento" + puntos suspensivos (promete sin decir qué). Fórmula más cercana: comunidad (clip de jugadores).
+2. "¡EL GATO CON BOTAS EN FORTNITE!......#retomado #gaming #fortnite" (25 nov, 0:11): 31,149, ~3.7×. Palabras clave: personaje famoso de cine + juego famoso. Fórmula: dos cosas que no deberían ir juntas.
+3. "Mi vieja.....#retomado #gta #gtavi #gta6 #luciagta" (29 nov, 0:10): 28,380, ~3.4×. Meme de GTA 6, sin dato. Fórmula: ninguna (clip).
+   Ya no pasa: "La parodia de la PS5 en GTA VI…" (anotado el 30 nov) bajó a ~2.5× con la nueva mediana.
+
+**Hobby Consolas (español)**, vidiq.com/youtube-stats/channel/@hobby-consolas/videos/ (al 2 dic) — 11 Shorts <61 s, mediana 4,652 (3× ≈ 14 k). Nada nuevo: los que pasan (Dualsense de GTA 6, perro de GTA 6) ya estaban anotados; "Cómo encontrar al kraken en GTA 6" (20 nov, 0:36) se queda en ~2.8× (no cuenta).
+
+**Vandal (español)**, vidiq.com/es/youtube-stats/channel/@vandal/videos/ — la página sigue con datos al 29 nov (ya anotados). Lo nuevo no llega: "MOVIMIENTOS SECRETOS de LUCHA en GTA 6 🥊" (28 nov, 0:41) 54,584 (~0.6×) y "Cómo CONSEGUIR la CAMISA de TOMMY VERCETTI" (25 nov, 1:04, más de 60 s) ~2.2×.
+
+**Polygon (inglés)**, vidiq.com/youtube-stats/channel/@polygon/videos/ (al 2 dic) — 36 Shorts <61 s del 30 oct al 1 dic, mediana 16,834 (3× ≈ 50.5 k).
+4. "When her brother got a GameCube..." (28 nov, 0:41): 136,146, ~8.1×. Palabras clave: consola famosa (GameCube), recuerdo familiar, puntos suspensivos (promete una historia sin decirla). Fórmula: objeto con historia.
+   No llega: "The McElroys faced a strange demand..." (22 nov, 0:26) ~2.1×.
+
+**Every Game Shorts (inglés)**, vidiq.com/youtube-stats/channel/@everygameshorts/videos/ (al 30 nov) — 28 Shorts, mediana 4,031 (3× ≈ 12.1 k). Canal de clips: sirve solo para títulos.
+5. "\"Jason you got one...\"" (24 nov, 0:10): 16,296, ~4.0×. Frase cortada con puntos suspensivos. Clip de GTA 6, sin dato.
+6. "Lucia Absolutely DESTROYED This Bank Manager 😭" (27 nov, 0:10): 13,541, ~3.4×. Palabra en mayúsculas + emoji al final. Clip de GTA 6.
+   No llega: "GTA 6 ISN'T READY FOR NIKO BELLIC 💀" (26 nov, 0:17) ~2.8×.
+
+**NO CUENTAN:** Vandal (página sin actualizar), Hobby Consolas (nada nuevo), y los ya descartados en tandas anteriores.
+**Patrones (sobre los 6):** juego famoso del momento en las primeras palabras o hashtags (GTA 6, Fortnite, GameCube): 5/6 · promete sin decir qué ("……", "…", frase cortada): 4/6 · ≤40 s: 5/6 (el sexto dura 41 s) · personaje o cosa famosa de fuera del juego (Gato con Botas): 1/6 · mayúsculas + emoji: 1/6 en inglés, 1/3 en español.
+**Mis propios outliers (paso 10.3):** Metricool (YouTube, "videos published in range", 18 nov–2 dic) volvió a dar 0 filas, y la búsqueda de videos de Zapier no trae vistas. Sin dato por video, no aplica variación obligatoria.
+**Guiones de hoy:** `2026-12-03-1-pokemon-un-millon-de-manos.md` (Comunidad y cultura) y `2026-12-03-2-pac-man-nivel-256.md` (Récords y números). Orden: Atari (Historia u origen, producido hoy en la noche) → Pokémon (Comunidad y cultura) → Pac-Man (Récords y números). Ninguno es de "el juego te ayuda o te engaña". Trucos revisados contra shorts/notas, cola/usados, temas.md y los 50 últimos títulos de YouTube. Descartados al escribir: Super Mario 64 "medio botón A" (no se pudo verificar en 2 fuentes por qué es "medio"); Tetris en los sueños de personas con amnesia (enfoque igual al de World of Warcraft de hoy: juego usado en un experimento científico real).
