@@ -16,3 +16,6 @@ TÍTULO: Super Mario Bros. 3 nunca pasó de verdad 🎭
 DESCRIPCIÓN: Hay tres pistas en Super Mario Bros. 3 que casi nadie notó, y Miyamoto confirmó qué significan. #Mario #SuperMarioBros3 #Nintendo #Videojuegos #Shorts
 COMENTARIO FIJADO: ¿Te habías fijado en el telón del inicio? 🎭 Mañana hay otro secreto.
 ETIQUETAS: super mario bros 3, mario 3, mario bros, nintendo, miyamoto, secretos de mario, curiosidades gamer, secretos de videojuegos, historia de los videojuegos, nes
+
+## Publicación
+Programado en Metricool para el 4 dic 2026 a las 10:00 am (America/New_York), YouTube Short público, categoría Educación. Post 454120951: https://app.metricool.com/planner/calendar?blogId=8066507&openWithPostUuid=-2819148118027252746
