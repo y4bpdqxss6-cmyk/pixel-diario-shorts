@@ -14,7 +14,7 @@ Resumen obligatorio (aplica aunque no abras la guía):
 4. **Texto en pantalla del gancho:** 3-5 palabras que se entiendan sin sonido.
 5. **No des la respuesta en el gancho:** el porqué llega después del segundo 20.
 6. **Giros** con "pero..." / "y eso no es lo más raro" cada 2-3 frases.
-7. **Algo nuevo en pantalla cada 2-4 s;** movimiento desde el cuadro 1 (la mascota reaccionando o un zoom), nunca un fondo quieto.
+7. **Algo nuevo en pantalla cada 2-4 s;** movimiento desde el cuadro 1 (la mascota reaccionando o un zoom), nunca un fondo quieto. Se mide después del render con `bash /home/claude/pixel-diario-shorts/shorts/medir_ritmo.sh short.mp4`; si dice NO PASA, se parten las tomas largas y se renderiza otra vez (ver el checklist de la guía).
 8. **Duración 20-40 s** (unas 85-100 palabras para 35 s; más de 110, corta). Un solo dato por Short.
 9. **Cierre en bucle:** la última frase regresa a la primera. Nunca "suscríbete" ni "dale like"; como mucho una pregunta corta para comentar.
 10. **3 de cada 4 Shorts sobre videojuegos famosos con un secreto;** serie fija "El juego te ayuda en secreto". Historia y otros temas, máximo 1 de cada 4.

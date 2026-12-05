@@ -63,6 +63,8 @@ Un guion de 35 s narrado con ritmo natural tiene unas 85-100 palabras. Si pasa d
 - [ ] Hay un solo dato principal.
 - [ ] El porqué llega después del segundo 20.
 - [ ] Algo cambia en pantalla cada 2-4 s.
+- [ ] **Medido, no a ojo (obligatorio desde 2026-12-05):** escribe el guion con una toma nueva cada 3-4 s (unas 9-12 tomas para 35 s: escena nueva, objeto que entra, zoom fuerte o cambio de color; una animación pequeña dentro de la misma toma no cuenta). Después del render corre `bash /home/claude/pixel-diario-shorts/shorts/medir_ritmo.sh short.mp4`. Si dice NO PASA, parte en 2 o 3 tomas cada tramo que aparece en "HUECOS" y vuelve a renderizar (máximo 2 intentos; si sigue sin pasar, súbelo igual y anota el resultado). Copia la salida del medidor en las notas del Short. Por qué: Space Invaders (128 % visto) tiene 21 cambios en 38 s; los 9 Shorts del 1 al 5 de diciembre tienen de 2 a 12 cambios y huecos de hasta 25 s sin nada nuevo.
+- [ ] El cuadro 0 ya se mueve (el medidor dice "PRIMER_SEGUNDO: se mueve").
 - [ ] La última frase lleva de vuelta a la primera.
 - [ ] No pide suscripción ni like.
 - [ ] El título está escrito (nunca la fecha) y tiene menos de 50 caracteres.
