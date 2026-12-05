@@ -1,0 +1,786 @@
+"""Motor de Shorts animados (estilo explainer): voz Kokoro + escenas en cairo + subtítulos arriba + música/efectos.
+
+Un video = un archivo shorts/videos/AAAA-MM-DD-tema/guion.py que:
+  from motor import *
+  SEG = [("A", "texto en pantalla", "texto para la voz"), ...]   # una línea de narración por elemento
+  preparar(SEG)                         # genera/lee la voz y calcula tiempos; después ya sirve tw()
+  def esc_A(F, t, lt, e): ...           # F = lienzo, t = tiempo global, lt = tiempo dentro de la escena
+  ESCENAS = {"A": esc_A, ...}
+  def sfx(): return [("pew", tw(0, "palabra"), 0.3), ...]   # efectos: whoosh pew pop ding buzz
+  if __name__ == "__main__": producir(ESCENAS, sfx)
+Uso:  python3 guion.py --test   (fotogramas de prueba en prueba/ + hoja.jpg)
+      python3 guion.py          (short.mp4 en la carpeta del guion)
+Ejemplo completo: videos/2026-11-06-cleopatra/guion.py
+"""
+import cairo, math, json, re, os, sys, subprocess
+import numpy as np
+from PIL import Image, ImageFilter
+
+W, H, FPS = 1080, 1920, 30
+GAP = 0.22
+AQUI = os.getcwd()
+voz, ESC, TOTAL = [], [], 0.0
+_ESCENAS = {}
+MARCA = "pixel"   # marca del canal (config/marcas.json); None = sin marca
+_RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_marca_cache = {}
+
+def _marca():
+    """logo pequeño del canal (PD de píxeles + nombre) para la esquina superior izquierda"""
+    if "img" in _marca_cache: return _marca_cache["img"]
+    sys.path.insert(0, os.path.join(_RAIZ, "plantillas"))
+    import identidad
+    from PIL import ImageDraw, ImageFont
+    m = json.load(open(os.path.join(_RAIZ, "config", "marcas.json")))[MARCA]
+    logo = identidad.logo_pixel(m, 0.18, con_texto=False)
+    logo = logo.crop(logo.getchannel("A").point(lambda v: 255 if v > 30 else 0).getbbox())
+    f = ImageFont.truetype("/usr/share/fonts/opentype/inter/InterDisplay-Black.otf", 34)
+    nombre = m["nombre"]; tw_ = int(f.getlength(nombre))
+    im = Image.new("RGBA", (logo.width + 16 + tw_ + 8, max(logo.height, 44) + 8), (0, 0, 0, 0))
+    im.paste(logo, (0, (im.height - logo.height) // 2), logo)
+    d = ImageDraw.Draw(im); y = im.height // 2
+    d.text((logo.width + 18, y + 2), nombre, font=f, fill=(0, 0, 0, 140), anchor="lm")
+    d.text((logo.width + 16, y), nombre, font=f, fill=(245, 246, 248, 235), anchor="lm")
+    a = np.asarray(im).astype(np.float32); a[:, :, 3] *= 0.9
+    _marca_cache["img"] = a; return a
+KOKORO = os.path.expanduser("~/kokoro")
+VOZ_ID, VOZ_VEL, VOZ_LANG = "em_alex", 1.10, "es-419"   # es-419 = pronunciación latina (sin "θ")
+VOZ_VERSION = 2
+
+def _modelo():
+    os.makedirs(KOKORO, exist_ok=True)
+    base = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/"
+    for f in ("kokoro-v1.0.onnx", "voices-v1.0.bin"):
+        p = os.path.join(KOKORO, f)
+        if not os.path.exists(p) or os.path.getsize(p) < 1_000_000:
+            subprocess.run(["curl", "-sSL", "-o", p, base + f], check=True)
+    from kokoro_onnx import Kokoro
+    return Kokoro(os.path.join(KOKORO, "kokoro-v1.0.onnx"), os.path.join(KOKORO, "voices-v1.0.bin"))
+
+def _partes(texto):
+    """corta una línea en frases; '…' o '...' marca una pausa de suspenso.
+    Devuelve [(frase, pausa_despues)]"""
+    t = texto.replace("...", "…")
+    trozos = re.split(r"(…|(?<=[.?!:])\s+)", t)
+    out, cur = [], ""
+    for tr in trozos:
+        if tr is None: continue
+        if tr == "…":
+            if cur.strip(): out.append([cur.strip() + ",", 0.40])
+            cur = ""
+        elif tr.strip() == "":
+            if cur.strip():
+                fin = cur.strip()[-1]
+                out.append([cur.strip(), 0.34 if fin == "?" else 0.18 if fin == ":" else 0.24])
+            cur = ""
+        else:
+            cur += tr
+    if cur.strip(): out.append([cur.strip(), 0.0])
+    if out: out[-1][1] = 0.0
+    return out
+
+def _sintetizar(k, texto, vel, semilla):
+    """voz frase por frase: frases cortas un poco más lentas (para que peguen),
+    las largas un poco más rápidas, variación leve para que no suene a metrónomo"""
+    r = np.random.default_rng(semilla); audio = []; marcas = []; t = 0.0; sr = 24000
+    for frase, pausa in _partes(texto):
+        n = len(frase.split())
+        v = vel * (0.93 if n <= 3 else 0.97 if n <= 6 else 1.03) * (1 + r.uniform(-0.025, 0.025))
+        a, sr = k.create(frase, voice=VOZ_ID, speed=v, lang=VOZ_LANG)
+        i = np.where(np.abs(a) > 0.01)[0]
+        if len(i): a = a[max(0, i[0] - 240): i[-1] + 900]
+        marcas.append([t, t + len(a) / sr]); t += len(a) / sr
+        audio.append(a); audio.append(np.zeros(int(pausa * sr), np.float32)); t += pausa
+    return np.concatenate(audio), sr, marcas
+
+def _generar_voz(SEG):
+    import soundfile as sf
+    firma = json.dumps([VOZ_VERSION, VOZ_ID, VOZ_VEL, VOZ_LANG] + [s[2] for s in SEG], ensure_ascii=False)
+    if os.path.exists("voz.json") and json.load(open("voz.json")).get("firma") == firma:
+        return json.load(open("voz.json"))["segs"]
+    k = _modelo(); meta = []
+    for n, seg in enumerate(SEG):
+        esc, pant, tts = seg[:3]; vel = seg[3] if len(seg) > 3 else VOZ_VEL
+        a, sr, marcas = _sintetizar(k, tts, vel, n)
+        sf.write(f"v{n:02d}.wav", a, sr)
+        meta.append({"esc": esc, "texto": pant, "dur": len(a) / sr, "marcas": marcas})
+    json.dump({"firma": firma, "segs": meta}, open("voz.json", "w"), ensure_ascii=False, indent=1)
+    return meta
+
+def preparar(SEG):
+    """genera la voz (si cambió el texto) y calcula tiempos de escenas y palabras"""
+    global voz, ESC, TOTAL
+    voz[:] = _generar_voz(SEG); ESC[:] = []
+    t = 0.0
+    for s in voz:
+        s["ini"] = t; s["fin"] = t + s["dur"] + GAP; t = s["fin"]
+    TOTAL = t
+    for s in voz: s["pal"] = palabras(s); s["grp"] = grupos(s["pal"])
+    for i, s in enumerate(voz):
+        if not ESC or ESC[-1]["id"] != s["esc"]: ESC.append({"id": s["esc"], "ini": s["ini"], "segs": []})
+        ESC[-1]["fin"] = s["fin"]; ESC[-1]["segs"].append(i)
+    print(f"duración {TOTAL:.1f} s, escenas:", [(e["id"], round(e["ini"], 1)) for e in ESC])
+
+def _reparte(ws, t0, t1):
+    peso = []
+    for w in ws:
+        p = len(re.sub(r"\W", "", w)) + 2
+        if re.search(r"\d", w): p += 4
+        peso.append(p)
+    tot = sum(peso) or 1; out = []; tt = t0
+    for w, p in zip(ws, peso):
+        d = (t1 - t0) * p / tot; out.append([w, tt, tt + d]); tt += d
+    return out
+
+def palabras(s):
+    """tiempo de cada palabra en pantalla: exacto por frase (marcas de la voz) y repartido dentro de la frase"""
+    partes = [p for p, _ in _partes(s["texto"])]
+    marcas = s.get("marcas") or []
+    if marcas and len(partes) == len(marcas):
+        out = []
+        for p, (a, b) in zip(partes, marcas):
+            out += _reparte(p.rstrip(",").split() if p.endswith(",") and "…" in s["texto"] else p.split(), s["ini"] + a + 0.03, s["ini"] + b)
+        # recupera la puntuación original (… al final de la frase de suspenso)
+        orig = s["texto"].split()
+        if len(orig) == len(out):
+            for o, w in zip(out, orig): o[0] = w
+        return out
+    return _reparte(s["texto"].split(), s["ini"] + 0.05, s["ini"] + s["dur"] - 0.05)
+
+def tw(seg, palabra):
+    """momento (s) en que se dice en la línea `seg` la primera palabra que empieza con `palabra`"""
+    for w, a, b in voz[seg]["pal"]:
+        if re.sub(r"\W", "", w).lower().startswith(palabra.lower()): return a
+    raise KeyError(f"'{palabra}' no está en la línea {seg}: {voz[seg]['texto']}")
+
+def ini(seg): return voz[seg]["ini"]
+
+# ---------- utilidades ----------
+def ease(x): x = max(0., min(1., x)); return 1 - (1 - x) ** 3
+def eio(x): x = max(0., min(1., x)); return x * x * (3 - 2 * x)
+def back(x):
+    x = max(0., min(1., x)); c = 1.70158; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2
+def lerp(a, b, x): return a + (b - a) * x
+def hx(h, a=1.0): h = h.lstrip("#"); return (int(h[0:2], 16) / 255, int(h[2:4], 16) / 255, int(h[4:6], 16) / 255, a)
+GOLD, GOLD2, CREAM = hx("FFC94A"), hx("E89B2E"), hx("FFF3D6")
+BLUE, RED, GREEN = hx("4F8BFF"), hx("FF4D5E"), hx("3BE38A")
+WHITE = (1, 1, 1, 1)
+
+class Fr:
+    def __init__(s):
+        s.surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); s.c = cairo.Context(s.surf)
+        s.gs = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); s.g = cairo.Context(s.gs)
+    def both(s): return (s.c, s.g)
+    def cam(s, zoom=1.0, cx=W / 2, cy=H / 2, rot=0.0, dx=0, dy=0):
+        for c in s.both():
+            c.translate(W / 2 + dx, H / 2 + dy); c.rotate(rot); c.scale(zoom, zoom); c.translate(-cx, -cy)
+    def save(s): [c.save() for c in s.both()]
+    def restore(s): [c.restore() for c in s.both()]
+    def imagen(s):
+        a = np.ndarray((H, W, 4), np.uint8, s.surf.get_data())[:, :, [2, 1, 0]].astype(np.float32)
+        g = Image.fromarray(np.ndarray((H, W, 4), np.uint8, s.gs.get_data())[:, :, [2, 1, 0]].copy())
+        sm = g.resize((W // 4, H // 4), Image.BILINEAR)
+        g1 = np.asarray(sm.filter(ImageFilter.GaussianBlur(6)).resize((W, H), Image.BILINEAR)).astype(np.float32)
+        g2 = np.asarray(sm.filter(ImageFilter.GaussianBlur(22)).resize((W, H), Image.BILINEAR)).astype(np.float32)
+        out = a + g1 * 1.1 + g2 * 0.9
+        if ACABADO["on"]: out = _acabado(out)
+        return np.clip(out, 0, 255).astype(np.uint8)
+
+# ---------- acabado de imagen (5 dic 2026, director de arte) ----------
+# Se aplica a todas las escenas antes del logo y los subtítulos (que quedan intactos):
+#  · color un poco más vivo (sube más la saturación de los colores apagados que la de los ya vivos)
+#  · viñeta suave: oscurece las esquinas para llevar la vista al centro y dar profundidad a fondos planos
+#  · tramado fijo muy leve (±1 nivel) que quita las "bandas" de los degradados oscuros
+# Para apagarlo en un guion: import motor; motor.ACABADO["on"] = False
+ACABADO = {"on": True, "sat": 0.24, "vin": 0.34}
+_acab_cache = {}
+def _acabado(out):
+    if "vin" not in _acab_cache:
+        yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+        r = np.sqrt(((xx - W * 0.5) / (W * 0.62)) ** 2 + ((yy - H * 0.48) / (H * 0.62)) ** 2)
+        s = np.clip((r - 0.55) / 0.6, 0, 1); s = s * s * (3 - 2 * s)
+        _acab_cache["vin"] = (1 - ACABADO["vin"] * s)[:, :, None].astype(np.float32)
+        _acab_cache["dit"] = np.random.default_rng(7).uniform(-1.0, 1.0, (H, W, 1)).astype(np.float32)
+    lum = out @ np.array([0.299, 0.587, 0.114], np.float32)
+    mx, mn = out.max(axis=2), out.min(axis=2)
+    sat = (mx - mn) / (mx + 1.0)                                  # 0 gris … 1 color puro
+    k = 1 + ACABADO["sat"] * (1 - sat) * np.clip(mx / 60.0, 0, 1)  # no ensucia los negros
+    out = lum[:, :, None] + (out - lum[:, :, None]) * k[:, :, None]
+    return out * _acab_cache["vin"] + _acab_cache["dit"]
+
+def font(c, size, peso="Black"):
+    c.select_font_face("Inter Display " + peso if peso != "Regular" else "Inter Display",
+                       cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL); c.set_font_size(size)
+def texto(c, s, x, y, size, col, peso="Black", ancla="c"):
+    font(c, size, peso); e = c.text_extents(s)
+    ox = {"c": -e.x_advance / 2, "l": 0, "r": -e.x_advance}[ancla]
+    c.move_to(x + ox, y + size * 0.36); c.set_source_rgba(*col); c.show_text(s)
+    return e.x_advance
+def rrect(c, x, y, w, h, r):
+    c.new_sub_path(); c.arc(x + w - r, y + r, r, -math.pi / 2, 0); c.arc(x + w - r, y + h - r, r, 0, math.pi / 2)
+    c.arc(x + r, y + h - r, r, math.pi / 2, math.pi); c.arc(x + r, y + r, r, math.pi, 1.5 * math.pi); c.close_path()
+def lgrad(x0, y0, x1, y1, stops):
+    g = cairo.LinearGradient(x0, y0, x1, y1)
+    for o, col in stops: g.add_color_stop_rgba(o, *col)
+    return g
+def rgrad(x, y, r0, r1, stops):
+    g = cairo.RadialGradient(x, y, r0, x, y, r1)
+    for o, col in stops: g.add_color_stop_rgba(o, *col)
+    return g
+
+# ---------- fondos ----------
+rng = np.random.default_rng(3)
+ESTRELLAS = [(rng.uniform(-400, W + 400), rng.uniform(-300, 900), rng.uniform(1, 3), rng.uniform(0, 6)) for _ in range(140)]
+def cielo_noche(F, t, horizonte=1000, luna=True):
+    c = F.c
+    c.set_source(lgrad(0, -400, 0, horizonte, [(0, hx("0B0A26")), (0.55, hx("2A1E5C")), (0.85, hx("6B3F7A")), (1, hx("E0925A"))]))
+    c.rectangle(-2000, -2000, W + 4000, horizonte + 2000); c.fill()
+    for x, y, r, ph in ESTRELLAS:
+        if y < horizonte - 150:
+            a = 0.35 + 0.35 * math.sin(t * 1.7 + ph)
+            c.set_source_rgba(1, 1, 1, a); c.arc(x, y, r, 0, 2 * math.pi); c.fill()
+    if luna:
+        for cc, k in ((c, 1), (F.g, 0.5)):
+            cc.set_source_rgba(1, 0.97, 0.88, k); cc.arc(820, 180, 62, 0, 2 * math.pi); cc.fill()
+        c.set_source_rgba(0.85, 0.82, 0.75, 0.5); c.arc(800, 170, 14, 0, 6.3); c.fill(); c.arc(845, 200, 9, 0, 6.3); c.fill()
+    # suelo con niebla
+    c.set_source(lgrad(0, horizonte, 0, H + 600, [(0, hx("8A5A4E")), (0.25, hx("4A3346")), (1, hx("1A1424"))]))
+    c.rectangle(-2000, horizonte, W + 4000, H + 3000); c.fill()
+    c.set_source(lgrad(0, horizonte - 60, 0, horizonte + 260, [(0, hx("FFC98A", 0)), (0.4, hx("FFC98A", 0.35)), (1, hx("FFC98A", 0))]))
+    c.rectangle(-2000, horizonte - 60, W + 4000, 320); c.fill()
+    F.g.set_source(lgrad(0, horizonte - 40, 0, horizonte + 80, [(0, hx("FF9A4A", 0)), (0.5, hx("FF9A4A", 0.35)), (1, hx("FF9A4A", 0))]))
+    F.g.rectangle(-2000, horizonte - 40, W + 4000, 120); F.g.fill()
+
+def cuarto(F, t):
+    """cuarto de pruebas azul grisáceo con piso de losetas en perspectiva"""
+    c = F.c
+    c.set_source(lgrad(0, 0, 0, 1250, [(0, hx("1E2638")), (1, hx("39445E"))])); c.rectangle(-500, -500, W + 1000, 1750); c.fill()
+    c.set_source(rgrad(420, 700, 50, 700, [(0, hx("5A6A8E", 0.5)), (1, hx("5A6A8E", 0))])); c.rectangle(-500, -500, W + 1000, 1750); c.fill()
+    c.set_source(lgrad(0, 1250, 0, H, [(0, hx("2B3348")), (1, hx("161B28"))])); c.rectangle(-500, 1250, W + 1000, H); c.fill()
+    c.set_source_rgba(0.05, 0.07, 0.12, 0.9); c.set_line_width(3)
+    for k in range(-14, 15):
+        c.move_to(W / 2 + k * 60, 1250); c.line_to(W / 2 + k * 260, H + 200); c.stroke()
+    y = 1250; d = 22
+    while y < H + 200:
+        c.move_to(-500, y); c.line_to(W + 500, y); c.stroke(); y += d; d *= 1.32
+
+def fondo_neuronal(F, t):
+    c = F.c
+    c.set_source(rgrad(W / 2, H * 0.45, 50, 1300, [(0, hx("3A2466")), (0.6, hx("1A1238")), (1, hx("0A0818"))]))
+    c.rectangle(-500, -500, W + 1000, H + 1000); c.fill()
+
+# ---------- objetos ----------
+def diana(F, x, y, r, brillo=1.0):
+    c = F.c
+    c.set_source_rgba(0.25, 0.16, 0.10, 1); c.rectangle(x - r * 0.08, y, r * 0.16, r * 2.2); c.fill()  # poste
+    cols = [hx("C8462F"), CREAM, hx("C8462F"), CREAM, hx("C8462F")]
+    for k, col in enumerate(cols):
+        rr = r * (1 - k * 0.19)
+        c.set_source(rgrad(x - rr * 0.3, y - rr * 0.3, rr * 0.1, rr * 1.2, [(0, tuple(min(1, v * 1.15) for v in col[:3]) + (1,)), (1, tuple(v * 0.7 for v in col[:3]) + (1,))]))
+        c.arc(x, y, rr, 0, 2 * math.pi); c.fill()
+    c.set_source_rgba(*GOLD); c.set_line_width(r * 0.06); c.arc(x, y, r, 0, 2 * math.pi); c.stroke()
+    F.g.set_source_rgba(1, 0.75, 0.3, 0.55 * brillo); F.g.set_line_width(r * 0.08); F.g.arc(x, y, r, 0, 2 * math.pi); F.g.stroke()
+
+def chip(F, x, y, s, size=110, col=GOLD, fondo=hx("120E22", 0.88), k=1.0, glow=1.0):
+    if k <= 0.01: return
+    c = F.c; c.save(); c.translate(x, y); c.scale(k, k)
+    font(c, size); w = c.text_extents(s).x_advance + size * 0.7; h = size * 1.35
+    rrect(c, -w / 2, -h / 2, w, h, size * 0.3); c.set_source_rgba(*fondo); c.fill_preserve()
+    c.set_source_rgba(col[0], col[1], col[2], 0.6); c.set_line_width(4); c.stroke()
+    texto(c, s, 0, 0, size, col); c.restore()
+    if glow:
+        g = F.g; g.save(); g.translate(x, y); g.scale(k, k); texto(g, s, 0, 0, size, (col[0], col[1], col[2], 0.7 * glow)); g.restore()
+
+def escudo(F, x, y, s, col, num=None, a=1.0, rot=0.0):
+    if s <= 0.01: return
+    c = F.c; c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, s)
+    def ruta(cc):
+        cc.move_to(0, -100); cc.curve_to(50, -80, 80, -88, 90, -90); cc.curve_to(92, 10, 60, 70, 0, 110)
+        cc.curve_to(-60, 70, -92, 10, -90, -90); cc.curve_to(-80, -88, -50, -80, 0, -100); cc.close_path()
+    ruta(c); c.set_source(lgrad(-90, -100, 90, 110, [(0, tuple(min(1, v * 1.3) for v in col[:3]) + (a,)), (1, tuple(v * 0.55 for v in col[:3]) + (a,))])); c.fill_preserve()
+    c.set_source_rgba(*GOLD[:3], a); c.set_line_width(9); c.stroke()
+    c.set_source_rgba(1, 1, 1, 0.18 * a); c.move_to(-70, -78); c.curve_to(-60, 0, -30, 50, 0, 80); c.line_to(0, -92); c.close_path(); c.fill()
+    if num is not None: texto(c, str(num), 0, 0, 92, (1, 1, 1, a))
+    c.restore()
+
+def cara_enojada(F, x, y, r, k):
+    if k <= 0.01: return
+    c = F.c; c.save(); c.translate(x, y); c.scale(k, k)
+    c.set_source(rgrad(-r * 0.3, -r * 0.3, r * 0.1, r * 1.1, [(0, hx("FF8A5C")), (1, hx("D8342E"))])); c.arc(0, 0, r, 0, 6.3); c.fill()
+    c.set_source_rgba(0.15, 0.04, 0.04, 1); c.set_line_width(r * 0.1); c.set_line_cap(cairo.LINE_CAP_ROUND)
+    c.move_to(-r * 0.55, -r * 0.38); c.line_to(-r * 0.15, -r * 0.18); c.stroke(); c.move_to(r * 0.55, -r * 0.38); c.line_to(r * 0.15, -r * 0.18); c.stroke()
+    c.arc(-r * 0.32, 0, r * 0.1, 0, 6.3); c.fill(); c.arc(r * 0.32, 0, r * 0.1, 0, 6.3); c.fill()
+    c.arc(0, r * 0.62, r * 0.32, math.pi * 1.15, math.pi * 1.85); c.stroke()
+    c.restore()
+    F.g.set_source_rgba(1, 0.3, 0.2, 0.35 * k); F.g.arc(x, y, r * 1.05, 0, 6.3); F.g.fill()
+
+def corona(F, x, y, s, k):
+    if k <= 0.01: return
+    for cc, a in ((F.c, 1), (F.g, 0.6)):
+        cc.save(); cc.translate(x, y); cc.scale(s * k, s * k)
+        cc.move_to(-100, 50); cc.line_to(-110, -60); cc.line_to(-50, -5); cc.line_to(0, -80); cc.line_to(50, -5); cc.line_to(110, -60); cc.line_to(100, 50); cc.close_path()
+        if cc is F.c: cc.set_source(lgrad(0, -80, 0, 50, [(0, hx("FFE58A")), (1, hx("E89B2E"))]))
+        else: cc.set_source_rgba(1, 0.8, 0.3, a)
+        cc.fill(); cc.restore()
+
+def destellos(F, x, y, t, n=10, rad=200, k=1.0, col=GOLD):
+    if k <= 0: return
+    for i in range(n):
+        ang = i * 2 * math.pi / n + t * 0.8; rr = rad * (0.6 + 0.4 * math.sin(t * 3 + i))
+        px, py = x + math.cos(ang) * rr, y + math.sin(ang) * rr; s = (6 + 6 * math.sin(t * 5 + i * 2)) * k
+        for cc, a in ((F.c, 0.9), (F.g, 1)):
+            cc.set_source_rgba(col[0], col[1], col[2], a * k)
+            cc.move_to(px, py - s * 2); cc.line_to(px + s * 0.5, py); cc.line_to(px, py + s * 2); cc.line_to(px - s * 0.5, py); cc.close_path(); cc.fill()
+            cc.move_to(px - s * 2, py); cc.line_to(px, py + s * 0.5); cc.line_to(px + s * 2, py); cc.line_to(px, py - s * 0.5); cc.close_path(); cc.fill()
+
+def trazo(F, x0, y0, x1, y1, p, col=CREAM):
+    """bala de luz que viaja de (x0,y0) a (x1,y1); p en 0..1"""
+    if p <= 0 or p >= 1.15: return
+    h = min(1, p); tail = max(0, h - 0.22)
+    xa, ya, xb, yb = lerp(x0, x1, tail), lerp(y0, y1, tail), lerp(x0, x1, h), lerp(y0, y1, h)
+    for cc, w, a in ((F.c, 10, 1), (F.g, 26, 0.9)):
+        cc.set_source(lgrad(xa, ya, xb, yb, [(0, (col[0], col[1], col[2], 0)), (1, (col[0], col[1], col[2], a))]))
+        cc.set_line_width(w); cc.set_line_cap(cairo.LINE_CAP_ROUND); cc.move_to(xa, ya); cc.line_to(xb, yb); cc.stroke()
+
+def chispa(F, x, y, p, col=GOLD, n=12):
+    if p <= 0 or p >= 1: return
+    for i in range(n):
+        ang = i * 2 * math.pi / n + 0.3; r0 = 20 + 160 * ease(p); r1 = r0 + 50 * (1 - p)
+        for cc, w in ((F.c, 5), (F.g, 12)):
+            cc.set_source_rgba(col[0], col[1], col[2], 1 - p); cc.set_line_width(w)
+            cc.move_to(x + math.cos(ang) * r0, y + math.sin(ang) * r0); cc.line_to(x + math.cos(ang) * r1, y + math.sin(ang) * r1); cc.stroke()
+
+def campo_dianas(F, t, horizonte=1000):
+    """filas de dianitas hacia el horizonte (profundidad)"""
+    c = F.c
+    for fila in range(9, 0, -1):
+        z = fila / 9.0; y = horizonte + 30 + (1 - z) ** 1.6 * 700; s = 0.12 + (1 - z) ** 1.5 * 0.9
+        sep = 260 * s + 40
+        for k in range(-10, 11):
+            x = W / 2 + k * sep * 1.6
+            if abs(k) < 1 and fila < 4: continue
+            r = 60 * s
+            c.set_source_rgba(0.35, 0.22, 0.14, 1); c.rectangle(x - r * 0.08, y, r * 0.16, r * 1.6); c.fill()
+            c.set_source_rgba(0.75, 0.3, 0.2, 1); c.arc(x, y, r, 0, 6.3); c.fill()
+            c.set_source_rgba(1, 0.95, 0.85, 1); c.arc(x, y, r * 0.62, 0, 6.3); c.fill()
+            c.set_source_rgba(0.75, 0.3, 0.2, 1); c.arc(x, y, r * 0.3, 0, 6.3); c.fill()
+            if (k + fila) % 5 == 0:
+                F.g.set_source_rgba(1, 0.8, 0.4, 0.35 * (0.6 + 0.4 * math.sin(t * 2 + k))); F.g.arc(x, y, r * 1.2, 0, 6.3); F.g.fill()
+    # niebla delante de las filas
+    c.set_source(lgrad(0, horizonte, 0, horizonte + 700, [(0, hx("D89A70", 0.0)), (0.5, hx("D89A70", 0.18)), (1, hx("2A1E30", 0.0))]))
+    c.rectangle(-2000, horizonte, W + 4000, 700); c.fill()
+
+def carta(F, x, y, ok, k):
+    if k <= 0.01: return
+    c = F.c; c.save(); c.translate(x, y + (1 - k) * 80); c.scale(lerp(0.6, 1, k), lerp(0.6, 1, k))
+    col = GREEN if ok else RED
+    rrect(c, -95, -125, 190, 250, 26); c.set_source(lgrad(0, -125, 0, 125, [(0, hx("2D2550", k)), (1, hx("16122C", k))])); c.fill_preserve()
+    c.set_source_rgba(col[0], col[1], col[2], k); c.set_line_width(7); c.stroke()
+    c.set_line_width(20); c.set_line_cap(cairo.LINE_CAP_ROUND)
+    if ok: c.move_to(-45, 0); c.line_to(-12, 35); c.line_to(50, -40)
+    else: c.move_to(-40, -40); c.line_to(40, 40); c.move_to(40, -40); c.line_to(-40, 40)
+    c.stroke(); c.restore()
+    F.g.set_source_rgba(col[0], col[1], col[2], 0.45 * k); rrect(F.g, x - 95, y - 125, 190, 250, 26); F.g.set_line_width(14); F.g.stroke()
+
+def balanza(F, x, y, ang, k=1.0):
+    c = F.c
+    c.set_source(lgrad(x - 30, 0, x + 30, 0, [(0, hx("B9832E")), (0.5, hx("FFD772")), (1, hx("B9832E"))]))
+    c.rectangle(x - 18, y, 36, 520); c.fill(); rrect(c, x - 170, y + 500, 340, 50, 20); c.fill()
+    c.save(); c.translate(x, y); c.rotate(ang)
+    c.set_source(lgrad(0, -15, 0, 15, [(0, hx("FFE08A")), (1, hx("C88A2E"))])); rrect(c, -400, -16, 800, 32, 16); c.fill()
+    c.restore()
+    for lado in (-1, 1):
+        px = x + math.cos(ang) * 380 * lado; py = y + math.sin(ang) * 380 * lado
+        c.set_source_rgba(1, 0.85, 0.45, 0.8); c.set_line_width(4)
+        c.move_to(px, py); c.line_to(px - 120, py + 220); c.move_to(px, py); c.line_to(px + 120, py + 220); c.stroke()
+        c.set_source(lgrad(0, py + 210, 0, py + 270, [(0, hx("FFD772")), (1, hx("B07A28"))]))
+        c.move_to(px - 150, py + 220); c.curve_to(px - 120, py + 290, px + 120, py + 290, px + 150, py + 220); c.close_path(); c.fill()
+    c.set_source_rgba(*GOLD); c.arc(x, y, 30, 0, 6.3); c.fill()
+    F.g.set_source_rgba(1, 0.8, 0.3, 0.5); F.g.arc(x, y, 34, 0, 6.3); F.g.fill()
+    return [(x + math.cos(ang) * 380 * l, y + math.sin(ang) * 380 * l + 220) for l in (-1, 1)]
+
+def mira(F, x, y, r, col=CREAM, a=1.0, giro=0.0):
+    for cc, w, aa in ((F.c, 8, a), (F.g, 16, 0.6 * a)):
+        cc.set_source_rgba(col[0], col[1], col[2], aa); cc.set_line_width(w)
+        cc.arc(x, y, r, 0, 6.3); cc.stroke()
+        for k in range(4):
+            an = giro + k * math.pi / 2
+            cc.move_to(x + math.cos(an) * r * 0.55, y + math.sin(an) * r * 0.55); cc.line_to(x + math.cos(an) * r * 1.3, y + math.sin(an) * r * 1.3); cc.stroke()
+        cc.arc(x, y, 8, 0, 6.3); cc.fill()
+
+def alien_blanco(F, x, y, s, golpe=0.0):
+    """silueta de blanco de práctica (genérica, de cartón)"""
+    c = F.c; c.save(); c.translate(x + golpe * 20 * math.sin(golpe * 40), y); c.scale(s, s)
+    c.set_source(lgrad(0, -260, 0, 260, [(0, hx("B9C3D6")), (1, hx("6F7C96"))]))
+    c.arc(0, -170, 70, 0, 6.3); c.fill()
+    c.move_to(-130, 260); c.curve_to(-130, -40, -90, -80, 0, -80); c.curve_to(90, -80, 130, -40, 130, 260); c.close_path(); c.fill()
+    c.set_source_rgba(0.85, 0.3, 0.3, 1); c.set_line_width(8); c.arc(0, 40, 60, 0, 6.3); c.stroke(); c.arc(0, 40, 20, 0, 6.3); c.fill()
+    c.restore()
+
+NEURONAS = None
+def red_neuronal(F, t, k, cx=W / 2, cy=980):
+    global NEURONAS
+    if NEURONAS is None:
+        r = np.random.default_rng(11); pts = []
+        for i in range(26):
+            a = r.uniform(0, 2 * math.pi); d = r.uniform(120, 560)
+            pts.append((cx + math.cos(a) * d * 0.95, cy + math.sin(a) * d * 1.25, r.uniform(0, 1)))
+        ed = []
+        for i, p in enumerate(pts):
+            ds = sorted(range(len(pts)), key=lambda j: (pts[j][0] - p[0]) ** 2 + (pts[j][1] - p[1]) ** 2)[1:4]
+            for j in ds:
+                if (j, i) not in ed: ed.append((i, j))
+        NEURONAS = (pts, ed)
+    pts, ed = NEURONAS
+    for i, j in ed:
+        x0, y0, o0 = pts[i]; x1, y1, _ = pts[j]
+        on = max(0, min(1, (k * 1.4 - o0)))
+        mx, my = (x0 + x1) / 2 + (y1 - y0) * 0.15, (y0 + y1) / 2 - (x1 - x0) * 0.15
+        for cc, w, a in ((F.c, 2.5, 0.25 + 0.6 * on), (F.g, 6, 0.8 * on)):
+            cc.set_source_rgba(1, 0.72, 0.35, a); cc.set_line_width(w)
+            cc.move_to(x0, y0); cc.curve_to(mx, my, mx, my, x1, y1); cc.stroke()
+    for x, y, o in pts:
+        on = max(0, min(1, (k * 1.4 - o))); pul = 0.7 + 0.3 * math.sin(t * 4 + o * 9)
+        for cc, rr, a in ((F.c, 9, 0.4 + 0.6 * on), (F.g, 22, on * pul)):
+            cc.set_source_rgba(1, 0.8, 0.45, a); cc.arc(x, y, rr, 0, 6.3); cc.fill()
+
+# ---------- subtítulos (arriba, como el video de referencia) ----------
+# ---------- mascota original del canal (robotito con cabeza de monitor retro) ----------
+# Sale sola en todos los videos, abajo a la izquierda (x 60–310, y 1300–1660): no pongas nada ahí.
+# Chips de abajo: usa chipb(F, y, "TEXTO") en lugar de chip(F, W / 2, y, ...), así no la tapan.
+# Gestos: por defecto según la línea que se está diciendo ("?" → duda, "!" o "…" → wow, si no → feliz).
+# Para controlarlos a mano: usar_gestos(lambda t: "feliz" | "duda" | "wow"). Para quitarla: import motor; motor.MASCOTA = False.
+MASCOTA = True
+CYAN, MAG, AMBAR = hx("27E0FF"), hx("FF4FD8"), hx("FFB547")
+_GESTOS = [None]
+def usar_gestos(fn): _GESTOS[0] = fn
+MX, MY, MS = 175, 1470, 1.0        # abajo a la izquierda, fuera de la zona de botones de YouTube
+def chipb(F, y, s, size=60, col=GOLD, k=1.0, glow=1.0):
+    """chip de abajo: corrido a la derecha para no tapar a la mascota, y encogido si no cabe entre x 330 y 930"""
+    font(F.c, size); w = F.c.text_extents(s).x_advance + size * 0.7
+    size = size * min(1.0, 600 / w)
+    chip(F, 630, y, s, size, col=col, k=k, glow=glow)
+
+def gesto(t):
+    if _GESTOS[0]: return _GESTOS[0](t)
+    s = next((s for s in voz if s["ini"] <= t < s["fin"]), voz[-1] if voz else None)
+    if not s: return "feliz"
+    tx = s["texto"]
+    if "?" in tx: return "duda"
+    if "!" in tx or "…" in tx or "..." in tx: return "wow"
+    return "feliz"
+
+def mascota(F, t):
+    c, g = F.c, F.g
+    bote = 8 * abs(math.sin(t * 2.6))
+    x, y, s = MX, MY - bote, MS
+    ex = gesto(t)
+    # sombra de contacto en el piso (5 dic 2026): la asienta en la escena; se achica cuando bota
+    k_s = 1 - bote / 26
+    c.save(); c.translate(MX, MY + 176 * s); c.scale(1, 0.18)
+    c.set_source(rgrad(0, 0, 0, 78 * s * k_s, [(0, (0, 0, 0, 0.55 * k_s)), (0.6, (0, 0, 0, 0.28 * k_s)), (1, (0, 0, 0, 0))]))
+    c.arc(0, 0, 78 * s * k_s, 0, 6.3); c.fill(); c.restore()
+    for cc in (c, g): cc.save(); cc.translate(x, y); cc.scale(s, s)
+    # piernas y pies
+    c.set_source_rgba(0.55, 0.5, 0.8, 1)
+    for dx in (-30, 30): c.rectangle(dx - 8, 120, 16, 44); c.fill()
+    for dx in (-36, 36): rrect(c, dx - 24, 158, 48, 20, 9); c.set_source(lgrad(0, 158, 0, 178, [(0, hx("FF7AE0")), (1, hx("B03C9C"))])); c.fill()
+    # cuerpo
+    rrect(c, -62, 40, 124, 90, 20); c.set_source(lgrad(-62, 40, 62, 130, [(0, hx("6C55D8")), (1, hx("3A2A86"))])); c.fill_preserve()
+    c.set_source_rgba(0.8, 0.7, 1, 0.9); c.set_line_width(4); c.stroke()
+    for i, col in enumerate((CYAN, AMBAR, MAG)):
+        on = 0.5 + 0.5 * math.sin(t * 6 + i * 2)
+        c.set_source_rgba(*col[:3], 0.4 + 0.6 * on); c.arc(-30 + i * 30, 85, 9, 0, 6.3); c.fill()
+        g.set_source_rgba(*col[:3], 0.6 * on); g.arc(-30 + i * 30, 85, 16, 0, 6.3); g.fill()
+    # brazos: el derecho señala hacia el cuadrito
+    c.set_line_width(14); c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_source_rgba(0.55, 0.5, 0.8, 1)
+    c.move_to(-60, 60); c.line_to(-92, 100 + 6 * math.sin(t * 3)); c.stroke()
+    ang = -0.9 + 0.12 * math.sin(t * 4)
+    c.move_to(60, 58); c.line_to(60 + 70 * math.cos(ang), 58 + 70 * math.sin(ang)); c.stroke()
+    c.set_source_rgba(1, 0.48, 0.88, 1); c.arc(60 + 74 * math.cos(ang), 58 + 74 * math.sin(ang), 13, 0, 6.3); c.fill()
+    c.arc(-94, 104 + 6 * math.sin(t * 3), 13, 0, 6.3); c.fill()
+    # antena
+    c.set_line_width(5); c.set_source_rgba(0.7, 0.65, 0.95, 1); c.move_to(0, -90); c.line_to(14, -132); c.stroke()
+    pul = 0.6 + 0.4 * math.sin(t * 5)
+    c.set_source_rgba(*AMBAR[:3], 1); c.arc(14, -138, 11, 0, 6.3); c.fill()
+    g.set_source_rgba(*AMBAR[:3], 0.9 * pul); g.arc(14, -138, 26, 0, 6.3); g.fill()
+    # cabeza: monitor
+    rrect(c, -88, -92, 176, 136, 26); c.set_source(lgrad(0, -92, 0, 44, [(0, hx("D9D2FF")), (1, hx("9C90D8"))])); c.fill()
+    rrect(c, -70, -76, 140, 100, 18); c.set_source_rgba(0.03, 0.04, 0.1, 1); c.fill()
+    for i in range(6): c.set_source_rgba(0.3, 0.9, 1, 0.07); c.rectangle(-70, -74 + i * 17, 140, 3); c.fill()
+    # cara en la pantalla (píxeles cian)
+    px = 10
+    def p(q, r, col=CYAN):
+        c.set_source_rgba(*col[:3], 1); c.rectangle(q * px, r * px, px - 1, px - 1); c.fill()
+        g.set_source_rgba(*col[:3], 0.7); g.rectangle(q * px - 2, r * px - 2, px + 4, px + 4); g.fill()
+    parpadeo = (t % 3.1) < 0.12
+    for q0 in (-4, 2):
+        if parpadeo: p(q0, -3); p(q0 + 1, -3)
+        elif ex == "wow":
+            for dq, dr in ((0, -5), (1, -5), (0, -4), (1, -4), (0, -3), (1, -3)): p(q0 + dq, dr)
+        else:
+            for dq, dr in ((0, -4), (1, -4), (0, -3), (1, -3)): p(q0 + dq, dr)
+    if ex == "feliz":
+        for q, r in ((-3, 0), (-2, 1), (-1, 1), (0, 1), (1, 1), (2, 0)): p(q, r)
+    elif ex == "duda":
+        for q, r in ((-3, 1), (-2, 0), (-1, 1), (0, 0), (1, 1), (2, 0)): p(q, r, AMBAR)
+        texto(c, "?", 108, -110, 64, (*AMBAR[:3], 1), "Black"); texto(g, "?", 108, -110, 64, (*AMBAR[:3], 0.8), "Black")
+    else:
+        for q, r in ((-1, 0), (0, 0), (-1, 1), (0, 1)): p(q, r, MAG)
+        texto(c, "!", 108, -110, 64, (*MAG[:3], 1), "Black"); texto(g, "!", 108, -110, 64, (*MAG[:3], 0.8), "Black")
+    # reflejo de vidrio en la pantalla y brillo en el borde de arriba del monitor (5 dic 2026)
+    c.save(); rrect(c, -70, -76, 140, 100, 18); c.clip()
+    c.move_to(-70, -76); c.line_to(-8, -76); c.line_to(-70, 2); c.close_path()
+    c.set_source(lgrad(-70, -76, -30, -30, [(0, (1, 1, 1, 0.16)), (1, (1, 1, 1, 0.0))])); c.fill(); c.restore()
+    c.set_line_width(3); c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_source_rgba(1, 1, 1, 0.55)
+    c.move_to(-60, -89); c.line_to(60, -89); c.stroke()
+    for cc in (c, g): cc.restore()
+
+
+def grupos(pal, maxw=4):
+    g, cur = [], []
+    for p in pal:
+        cur.append(p)
+        if len(cur) >= maxw or p[0][-1] in ".,:?…": g.append(cur); cur = []
+    if cur: g.append(cur)
+    return g
+
+def subtitulos(F, t):
+    s = next((s for s in voz if s["ini"] <= t < s["fin"]), voz[-1])
+    g = None
+    for gg in s["grp"]:
+        if gg[0][1] - 0.05 <= t or t < 0.1: g = gg if g is None or gg[0][1] - 0.05 <= t else g
+    if g is None: return
+    c = F.c; size = 64; font(c, size, "Bold")
+    vis = [p for p in g if p[1] - 0.04 <= t] or g[:1]
+    linea = " ".join(p[0] for p in g); font(c, size, "Bold")
+    tot = c.text_extents(linea).x_advance; x = W / 2 - tot / 2; y = 260
+    esp = c.text_extents(" a").x_advance - c.text_extents("a").x_advance
+    for p in g:
+        w, a, b = p; font(c, size, "Bold"); ww = c.text_extents(w).x_advance
+        dichas = [q for q in g if q[1] - 0.04 <= t] or g[:1]
+        dicha = p in dichas
+        actual = p is dichas[-1]
+        if dicha:
+            if actual:
+                rrect(c, x - 10, y - 46, ww + 20, 84, 10); c.set_source_rgba(0.05, 0.06, 0.15, 0.55); c.fill_preserve()
+                c.set_source_rgba(0.36, 0.55, 1, 1); c.set_line_width(3); c.stroke()
+                for hx_, hy_ in ((x - 10, y - 46), (x + ww + 10, y + 38)):
+                    c.set_source_rgba(1, 1, 1, 1); c.arc(hx_, hy_, 7, 0, 6.3); c.fill()
+                    c.set_source_rgba(0.36, 0.55, 1, 1); c.set_line_width(3); c.arc(hx_, hy_, 7, 0, 6.3); c.stroke()
+            c.move_to(x + 2, y + size * 0.36 + 3); c.set_source_rgba(0, 0, 0, 0.5); c.show_text(w)
+            c.move_to(x, y + size * 0.36); c.set_source_rgba(1, 1, 1, 1 if actual else 0.55); c.show_text(w)
+        x += ww + esp
+
+# ---------- gancho gigante del inicio (cambio 10 nov 2026: ~56 % deslizaba al inicio) ----------
+# Durante la línea 0 el motor pone solo el gancho en letras enormes, blancas con borde negro, con la palabra
+# clave en amarillo, rayos de luz que giran y un zoom de golpe. Sin logo ni subtítulos encima mientras tanto.
+# En el guion: GANCHO["resalta"] = ["PALABRA", ...] (si no, se resalta la última palabra); GANCHO["texto"] para
+# otro texto que el de la voz; GANCHO["y"] para moverlo (centro, por defecto 560). La escena A deja libre y 300–820.
+GANCHO = {"on": True, "texto": None, "resalta": None, "y": 560, "col": hx("FFE14A")}
+def _gancho_fin():
+    return voz[0]["fin"] if voz else 0.0
+def _palabras_gancho():
+    tx = GANCHO["texto"] or voz[0]["texto"]
+    tx = tx.replace("…", " ").replace("...", " ").upper().rstrip(" .")
+    ws = tx.split()
+    res = [re.sub(r"\W", "", w) for w in (GANCHO["resalta"] or [])]
+    res = [r.upper() for r in res] or [re.sub(r"\W", "", ws[-1])]
+    return [(w, re.sub(r"\W", "", w) in res) for w in ws]
+def gancho(F, t):
+    fin = _gancho_fin()
+    if not GANCHO["on"] or t >= fin: return
+    out = ease((fin - t) / 0.25)                       # se encoge al salir
+    pop = 1 + 0.06 * (1 - ease(t / 0.3))               # entra grande y se asienta (legible desde el fotograma 0)
+    c, g = F.c, F.g
+    ws = _palabras_gancho()
+    size = 124
+    while True:                                        # acomoda en ≤ 3 renglones de ≤ 760 px
+        font(c, size); esp = c.text_extents("A A").x_advance - c.text_extents("AA").x_advance
+        lineas, cur, wcur = [], [], 0
+        for w, r in ws:
+            ww = c.text_extents(w).x_advance
+            if cur and wcur + esp + ww > 760: lineas.append(cur); cur, wcur = [], 0
+            cur.append((w, r, ww)); wcur += (esp if len(cur) > 1 else 0) + ww
+        if cur: lineas.append(cur)
+        if len(lineas) <= 3 or size <= 80: break
+        size -= 6
+    lh = size * 1.12; y0 = GANCHO["y"] - lh * (len(lineas) - 1) / 2
+    cy = GANCHO["y"]
+    # rayos de luz detrás (movimiento desde el fotograma 0)
+    g.save(); g.translate(W / 2, cy); g.rotate(t * 0.9)
+    for i in range(14):
+        a = i * 2 * math.pi / 14
+        g.move_to(0, 0); g.arc(0, 0, 900, a, a + 0.11); g.close_path()
+        g.set_source_rgba(*GANCHO["col"][:3], 0.16 * out); g.fill()
+    g.restore()
+    # banda oscura para contraste
+    hb = lh * len(lineas) + 70
+    c.set_source(lgrad(0, cy - hb / 2 - 40, 0, cy + hb / 2 + 40, [(0, (0, 0, 0, 0)), (0.18, (0.02, 0.01, 0.06, 0.9 * out)),
+                                                              (0.82, (0.02, 0.01, 0.06, 0.9 * out)), (1, (0, 0, 0, 0))]))
+    c.rectangle(-50, cy - hb / 2 - 40, W + 100, hb + 80); c.fill()
+    k = pop * out
+    for cc in (c, g): cc.save(); cc.translate(W / 2, cy); cc.scale(k, k); cc.translate(-W / 2, -cy)
+    for n, lin in enumerate(lineas):
+        tot = sum(ww for _, _, ww in lin) + esp * (len(lin) - 1)
+        x = W / 2 - tot / 2; y = y0 + n * lh + size * 0.36
+        for w, r, ww in lin:
+            font(c, size)
+            col = GANCHO["col"] if r else (1, 1, 1, 1)
+            c.move_to(x + 6, y + 8); c.text_path(w); c.set_source_rgba(0, 0, 0, 0.6); c.fill()        # sombra
+            c.move_to(x, y); c.text_path(w); c.set_source_rgba(0, 0, 0, 1); c.set_line_width(size * 0.16)
+            c.set_line_join(cairo.LINE_JOIN_ROUND); c.stroke_preserve(); c.set_source_rgba(*col[:3], 1); c.fill()
+            if r:
+                font(g, size); g.move_to(x, y); g.text_path(w); g.set_source_rgba(*col[:3], 0.9); g.fill()
+            x += ww + esp
+    for cc in (c, g): cc.restore()
+
+SERIE = {"texto": None}   # p. ej. SERIE["texto"] = "SECRETO #13": etiqueta de colección arriba, junto al logo
+def serie(F, t):
+    if not SERIE["texto"] or (GANCHO["on"] and t < _gancho_fin()): return
+    k = ease((t - _gancho_fin()) / 0.4) if GANCHO["on"] else 1.0
+    chip(F, 700, 143, SERIE["texto"], 34, col=hx("FFE14A"), k=k, glow=0.6)
+
+def _punch(img, t):
+    """zoom de golpe en los primeros 0.35 s (1.08 → 1.0)"""
+    if not GANCHO["on"] or t >= 0.35: return img
+    z = 1 + 0.08 * (1 - ease(t / 0.35))
+    w, h = int(W / z), int(H / z); x0, y0 = (W - w) // 2, (H - h) // 2
+    return np.asarray(Image.fromarray(img[y0:y0 + h, x0:x0 + w]).resize((W, H), Image.BILINEAR))
+
+def frame(t):
+    i = next((k for k, e in enumerate(ESC) if e["ini"] <= t < e["fin"]), len(ESC) - 1)
+    e = ESC[i]
+    F = Fr(); _ESCENAS[e["id"]](F, t, t - e["ini"], e)
+    if MASCOTA: mascota(F, t)
+    gancho(F, t)
+    serie(F, t)
+    img = _punch(F.imagen(), t)
+    # transición: fundido con zoom desde la escena anterior (0.3 s)
+    lt = t - e["ini"]
+    if i > 0 and lt < 0.3:
+        ep = ESC[i - 1]; F2 = Fr(); _ESCENAS[ep["id"]](F2, t, t - ep["ini"], ep)
+        if MASCOTA: mascota(F2, t)
+        a = eio(lt / 0.3); img = (img * a + F2.imagen() * (1 - a)).astype(np.uint8)
+    if MARCA and not (GANCHO["on"] and t < _gancho_fin() + 0.3):
+        mk = _marca(); x0, y0 = 54, 96; h_, w_ = mk.shape[:2]
+        al = mk[:, :, 3:4] / 255; reg = img[y0:y0 + h_, x0:x0 + w_].astype(np.float32)
+        img[y0:y0 + h_, x0:x0 + w_] = (reg * (1 - al) + mk[:, :, :3] * al).astype(np.uint8)
+    F3 = Fr()
+    if not (GANCHO["on"] and t < _gancho_fin()): subtitulos(F3, t)
+    sub = np.ndarray((H, W, 4), np.uint8, F3.surf.get_data())
+    al = sub[:, :, 3:4].astype(np.float32) / 255
+    img = (img * (1 - al) + sub[:, :, [2, 1, 0]].astype(np.float32)).clip(0, 255).astype(np.uint8)
+    return img
+
+
+def _render_escena(i):
+    e = ESC[i]; n0 = int(round(e["ini"] * FPS)); n1 = int(round(e["fin"] * FPS))
+    os.makedirs("esc", exist_ok=True)
+    out = f"esc/{i:02d}.mp4"; tmp = out[:-4] + ".tmp.mp4"
+    p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
+                          "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", tmp], stdin=subprocess.PIPE)
+    for n in range(n0, n1): p.stdin.write(frame(n / FPS).tobytes())
+    p.stdin.close(); assert p.wait() == 0; os.replace(tmp, out); return (n1 - n0) / FPS
+
+# ---------- audio ----------
+SR = 44100
+_rng = np.random.default_rng(5)
+def _env(L, tau): return np.exp(-np.arange(L) / (tau * SR))
+def _whoosh():
+    L = int(0.45 * SR); n = _rng.standard_normal(L); k = np.cumsum(n); k -= np.convolve(k, np.ones(80) / 80, "same")
+    w = k * np.sin(np.linspace(0, np.pi, L)) ** 2; return w / np.abs(w).max()
+def _pew():
+    L = int(0.25 * SR); tt = np.arange(L) / SR; f = 1800 * np.exp(-tt * 14) + 200
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * _env(L, 0.07)
+def _pop(f0=900):
+    L = int(0.18 * SR); tt = np.arange(L) / SR; f = f0 * (1 + 0.6 * np.exp(-tt * 40))
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * _env(L, 0.04)
+def _ding(f0=1568):
+    L = int(0.9 * SR); tt = np.arange(L) / SR
+    return (np.sin(2 * np.pi * f0 * tt) + 0.4 * np.sin(2 * np.pi * f0 * 2.01 * tt)) * _env(L, 0.25)
+def _buzz():
+    L = int(0.35 * SR); tt = np.arange(L) / SR
+    return np.sign(np.sin(2 * np.pi * 140 * tt)) * 0.5 * _env(L, 0.12)
+def _boom():
+    L = int(0.8 * SR); tt = np.arange(L) / SR; f = 40 + 80 * np.exp(-tt * 12)
+    return (np.sin(2 * np.pi * np.cumsum(f) / SR) + 0.3 * _rng.standard_normal(L) * np.exp(-tt * 20)) * _env(L, 0.25)
+SFX = {"whoosh": _whoosh, "pew": _pew, "pop": _pop, "ding": _ding, "buzz": _buzz, "boom": _boom}
+
+MODOS = {  # progresiones para variar la música de un día a otro
+    "misterio": ([[57, 60, 64], [53, 57, 60], [55, 59, 62], [52, 55, 59]], 84),
+    "aventura": ([[60, 64, 67], [55, 59, 62], [57, 60, 64], [53, 57, 60]], 100),
+    "epico": ([[50, 53, 57], [46, 50, 53], [48, 52, 55], [45, 49, 52]], 92),
+    "retro": ([[64, 67, 71], [60, 64, 67], [62, 66, 69], [59, 62, 66]], 120),
+}
+def _musica(N, modo):
+    prog, bpm = MODOS[modo]; total = N / SR
+    hz = lambda m: 440 * 2 ** ((m - 69) / 12); bar = 4 * 60 / bpm; mus = np.zeros(N)
+    for k in range(int(total / bar) + 1):
+        ch = prog[k % 4]; st = int(k * bar * SR); L = min(int(bar * SR) + 4000, N - st)
+        if L <= 0: break
+        x = np.arange(L) / SR; e = (np.minimum(1, x / 0.6) * np.minimum(1, (bar + 0.09 - x) / 0.6)).clip(0)
+        onda = (lambda f, xx: np.sign(np.sin(2 * np.pi * f * xx)) * 0.35) if modo == "retro" else (lambda f, xx: np.sin(2 * np.pi * f * xx))
+        pad = sum(np.sin(2 * np.pi * hz(m) * x + 0.3 * np.sin(2 * np.pi * 0.3 * x)) + 0.25 * np.sin(2 * np.pi * hz(m + 12) * 1.002 * x) for m in ch) / 3
+        mus[st:st + L] += 0.18 * pad * e + 0.22 * np.sin(2 * np.pi * hz(ch[0] - 24) * x) * e
+        for j in range(8):
+            s2 = st + int(j * bar / 8 * SR); Lp = min(int(0.5 * SR), N - s2)
+            if Lp <= 0: break
+            xp = np.arange(Lp) / SR; nota = ch[[0, 1, 2, 1][j % 4]] + 12
+            mus[s2:s2 + Lp] += 0.12 * onda(hz(nota), xp) * _env(Lp, 0.18)
+        for j in range(4):
+            s2 = st + int(j * bar / 4 * SR); Lk = min(int(0.3 * SR), N - s2)
+            if Lk <= 0: break
+            xk = np.arange(Lk) / SR; f = 45 + 60 * np.exp(-xk * 30)
+            mus[s2:s2 + Lk] += 0.35 * np.sin(2 * np.pi * np.cumsum(f) / SR) * _env(Lk, 0.1)
+    return mus / np.abs(mus).max()
+
+def _audio(total, eventos, modo):
+    import soundfile as sf
+    N = int(total * SR); v = np.zeros(N); fx = np.zeros(N)
+    for i, s in enumerate(voz):
+        a, sr = sf.read(f"v{i:02d}.wav")
+        x = np.interp(np.arange(int(len(a) * SR / sr)) / SR, np.arange(len(a)) / sr, a)
+        st = int((s["ini"] + 0.03) * SR); v[st:st + len(x)] += x[:max(0, N - st)]
+    for e in ESC[1:]: eventos = list(eventos) + [("whoosh", e["ini"] - 0.15, 0.22)]
+    for ev in eventos:
+        nombre, t, g = ev[:3]; arg = ev[3:] if len(ev) > 3 else ()
+        sig = SFX[nombre](*arg); st = int(max(0, t) * SR); fx[st:st + len(sig)] += g * sig[:max(0, N - st)]
+    mus = _musica(N, modo)
+    ev_ = np.convolve(np.abs(v), np.ones(2205) / 2205, "same")
+    duck = np.convolve(np.where(ev_ > 0.01, 0.15, 0.28), np.ones(4410) / 4410, "same")
+    mix = 0.95 * v + mus * duck + fx; mix /= max(1, np.abs(mix).max() / 0.95)
+    sf.write("mezcla.wav", np.stack([mix, mix], 1), SR)
+
+def _hoja(ts, salida="hoja.jpg"):
+    os.makedirs("prueba", exist_ok=True); ims = []
+    for tt in ts:
+        im = Image.fromarray(frame(tt)); im.save(f"prueba/t{tt:06.2f}.jpg", quality=85); ims.append(im.resize((270, 480)))
+    s = Image.new("RGB", (270 * 8, 480 * ((len(ims) + 7) // 8)))
+    for k, im in enumerate(ims): s.paste(im, ((k % 8) * 270, (k // 8) * 480))
+    s.save(salida, quality=85); print("hoja de prueba:", os.path.abspath(salida))
+
+def producir(escenas, sfx=lambda: [], modo="misterio", salida="short.mp4"):
+    """--test: solo fotogramas; sin argumentos: video completo"""
+    _ESCENAS.clear(); _ESCENAS.update(escenas)
+    faltan = [e["id"] for e in ESC if e["id"] not in escenas]
+    assert not faltan, f"faltan escenas: {faltan}"
+    if "--test" in sys.argv:
+        ts = [float(x) for x in sys.argv[sys.argv.index("--test") + 1:]]
+        if not ts:
+            for e in ESC: d = e["fin"] - e["ini"]; ts += [e["ini"] + 0.35, e["ini"] + d * 0.75]
+            ts[0] = 0.0
+        _hoja(ts); return
+    from concurrent.futures import ProcessPoolExecutor
+    with ProcessPoolExecutor(max(1, os.cpu_count() or 2)) as ex:
+        durs = list(ex.map(_render_escena, range(len(ESC))))
+    with open("esc/lista.txt", "w") as fh:
+        for i in range(len(ESC)): fh.write(f"file '{i:02d}.mp4'\n")
+    total = sum(durs); _audio(total, sfx(), modo)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", "esc/lista.txt", "-c", "copy", "mudo.mp4"], check=True)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", "mudo.mp4", "-i", "mezcla.wav", "-map", "0:v", "-map", "1:a", "-c:v", "copy",
+                    "-c:a", "aac", "-b:a", "192k", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000", "-shortest", "final.tmp.mp4"], check=True)
+    os.replace("final.tmp.mp4", salida)
+    # hoja de verificación sacada del video final
+    _hoja([0.0] + [e["ini"] + (e["fin"] - e["ini"]) * 0.7 for e in ESC], "hoja_final.jpg")
+    print(f"listo: {os.path.abspath(salida)} ({total:.1f} s)")
