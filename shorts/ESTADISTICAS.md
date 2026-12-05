@@ -259,3 +259,29 @@ Más subs: Creeper iba a ser un cerdo (6; 97 % vista media), Pac-Man (3; 84 %), 
 **Cambios aplicados:** "Aprendizajes de estadísticas" reescritas: Metricool otra vez como vía normal (Zapier solo si falla); franquicias top como regla dura (nada de sagas de nicho/adultas); nunca un día sin Short; separación de 4 h confirmada con Metroid/Herobrine; buscar vista media 80 %+. Horas de las tareas sin cambios.
 
 **Próxima revisión:** ¿Mario cuaderno pasó 2,000? ¿WoW se recuperó? Comparar vistas/día de 2–8 dic contra ~1,560 y subs contra 37.
+
+## 2026-12-04 — Revisión automática (YouTube Analytics vía Zapier)
+
+**Fuentes:** YouTube Analytics por video (4 nov–3 dic; llega hasta ~2 dic) y por día (hasta el **2 dic**), Data API para vistas actuales (4 dic, 21:00 ET). Tabla nueva por video: `shorts/METRICAS-POR-VIDEO.md`.
+
+**Canal:**
+- Suscriptores: **40** (4 dic) vs 37 el 3 dic → +3 en un día. Vistas totales: 60,013 (vs 57,693 el 3 dic).
+- Últimos 7 días con datos (26 nov–2 dic): **11,273 vistas, 9 subs** vs 19–25 nov: **14,444 vistas, 9 subs** (**−22 % vistas, subs igual**). La caída sigue siendo el 28 nov sin Short (223) y el 26–27 nov con 1 Short cada uno (~1,130). Con 2 Shorts al día: 30 nov 2,456 · 1 dic 2,551 · 2 dic 1,949.
+
+**Top por % visto (53 Shorts con 48 h+):** Space Invaders 128 % · BioShock 109 % · Creeper 97 % · Pac-Man fantasmas 84 % · Donkey Kong 74 %. Común: un secreto que se ve al jugar o un "iba a ser otra cosa" con un final que regresa al inicio.
+**Bottom por % visto:** Zelda nombre 35 % · bug con alas 39 % · Doom traición 43 % · Tetris creador 43 % · Los Sims 44 %. Común: anécdota de un nombre o de un creador, nada que se vea en el juego.
+**Top suscriptores:** Creeper 6 · Pac-Man fantasmas 3 · Eggman 3 · BioShock 2 · Mew 2 · Silent Hill 2. **Bottom:** los 7 de "error que se volvió genial" dieron 1 sub en total.
+**Muy nuevos (no cuentan):** Mario 3 1,426 en 10 h y Pac-Man 256 1,036 en 5 h (mejor arranque del canal); Atari 991 y Pokémon millón de manos 920 en ~1.3 días.
+
+**Hallazgos (4+ videos y diferencia clara):**
+1. Franquicia top ~1,270 vistas (19) vs nicho/adulta ~685 (9): −46 %. Se confirma por tercera vez.
+2. 70 % visto o más → 2.2 subs por Short (6) vs 0.7 (47): ×3.
+3. "Iba a ser otra cosa": 2.0 subs por Short (7; 1.3 sin Creeper). "Error que se volvió genial": 0.14 (7).
+4. Anécdotas de nombres/creadores: 4 de los 5 peores % visto (promedio 40 % vs 60 %).
+- Sin diferencia clara: tipo de título ("tú/te" 66 % vs famoso 57 %, 9 pts), duración, hora (10:00: 1,080 vistas / 58 % vs 16:00: 1,088 / 54 %, 13 Shorts cada una).
+
+**¿Mejoró lo que se cambió el 3 dic?** (franquicias top como regla dura, nunca un día sin Short, 4 h de separación). Desde entonces salieron 2 Shorts por día, separados 5–6 h, y 3 de 4 son de franquicia top: Mario 3 y Pac-Man llevan el mejor ritmo del canal; Atari (no top) va más lento. Aún sin % visto: se juzga en la próxima revisión.
+
+**Cambios aplicados:** sección nueva "Aprendizajes de mis propios videos" en GUIA-GANCHOS.md (5 reglas). "Aprendizajes de estadísticas" actualizadas con números nuevos (sin reglas nuevas). Horas de las tareas sin cambios (sin diferencia entre 10:00 y 16:00).
+
+**Próxima revisión:** % visto de Mario 3, Pac-Man 256, Atari y Pokémon millón; ¿Mario 3 pasa 2,000? ¿Algún Short nuevo llega a 70 %?

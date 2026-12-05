@@ -223,6 +223,20 @@ Cada guion dura 30-38 s y sigue la plantilla. Los datos se revisaron en fuentes 
 - Lara Croft: Shacknews, "25 things you probably didn't know about Tomb Raider".
 - Pac-Man: ver las fuentes en `shorts/notas/2026-11-14-fantasmas.md`.
 
+## Aprendizajes de mis propios videos
+
+Lo que dicen los números de los Shorts de ESTE canal (YouTube Analytics; tabla en `shorts/METRICAS-POR-VIDEO.md`). Solo entra una regla si la respaldan 4 videos o más con una diferencia clara (10 puntos de % visto o 30 % en vistas o suscriptores). Máximo 10. La actualiza el analista automático.
+
+**Lo que cambió con el último ajuste (4 dic):** sección nueva. Se agregan 5 reglas (franquicia, bucle para suscriptores, fórmulas "iba a ser otra cosa" sí / "error que se volvió genial" no para suscriptores, nada de anécdotas de nombres o creadores). Los 4 Shorts desde que la franquicia es regla dura (3–4 dic) aún son muy nuevos, pero Mario 3 (1,426 vistas en 10 h) y Pac-Man 256 (1,036 en 5 h) llevan el mejor arranque del canal.
+
+1. **Elige una franquicia que un chico de 12–20 años reconoce al instante** (Mario, Pokémon, Minecraft, GTA, Sonic, Pac-Man, Zelda, Fortnite, Resident Evil). Las sagas de nicho o adultas (Assassin's Creed, Metal Gear, The Last of Us, Max Payne, WoW, Metroid, Los Sims, Silent Hill) sacan casi la mitad. — 2026-12-04 · 19 Shorts top: ~1,270 vistas vs 9 de nicho: ~685 (−46 %).
+2. **Lo que trae suscriptores es que se vuelva a ver (70 % visto o más).** Termina con la misma frase o imagen del inicio, sin nada después; el porqué tiene que cerrar justo antes del bucle. — 2026-12-04 · 6 Shorts con 70 %+ promedian 2.2 subs vs 0.7 de los otros 47 (×3). Creeper 97 % → 6 subs; Pac-Man fantasmas 84 % → 3.
+3. **"Iba a ser otra cosa" es la fórmula que más suscriptores da.** Úsala al menos 1 de cada 4 Shorts, siempre con franquicia top (el personaje o juego famoso "casi fue" otra cosa). — 2026-12-04 · 7 Shorts: 2.0 subs promedio (1.3 sin el Creeper) vs 0.9 del canal; 63 % visto.
+4. **"Error que se volvió genial" da vistas pero casi no da suscriptores.** Úsala poco (máximo 1 de cada 6) y solo si el error se VE en el juego (como MissingNo), no si es una anécdota del estudio. — 2026-12-04 · 7 Shorts: 1 suscriptor en total (0.14 por Short vs 0.9 del canal), con vistas normales (~1,140).
+5. **No cuentes de dónde viene un nombre o la vida de un creador.** Esas anécdotas se abandonan rápido; mejor un secreto que el jugador puede ver en pantalla (cómo se mueve un enemigo, qué hace la barra de vida, de qué está hecho un nivel). — 2026-12-04 · Zelda nombre (35 %), bug con alas (39 %), Tetris creador (43 %) y Los Sims casa quemada (44 %): 4 de los 5 Shorts con menos % visto, promedio 40 % vs 60 % del canal.
+
+**Sin datos suficientes todavía (no son reglas):** títulos con "tú/te" (66 % visto, 18 Shorts) vs nombre famoso + dato raro (57 %, 29 Shorts): 9 puntos, no llega a 10. Secretos de mecánica que ves al jugar (64 %) vs anécdotas (57 %). Duración y hora (10:00 vs 16:00) sin diferencia.
+
 ## Aprendizajes diarios de outliers
 
 Solo reglas respaldadas por 3 outliers o más (ver `shorts/cola/OUTLIERS.md`). Máximo 12.
