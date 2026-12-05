@@ -18,3 +18,5 @@ COMENTARIO FIJADO: ¿Tú entrarías a leerla o a construir otra? 📚 Mañana sa
 ETIQUETAS: minecraft, biblioteca en minecraft, uncensored library, biblioteca sin censura, reporteros sin fronteras, minecraft curiosidades, secretos de minecraft, curiosidades gamer, datos curiosos videojuegos, minecraft mundo real
 
 ## Publicación
+Programado en Metricool (id 454961398) para el 2026-12-05 a las 4:00 pm America/New_York, autoPublish. Planner: https://app.metricool.com/planner/calendar?blogId=8066507&openWithPostUuid=1427185849827020675
+Revisión de título en YouTube (Zapier, 50 últimos) antes de subir: no estaba.
