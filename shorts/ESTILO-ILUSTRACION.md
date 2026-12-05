@@ -44,6 +44,15 @@ Referencia actual (Tetris espacio, 12-05, motor de hoy): degradados, brillos y m
 - **Prueba:** guion de Tetris espacio renderizado con el motor viejo y con el nuevo: 36,03 s los dos, audio idéntico byte a byte, sin errores, mismo tiempo de render. El gancho y los subtítulos se leen igual. Prueba extra con cuadros del guion de Minecraft biblioteca: se nota más en los fondos apagados (estantería, verde oscuro). Comparación en `shorts/ilustracion/2026-12-05/`.
 - **Apagar en un guion:** `import motor; motor.ACABADO["on"] = False` (o cambiar `ACABADO["sat"]` / `ACABADO["vin"]`).
 
+## Referencias que manda Dany
+
+### 2026-12-05 · @CeseLabs, "por esto te acorralan los fantasmas de pacman" (~2 mil likes)
+Captura: `shorts/ilustracion/referencias/2026-12-05-ceselabs-pacman.png`; cuadro nuestro para comparar: `2026-12-05-nuestro-pacman256-s6.jpg`.
+- **Lo que hace mejor y SÍ copiamos (técnica):** el dibujo llena el 100 % de la pantalla, de orilla a orilla, sin zonas vacías; textura fina y densa (patrón repetido, puntitos, bordes dobles con brillo neón); 2-3 colores saturados (azul eléctrico, morado, toques naranjas) sobre fondo casi negro; el texto gigante blanco con contorno negro grueso arriba; el objeto protagonista en el centro y grande.
+- **Lo nuestro, en comparación:** más de la mitad del cuadro es fondo oscuro vacío; líneas delgadas y pocas; el dibujo ocupa ~40 % del ancho.
+- **Lo que NO copiamos:** ese video usa el laberinto y los fantasmas reales del juego (diseños de Namco). Nosotros no dibujamos personajes, logos ni diseños reconocibles; usamos laberintos, patrones y criaturas genéricas inventadas con la misma técnica (pantalla llena, textura densa, neón).
+- **Mejora pendiente n.º 0 (la más importante ahora):** ayudante en el motor para fondos "de pantalla llena": un patrón genérico (cuadrícula, laberinto inventado, mosaico de píxeles, puntos) que cubra todo el cuadro con bordes dobles brillantes, para que ningún guion deje la mitad de la pantalla vacía. Probarlo antes/después como siempre.
+
 ## Mejoras pendientes (de más a menos impacto)
 
 1. **Ayudante `sombra_suelo(F, x, y, ancho)`** en el motor para que los guiones asienten sus objetos con la misma sombra suave que ya tiene la mascota (hoy casi todos los objetos flotan).
