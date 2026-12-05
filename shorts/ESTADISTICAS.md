@@ -285,3 +285,30 @@ Más subs: Creeper iba a ser un cerdo (6; 97 % vista media), Pac-Man (3; 84 %), 
 **Cambios aplicados:** sección nueva "Aprendizajes de mis propios videos" en GUIA-GANCHOS.md (5 reglas). "Aprendizajes de estadísticas" actualizadas con números nuevos (sin reglas nuevas). Horas de las tareas sin cambios (sin diferencia entre 10:00 y 16:00).
 
 **Próxima revisión:** % visto de Mario 3, Pac-Man 256, Atari y Pokémon millón; ¿Mario 3 pasa 2,000? ¿Algún Short nuevo llega a 70 %?
+
+## 2026-12-05 — Revisión automática (YouTube Analytics vía Zapier)
+
+**Fuentes:** YouTube Analytics por video (5 nov–4 dic; llega hasta ~3 dic) y por día (hasta el **3 dic**), Data API para vistas actuales (5 dic, 18:40 ET). Medidor de ritmo sobre los 42 .mp4. Tablas: `shorts/METRICAS-POR-VIDEO.md`; calidad: `shorts/CALIDAD.md` (nuevo).
+
+**Canal:**
+- Suscriptores: **43** (5 dic) vs 40 el 4 dic. Vistas totales: 63,293.
+- Últimos 7 días con datos (27 nov–3 dic): **12,342 vistas · 170 likes · 11 subs ganados (7 netos)** vs 20–26 nov: **14,077 vistas · 195 likes · 9 subs ganados (5 netos)** → **−12 % vistas, −13 % likes, +22 % subs ganados**. La semana incluye el 28 nov sin Short (223); los 5 días siguientes, todos con 2 Shorts, van de 1,835 a 2,550.
+
+**Rankings (55 Shorts con 48 h+):**
+- Vistas: GTA policías 1,727 · Mario bigote 1,684 · Mario cuaderno 1,580 · Mario arbustos 1,559 · RE4 1,481. Peores: Assassin's Creed 291 · Metal Gear 451 · TLOU 486 · Los Sims 503 · WoW 628.
+- Likes por cada 100 vistas: Cleopatra 3.7 · RE4 2.8 · BioShock 2.7 · Street Fighter 2.5 · Space Invaders 2.4. Peores: Zelda nombre 0.6 · Max Payne 0.9 · Fortnite 0.9 · cumpleaños 1.0 · TLOU 1.0.
+- % visto: Space Invaders 128 % · BioShock 109 % · Creeper 97 % · Pac-Man fantasmas 84 % · Donkey Kong 74 %. Peores: Zelda nombre 35 % · bug con alas 39 % · Doom traición 43 % · Tetris creador 43 % · Los Sims 44 %.
+- Muy nuevos: **Mario 3 2,255 en 32 h (récord del canal, primero en pasar 2,000)** · Pac-Man 256 1,577 en 27 h · Tetris espacio 1,046 en 9 h · Minecraft biblioteca 759 en 3 h.
+
+**Hallazgos:**
+1. Se confirman las 5 reglas del 4 dic: franquicia top 1,215 vistas (31) vs nicho 686 (9, −44 %); 70 %+ visto → 2.2 subs vs 0.8; "iba a ser otra cosa" 2.0 subs; "error que se volvió genial" 0.14; anécdotas de nombres/creadores 40 % visto.
+2. **Prueba de títulos con cifra:** 4 con 48 h+ vs 51: −3 % vistas, 55 % vs 60 % visto, 1.0 vs 0.9 subs → **sin diferencia clara todavía**. Dan menos likes (1.1 vs 1.7 por 100 vistas). Se sigue midiendo (Tetris 3,000 vueltas entra la próxima).
+3. **Prueba de ritmo:** solo 11 de 42 pasan el medidor y **ninguno del motor nuevo (desde 29 nov)**. PASA 63 % vs NO PASA 56 % visto (7 puntos; sin Space Invaders, 1 punto). 10+ cambios 62 % vs 0–5 cambios 55 %. No llega a 10 puntos → no es regla todavía; el medidor ya es obligatorio en el checklist.
+4. **Calidad:** el motor nuevo muestra subtítulos de una palabra, chiquitos, arriba, con un recuadro azul con bolitas que parece de editor; los segundos 0–3 son el mismo cuadro (primer cambio grande en el s 4–7.5) y la mitad de abajo queda vacía. Fantasmas tiene "1970" en pantalla y "1980" en la voz.
+5. Hora (10:00 vs 16:00): 1,094 vs 1,073 vistas, 58 % vs 53 %: sin diferencia. Sin cambio en las tareas.
+
+**¿Mejoró lo del 4 dic?** Sí en vistas: los 4 Shorts desde entonces son de franquicia conocida y Mario 3 y Pac-Man 256 son los dos mejores arranques del canal. El % visto todavía no se puede juzgar (muy nuevos).
+
+**Cambios aplicados:** GUIA-GANCHOS "Aprendizajes de mis propios videos": reglas 1–5 con números nuevos, pruebas de cifra y ritmo anotadas, lista nueva "Calidad: corregir en los próximos Shorts" (6 puntos). INSTRUCCIONES "Aprendizajes de estadísticas": números nuevos, techo roto por Mario 3, anotar la salida del medidor en la nota. Horas de las tareas sin cambios.
+
+**Próxima revisión:** % visto de Mario 3, Pac-Man 256, Tetris espacio y Minecraft biblioteca; ¿los Shorts con el medidor en PASA suben el % visto?; ¿alguno llega a 70 %?
