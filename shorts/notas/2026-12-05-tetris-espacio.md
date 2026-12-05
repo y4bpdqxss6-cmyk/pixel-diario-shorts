@@ -16,3 +16,7 @@ TÍTULO: Tetris dio 3,000 vueltas a la Tierra 🚀
 DESCRIPCIÓN: Un cartucho de Tetris salió del planeta en 1993 y no regresó en un buen rato. #Tetris #Videojuegos #Curiosidades #DatosCuriosos #Shorts
 COMENTARIO FIJADO: ¿Qué juego te llevarías tú al espacio? 🚀 Mañana sale otro secreto.
 ETIQUETAS: tetris, tetris en el espacio, game boy, primer videojuego en el espacio, record guinness videojuegos, estacion mir, curiosidades gamer, datos curiosos videojuegos, historia de los videojuegos, nintendo
+
+## Publicación
+Programado en Metricool (id 455388318) para el 2026-12-05 a las 10:00 am America/New_York, autoPublish. Planner: https://app.metricool.com/planner/calendar?blogId=8066507&openWithPostUuid=-2055240229307858837
+Revisión de título en YouTube (Zapier) antes de subir: no estaba.
