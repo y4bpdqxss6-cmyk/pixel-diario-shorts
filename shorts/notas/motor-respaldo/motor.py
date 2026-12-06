@@ -208,6 +208,72 @@ def _acabado(out):
     out = lum[:, :, None] + (out - lum[:, :, None]) * k[:, :, None]
     return out * _acab_cache["vin"] + _acab_cache["dit"]
 
+# ---------- luces de primer plano + empuje de cámara (6 dic 2026, director de arte) ----------
+# LUCES: partículas de luz desenfocadas (bokeh) que suben despacio por las ORILLAS del cuadro, con paralaje
+#   (las grandes van más rápido y más borrosas, como si estuvieran cerca de la cámara). Dan profundidad y
+#   movimiento constante a cualquier fondo. Toman el color de la escena (su tono más vivo), así no desentonan.
+#   No salen durante el gancho (el cuadro 0 queda igual), ni en el centro (texto) ni en la zona de la mascota.
+#   Para apagarlas en un guion: import motor; motor.LUCES["on"] = False   (o bajar LUCES["fuerza"])
+# EMPUJE: en el cambio de escena (0.3 s) la escena nueva entra con un pequeño zoom (1.06 → 1.0) y la anterior
+#   se aleja (1.0 → 1.04) mientras se funden. El zoom se ancla en la mascota, que no se mueve. Apagar: motor.EMPUJE["on"] = False
+LUCES = {"on": True, "fuerza": 1.0, "n": 16}
+EMPUJE = {"on": True, "entra": 0.06, "sale": 0.04}
+_luz_rng = np.random.default_rng(11)
+_LUCES = []
+for _k in range(40):
+    _lado = _k % 2
+    _LUCES.append({
+        "x": (_luz_rng.uniform(-30, 150) if _lado == 0 else _luz_rng.uniform(930, W + 30)),
+        "y0": _luz_rng.uniform(0, H), "z": _luz_rng.uniform(0, 1), "fase": _luz_rng.uniform(0, 6.28),
+        "cal": _luz_rng.uniform(0, 1)})
+_luz_spr = {}
+def _sprite_luz(r):
+    if r not in _luz_spr:
+        yy, xx = np.mgrid[-r:r + 1, -r:r + 1].astype(np.float32)
+        d = np.sqrt(xx * xx + yy * yy) / r
+        disco = np.clip((1 - d) / 0.18, 0, 1) ** 1.2 * 0.6            # disco de borde suave
+        aro = np.exp(-((d - 0.88) / 0.07) ** 2) * 0.4 * (d < 1.05)    # borde un poco más claro (bokeh de lente)
+        halo = np.exp(-(d / 0.9) ** 2) * 0.25                          # resplandor
+        _luz_spr[r] = np.clip(disco + aro + halo, 0, 1)[:, :, None].astype(np.float32)
+    return _luz_spr[r]
+def _tono_escena(img):
+    p = img[::24, ::24].reshape(-1, 3).astype(np.float32)
+    mx, mn = p.max(1), p.min(1); s = (mx - mn) * (mx > 60)
+    sel = p[np.argsort(s)[-max(8, len(p) // 25):]]
+    r, g, b = sel[:, 0], sel[:, 1], sel[:, 2]                     # tono (hue) de cada píxel vivo, en 12 grupos
+    hue = (np.degrees(np.arctan2(math.sqrt(3) * (g - b), 2 * r - g - b)) % 360 // 30).astype(int)
+    top = sel[hue == np.bincount(hue, minlength=12).argmax()].mean(0)   # solo el tono vivo más abundante
+    top = top / max(1.0, top.max()) * 255
+    return 0.7 * top + 0.3 * np.array([255, 245, 225], np.float32)   # tono más vivo de la escena, aclarado
+def _luces(img, t):
+    if not LUCES["on"]: return img
+    k = 1.0
+    if GANCHO["on"]:
+        k = ease((t - _gancho_fin()) / 0.6)
+        if k <= 0: return img
+    out = img.astype(np.float32); tono = _tono_escena(img)
+    for p in _LUCES[:LUCES["n"]]:
+        z = p["z"]; r = int(7 + 12 * z) if p["cal"] < 0.45 else int(30 + 42 * z)   # chispas chicas y bolas grandes
+        y = (p["y0"] - t * (18 + 55 * z)) % (H + 2 * r) - r
+        x = p["x"] + 22 * math.sin(t * 0.5 + p["fase"])
+        if 60 - r < x < 310 + r and 1300 - r < y < 1660 + r: continue      # zona libre de la mascota
+        a = ((0.75 if r < 20 else 0.32 + 0.12 * (1 - z)) * (0.55 + 0.45 * math.sin(t * 1.3 + p["fase"]) ** 2)
+             * k * LUCES["fuerza"])
+        col = np.minimum(255, tono * (0.9 + 0.25 * p["cal"]))
+        spr = _sprite_luz(r); x0, y0 = int(x) - r, int(y) - r
+        xa, ya, xb, yb = max(0, x0), max(0, y0), min(W, x0 + 2 * r + 1), min(H, y0 + 2 * r + 1)
+        if xa >= xb or ya >= yb: continue
+        s = spr[ya - y0:yb - y0, xa - x0:xb - x0]
+        reg = out[ya:yb, xa:xb]
+        out[ya:yb, xa:xb] = 255 - (255 - reg) * (1 - np.clip(s * a, 0, 1) * col / 255)   # mezcla "pantalla": suma luz
+    return np.clip(out, 0, 255).astype(np.uint8)
+_ANCLA_ZOOM = (185, 1480)   # centro de la mascota: el zoom de la transición la deja quieta en su zona
+def _zoom_img(img, z, ancla=_ANCLA_ZOOM):
+    if abs(z - 1) < 1e-3: return img
+    w, h = int(round(W / z)), int(round(H / z))
+    x0, y0 = int(round(ancla[0] - ancla[0] / z)), int(round(ancla[1] - ancla[1] / z))
+    return np.asarray(Image.fromarray(img[y0:y0 + h, x0:x0 + w]).resize((W, H), Image.BILINEAR))
+
 def font(c, size, peso="Black"):
     c.select_font_face("Inter Display " + peso if peso != "Regular" else "Inter Display",
                        cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL); c.set_font_size(size)
@@ -661,7 +727,12 @@ def frame(t):
     if i > 0 and lt < 0.3:
         ep = ESC[i - 1]; F2 = Fr(); _ESCENAS[ep["id"]](F2, t, t - ep["ini"], ep)
         if MASCOTA: mascota(F2, t)
-        a = eio(lt / 0.3); img = (img * a + F2.imagen() * (1 - a)).astype(np.uint8)
+        a = eio(lt / 0.3); prev = F2.imagen()
+        if EMPUJE["on"]:
+            img = _zoom_img(img, 1 + EMPUJE["entra"] * (1 - ease(lt / 0.3)))
+            prev = _zoom_img(prev, 1 + EMPUJE["sale"] * eio(lt / 0.3))
+        img = (img * a + prev * (1 - a)).astype(np.uint8)
+    img = _luces(img, t)
     if MARCA and not (GANCHO["on"] and t < _gancho_fin() + 0.3):
         mk = _marca(); x0, y0 = 54, 96; h_, w_ = mk.shape[:2]
         al = mk[:, :, 3:4] / 255; reg = img[y0:y0 + h_, x0:x0 + w_].astype(np.float32)

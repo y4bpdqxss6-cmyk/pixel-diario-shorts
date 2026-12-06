@@ -4,7 +4,7 @@ Lo escribe y actualiza el director de arte automático (una tarea diaria). Aquí
 
 ## Cómo se mide (y sus límites)
 
-- % visto y vistas salen de `shorts/METRICAS-POR-VIDEO.md` (analista automático, datos hasta ~2 dic). `shorts/CALIDAD.md` todavía no existe.
+- % visto y vistas salen de `shorts/METRICAS-POR-VIDEO.md` (analista automático; la última actualización es del 5 dic con datos hasta ~3 dic) y `shorts/CALIDAD.md` (revisión del 5 dic).
 - Revisé cuadros (s 0, 2, 5, 10, 15, 20, 25 y el último) de los 3 mejores y los 3 peores Shorts con `.mp4` en `shorts/`.
 - **Cuidado:** estos videos salieron de versiones distintas del motor y tratan temas distintos. El tema y el gancho pesan más que el dibujo, así que el dibujo explica solo una parte. Las conclusiones de abajo son señales, no pruebas.
 - De otros canales (@yotelocuentoviral y similares) no puedo ver los videos cuadro por cuadro desde aquí, y la búsqueda web no da descripciones de su estilo. Me apoyé en guías de ilustración que sí pude leer (abajo, en Fuentes). Solo tomo ideas de técnica, nunca personajes ni diseños.
@@ -21,6 +21,13 @@ Lo escribe y actualiza el director de arte automático (una tarea diaria). Aquí
 | Tetris creador (11-15) | 43 % | Íconos chicos (monedero, personita, edificio) en el centro, fondo verde muy oscuro y apagado con mucho espacio vacío. |
 
 Referencia actual (Tetris espacio, 12-05, motor de hoy): degradados, brillos y mascota se ven bien; los fondos de espacio llenan la pantalla. Faltaba: la mascota "flotaba" (sin sombra), las esquinas tenían el mismo peso que el centro y los degradados oscuros mostraban bandas.
+
+## Evidencia 2026-12-06
+
+- Las métricas no cambiaron desde ayer: los 3 mejores (Space Invaders 128 %, Fantasmas 84 %, Donkey Kong 74 %) y los 3 peores con .mp4 (Zelda nombre 35 %, Doom traición 43 %, Tetris creador 43 %) son los mismos. Volví a sacar sus cuadros (s 0, 2, 5, 10, 15, 20, 25 y el último): confirman lo de ayer.
+- Revisé el Short de hoy (Pokémon otro número 1, primero hecho con el motor del 5 dic): colores vivos, protagonistas grandes (#1 gigante, cuadrícula del cartucho), fondo con cuadrícula en perspectiva. **Lo que todavía le falta:** (1) fuera del protagonista, el fondo es un plano sin nada cerca de la cámara: no hay sensación de "capas"; (2) las orillas izquierda y derecha quedan quietas y vacías; (3) el cambio de escena es un fundido plano, sin movimiento de cámara (el comentario del motor decía "fundido con zoom" pero no había zoom).
+- CALIDAD.md (5 dic) pide lo mismo por otro lado: los cuadros casi iguales de los s 0-3 y la mitad de abajo oscura hacen que el video se sienta quieto.
+- De fuera: la técnica de partículas desenfocadas (bokeh) con paralaje para dar profundidad es estándar en motion graphics (ver Fuentes). De @yotelocuentoviral sigo sin encontrar descripciones de su estilo y no puedo ver sus videos cuadro por cuadro desde aquí.
 
 ## Qué sirve
 
@@ -44,6 +51,13 @@ Referencia actual (Tetris espacio, 12-05, motor de hoy): degradados, brillos y m
 - **Prueba:** guion de Tetris espacio renderizado con el motor viejo y con el nuevo: 36,03 s los dos, audio idéntico byte a byte, sin errores, mismo tiempo de render. El gancho y los subtítulos se leen igual. Prueba extra con cuadros del guion de Minecraft biblioteca: se nota más en los fondos apagados (estantería, verde oscuro). Comparación en `shorts/ilustracion/2026-12-05/`.
 - **Apagar en un guion:** `import motor; motor.ACABADO["on"] = False` (o cambiar `ACABADO["sat"]` / `ACABADO["vin"]`).
 
+### 2026-12-06 — luces de primer plano + empuje de cámara en las transiciones ✅ guardado
+- **Qué:** (a) `LUCES`: 16 partículas de luz desenfocadas (chispas chicas nítidas y bolas grandes suaves, con un aro más claro como el bokeh de una lente) que suben despacio por las **orillas** del cuadro (x < ~170 y x > ~910), con paralaje: las grandes van más rápido, como si estuvieran cerca de la cámara. Toman el tono vivo más abundante de cada escena (cian en una escena azul-verde, rosa en una morada) y suman luz (mezcla "pantalla"), sin oscurecer nada. No salen durante el gancho (el cuadro 0 queda idéntico), ni en el centro, ni en la zona de la mascota. (b) `EMPUJE`: en cada cambio de escena (los mismos 0,3 s) la escena nueva entra con un zoom 1,06 → 1,0 y la anterior se aleja 1,0 → 1,04 mientras se funden. El zoom se ancla en la mascota, así ella no se mueve.
+- **Por qué:** lo que falla en los peores y en el Short de hoy son fondos sin profundidad y cuadros que se sienten quietos. Esto da capas y movimiento constante a todas las escenas sin cambiar ningún guion.
+- **Prueba:** guion de Pokémon otro número 1, motor viejo vs nuevo: 32,40 s los dos, audio idéntico (mismo MD5), cuadro 0 idéntico píxel a píxel, sin errores, medidor de ritmo PASA en los dos, render ~3-4,5 min (igual que antes). Subtítulos, gancho, logo y mascota iguales. Comparación en `shorts/ilustracion/2026-12-06/`.
+- **Intentos dentro de la prueba:** la primera versión de las luces era muy tenue y grisácea (parecían manchas) y la segunda salía verde-gris porque promediaba cian con amarillo; se corrigió con mezcla "pantalla" y tomando solo el tono más abundante. El primer empuje hacía zoom desde el centro y corría la mascota ~30 px durante 0,1 s; se ancló en ella.
+- **Apagar en un guion:** `motor.LUCES["on"] = False` (o `motor.LUCES["fuerza"] = 0.5`), `motor.EMPUJE["on"] = False`.
+
 ## Referencias que manda Dany
 
 ### 2026-12-05 · @CeseLabs, "por esto te acorralan los fantasmas de pacman" (~2 mil likes)
@@ -55,12 +69,12 @@ Enlace: https://youtube.com/shorts/0JkzCDaDyro · Captura: `shorts/ilustracion/r
 
 ## Mejoras pendientes (de más a menos impacto)
 
-1. **Ayudante `sombra_suelo(F, x, y, ancho)`** en el motor para que los guiones asienten sus objetos con la misma sombra suave que ya tiene la mascota (hoy casi todos los objetos flotan).
-2. **Capa de primer plano con paralaje** (polvo/partículas suaves que se mueven más rápido que el fondo) disponible con una línea, para dar profundidad a fondos planos.
-3. **Ayudante de brillo de borde (luz de contorno)** para objetos protagonistas: separa la figura del fondo oscuro (el problema de Doom traición).
-4. **Más vida en la mascota:** inclinar la cabeza en "duda", saltito en "wow", mirada hacia el objeto de la escena. Mismo diseño.
-5. **Transición entre escenas** con un pequeño empuje de cámara además del fundido (hoy solo fundido de 0,3 s).
-6. **Paletas listas** (`PALETA["espacio"]`, `["retro"]`, `["misterio"]`…) con fondo oscuro + 2 acentos saturados, para que los guiones no inventen colores apagados.
+0. **Fondo "de pantalla llena"** (de la referencia @CeseLabs): ayudante con patrón genérico denso (laberinto inventado, mosaico de píxeles, puntos) con bordes dobles brillantes. Sigue pendiente; necesita que los guiones lo llamen, así que conviene hacerlo como relleno automático de la mitad de abajo cuando esté muy oscura y vacía (CALIDAD.md, problema 3).
+1. **Ayudante `sombra_suelo(F, x, y, ancho)`** para asentar objetos (hoy casi todos flotan). Igual que el 0, sirve solo si los guiones lo usan: anotarlo en la guía cuando exista.
+2. **Ayudante de brillo de borde (luz de contorno)** para protagonistas: separa la figura del fondo oscuro (el problema de Doom traición).
+3. **Más vida en la mascota:** inclinar la cabeza en "duda", saltito en "wow", mirada hacia el objeto de la escena. Mismo diseño.
+4. **Paletas listas** (`PALETA["espacio"]`, `["retro"]`, `["misterio"]`…) con fondo oscuro + 2 acentos saturados.
+5. ~~Capa de primer plano con paralaje~~ y ~~transición con empuje de cámara~~: hechas el 2026-12-06.
 
 ## Intentos que no sirvieron
 (ninguno todavía)
@@ -68,4 +82,6 @@ Enlace: https://youtube.com/shorts/0JkzCDaDyro · Captura: `shorts/ilustracion/r
 ## Fuentes
 - [Shutterstock: técnicas para dar profundidad a vectores planos](https://www.shutterstock.com/blog/techniques-transform-flat-design-vectors) (degradados de luz y sombra con 2-3 tonos, grano sutil, sombreado puntual).
 - [GetIllustrations: guía de ilustración vectorial plana](https://getillustrations.com/blog/flat-vector-illustration-guide/) (3-6 colores, un color dominante, un solo lenguaje de formas, profundidad con capas y sombras suaves).
-- Búsqueda sobre @yotelocuentoviral: no apareció ninguna descripción de su estilo visual en la web.
+- Búsqueda sobre @yotelocuentoviral (5 y 6 dic): no apareció ninguna descripción de su estilo visual en la web.
+- [Videobolt: glosario de motion graphics, "bokeh"](https://videobolt.net/motion-graphics-glossary/bokeh) y ["parallax"](https://videobolt.net/motion-graphics-glossary/parallax) (luces desenfocadas y capas que se mueven a distinta velocidad para dar profundidad).
+- [Lynda/LinkedIn Learning: "Create depth with particles"](https://www.lynda.com/Motion-tutorials/Create-depth-particles/2825272/2363110-4.html) (partículas en primer plano para dar profundidad).
