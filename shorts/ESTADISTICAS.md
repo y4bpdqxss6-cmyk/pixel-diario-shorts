@@ -312,3 +312,32 @@ Más subs: Creeper iba a ser un cerdo (6; 97 % vista media), Pac-Man (3; 84 %), 
 **Cambios aplicados:** GUIA-GANCHOS "Aprendizajes de mis propios videos": reglas 1–5 con números nuevos, pruebas de cifra y ritmo anotadas, lista nueva "Calidad: corregir en los próximos Shorts" (6 puntos). INSTRUCCIONES "Aprendizajes de estadísticas": números nuevos, techo roto por Mario 3, anotar la salida del medidor en la nota. Horas de las tareas sin cambios.
 
 **Próxima revisión:** % visto de Mario 3, Pac-Man 256, Tetris espacio y Minecraft biblioteca; ¿los Shorts con el medidor en PASA suben el % visto?; ¿alguno llega a 70 %?
+
+## 2026-12-06 — Revisión automática (YouTube Analytics vía Zapier)
+
+**Fuentes:** YouTube Analytics por video (6 nov–5 dic; llega hasta ~4 dic) y por día (hasta el **4 dic**), Data API para vistas actuales (6 dic, ~19:00 ET). Medidor de ritmo sobre los 44 .mp4. Tablas: `shorts/METRICAS-POR-VIDEO.md`; calidad: `shorts/CALIDAD.md`.
+
+**Canal:**
+- Suscriptores: **43** (6 dic), igual que el 5 dic. Vistas totales: 67,559. 62 videos.
+- Últimos 7 días con datos (28 nov–4 dic): **14,597 vistas · 186 likes · 11 subs ganados (6 netos)** vs 21–27 nov: **12,648 vistas · 166 likes · 11 subs ganados (7 netos)** → **+15 % vistas, +12 % likes, subs igual**. El 4 dic hizo **3,387 vistas**, el mejor día desde la primera semana (Mario 3 + Pac-Man 256).
+
+**Rankings (57 Shorts con 48 h+):**
+- Vistas: **Mario 3 3,324 (récord)** · **Pac-Man 256 2,601** · GTA policías 1,727 · Mario bigote 1,684 · Mario cuaderno 1,592. Peores: Assassin's Creed 291 · Metal Gear 451 · TLOU 486 · Los Sims 503 · WoW 629.
+- Likes por cada 100 vistas: Cleopatra 3.7 · RE4 2.8 · BioShock 2.7 · Street Fighter 2.5 · Space Invaders 2.4. Peores: Zelda nombre 0.6 · **Mario 3 0.8** · Max Payne 0.9 · Fortnite 0.9 · **Pac-Man 256 0.9** (los que se salen del público de siempre llegan a gente que da menos like).
+- % visto: Space Invaders 128 % · BioShock 109 % · Creeper 97 % · Pac-Man fantasmas 84 % · **Pac-Man 256 82 %**. Peores: Zelda nombre 35 % · bug con alas 39 % · Tetris creador 43 % · Doom traición 43 % · Los Sims 44 %.
+- Muy nuevos: Tetris espacio 1,112 en ~33 h · Minecraft biblioteca 1,179 en ~27 h · Pokémon número 1 1,102 en ~9 h · Nintendo teléfono 722 en ~3 h.
+
+**Hallazgos:**
+1. Se confirman las 5 reglas: franquicia top 1,406 vistas (24) vs nicho 686 (9, −51 %); 70 %+ visto → 2.0 subs vs 0.8 (7 vs 50); "iba a ser otra cosa" 2.0 subs; "error que se volvió genial" 0.14; anécdotas de nombres/creadores 40 % visto.
+2. **Pac-Man 256: primer Short desde el 18 nov con 70 %+ (82 %).** Secreto que se ve desde el cuadro 0 (laberinto roto) y cierre en bucle. Mario 3 queda en 61 % pero rompió el techo de vistas.
+3. **Prueba de títulos con cifra:** 4 vs 53 → −8 % vistas, 55 % vs 60 % visto, 1.0 vs 0.9 subs: **sin diferencia clara todavía**. Tetris 3,000 vueltas entra la próxima.
+4. **Prueba de ritmo:** PASA 63 % vs NO PASA 57 % (6.6 pts); 10+ cambios 63 % vs 0–5 55 % (7.7 pts). No llega a 10. **Pokémon número 1 y Nintendo teléfono son los primeros del motor nuevo que pasan el medidor** (2.º render cada uno); su % visto lo dirá.
+5. "Secreto de diseño" 1,435 vistas (9) vs 1,108 el resto (+29 %): casi en el umbral, se vigila.
+6. Hora 10:00 vs 16:00: 1,186 vs 1,127 vistas, 58 % vs 55 %: sin diferencia. Sin cambio en las tareas.
+7. **Calidad:** los dos Shorts nuevos ya cumplen subtítulos grandes con caja, cambio antes del s 2, franquicia en el gancho y medidor PASA. Problema nuevo más importante: en Pokémon número 1 la caja del subtítulo tapa la casilla "1" justo en la revelación (s 20).
+
+**¿Mejoró lo del 5 dic?** En producción sí: los 4 puntos de calidad pedidos ayer aparecen en los dos Shorts de hoy y ambos pasan el medidor. En números aún no se puede juzgar (muy nuevos); al mismo tiempo de vida van parecido a los anteriores (Pokémon número 1 1,102 en 9 h vs Tetris espacio 1,046; Nintendo 722 en 3 h vs Minecraft biblioteca 759).
+
+**Cambios aplicados:** GUIA-GANCHOS "Aprendizajes de mis propios videos": reglas 1–5 con números nuevos; pruebas actualizadas (+ "secreto de diseño" en observación); lista de calidad: salen 4 puntos ya arreglados (quedan como "mantenlo") y entran 4 nuevos (subtítulo que tapa el objeto clave, grupos de subtítulo que mezclan frases, transiciones encimadas, ayudas de pronunciación). INSTRUCCIONES "Aprendizajes de estadísticas": números nuevos, techo roto dos veces. Horas de las tareas sin cambios.
+
+**Próxima revisión:** % visto de Tetris espacio, Minecraft biblioteca, Pokémon número 1 y Nintendo teléfono (¿los que PASAN el medidor suben el % visto?); Tetris 3,000 vueltas en la prueba de cifra; ¿alguien usa "iba a ser otra cosa"?
