@@ -29,6 +29,14 @@ Referencia actual (Tetris espacio, 12-05, motor de hoy): degradados, brillos y m
 - CALIDAD.md (5 dic) pide lo mismo por otro lado: los cuadros casi iguales de los s 0-3 y la mitad de abajo oscura hacen que el video se sienta quieto.
 - De fuera: la técnica de partículas desenfocadas (bokeh) con paralaje para dar profundidad es estándar en motion graphics (ver Fuentes). De @yotelocuentoviral sigo sin encontrar descripciones de su estilo y no puedo ver sus videos cuadro por cuadro desde aquí.
 
+## Evidencia 2026-12-07
+
+- METRICAS-POR-VIDEO.md (6 dic) cambió el ranking por % visto: Pac-Man 256 (82 %) entra a los 3 mejores con .mp4 (Space Invaders 128 %, Fantasmas 84 %, Pac-Man 256 82 %; BioShock 109 % y Creeper 97 % no tienen .mp4). Peores con .mp4: Zelda nombre 35 %, Tetris creador 43 %, Doom traición 43 %, y Sims incendio 44 %.
+- Cuadros de Pac-Man 256 (s 0, 2, 5, 10, 15, 20, 25 y el último): laberinto neón grande y colores puros (bien), pero **del laberinto para abajo, ~40 % del cuadro es azul marino vacío** (solo una cuadrícula casi invisible). Es exactamente la "mitad de pantalla vacía" que Dany marcó con @CeseLabs y @CuriosidexPok.
+- Cuadros de Sims incendio (44 %, motor viejo): casa y ventana chicas (~25 % del ancho), fondo azul plano con cuadrícula de plano casi invisible, colores crema/café. Confirma "objetos chicos + fondo plano".
+- Cuadros de Pokémon color (hoy, motor del 6 dic): huevo-criatura grande con cara, pasto y agua que llenan la parte baja, luces en las orillas. Este Short ya no tiene el problema; los del estilo "neón sobre azul oscuro" (Pac-Man, Tetris) sí.
+- De fuera: el suelo de cuadrícula en perspectiva que se mueve hacia la cámara ("retro grid", synthwave) es un recurso estándar de fondos animados para dar profundidad (ver Fuentes). De @yotelocuentoviral sigo sin encontrar descripciones de su estilo, y no puedo ver sus videos cuadro por cuadro desde aquí.
+
 ## Qué sirve
 
 1. **Un objeto protagonista grande** (40-80 % del ancho) o un patrón que llene el ancho de borde a borde. (Space Invaders 128 %, Donkey Kong 74 % vs Zelda 35 %, Tetris creador 43 %.)
@@ -58,6 +66,13 @@ Referencia actual (Tetris espacio, 12-05, motor de hoy): degradados, brillos y m
 - **Intentos dentro de la prueba:** la primera versión de las luces era muy tenue y grisácea (parecían manchas) y la segunda salía verde-gris porque promediaba cian con amarillo; se corrigió con mezcla "pantalla" y tomando solo el tono más abundante. El primer empuje hacía zoom desde el centro y corría la mascota ~30 px durante 0,1 s; se ancló en ella.
 - **Apagar en un guion:** `motor.LUCES["on"] = False` (o `motor.LUCES["fuerza"] = 0.5`), `motor.EMPUJE["on"] = False`.
 
+### 2026-12-07 — fondo de pantalla llena automático ✅ guardado
+- **Qué:** `FONDO_LLENO`. En cada cuadro el motor mide qué parte está vacía (zona oscura y lisa, a más de ~40 px de cualquier cosa dibujada). Si es más de ~28 % del cuadro, rellena **solo esas zonas** con un patrón genérico en el tono de la escena: abajo del horizonte (y 1150) un suelo de baldosas neón en perspectiva que avanza despacio hacia la cámara, con algunas baldosas más claras y una línea de horizonte suave; arriba, una matriz fina de puntitos que titilan. Los objetos quedan sobre un "hueco" más oscuro que los hace resaltar. Mezcla "pantalla" (solo suma luz, nunca tapa). Más suave si la escena ya tiene su propio fondo de color. No sale en el gancho (cuadro 0 idéntico), ni en la zona de la mascota; va antes del logo, las luces y los subtítulos.
+- **Por qué:** era la mejora n.º 0 (Dany la pidió el 5 y el 6 dic con @CeseLabs y @CuriosidexPok) y es lo que falla en Pac-Man 256, Sims y Tetris creador: media pantalla vacía. Ahora ningún guion puede dejar la mitad del cuadro vacía, sin tener que llamar nada.
+- **Prueba:** guion de Pokémon color (el más reciente) con motor viejo y nuevo: 34,67 s los dos, audio idéntico (mismo MD5), cuadros 0 y 2 idénticos píxel a píxel, sin errores, medidor de ritmo PASA, render ~5 min (igual). En ese Short el cambio es leve (ya tenía fondos llenos: solo puntitos arriba y suelo tenue abajo en las escenas oscuras). Prueba extra con cuadros del guion de Pac-Man 256 (s 3, 6, 12, 20): ahí el cambio es grande, el suelo neón llena toda la mitad de abajo. Comparación en `shorts/ilustracion/2026-12-07/`.
+- **Intentos dentro de la prueba:** (1) medir "vacío" con un brillo fijo no detectaba nada (el azul marino de fondo ya tiene brillo 30-50); se cambió a "liso respecto a su alrededor". (2) Motas sueltas (fallos de pantalla, estrellas) cortaban el relleno en escenas casi vacías; se mide sobre el promedio de bloques de 8 px, que las borra pero conserva líneas y objetos. (3) La línea de horizonte se veía como mancha; se bajó a la mitad. (4) En el agua de Pokémon el suelo se veía de más; se suaviza cuando la escena ya tiene fondo de color.
+- **Apagar en un guion:** `motor.FONDO_LLENO["on"] = False` (o `motor.FONDO_LLENO["fuerza"] = 0.5`; `["horizonte"]` cambia la altura del suelo).
+
 ## Referencias que manda Dany
 
 ### 2026-12-05 · @CeseLabs, "por esto te acorralan los fantasmas de pacman" (~2 mil likes)
@@ -74,13 +89,13 @@ Enlace: https://youtube.com/shorts/Y0j5ivGCaBk · Captura: `shorts/ilustracion/r
 
 ## Mejoras pendientes (de más a menos impacto)
 
-0. **HACER PRIMERO (lo pidió Dany dos veces, 5 y 6 dic): fondo de pantalla llena AUTOMÁTICO.** No esperar a que los guiones lo llamen: el motor detecta cuando más de ~35 % del cuadro es fondo oscuro vacío y rellena esa zona con un suelo de baldosas neón en perspectiva (referencia @CuriosidexPok) o un patrón denso de laberinto inventado/puntos (referencia @CeseLabs), en el tono de la escena, por detrás de todo. Fuera de la zona del gancho en el cuadro 0, de los subtítulos y de la mascota. Probar antes/después como siempre.
-0b. **Criatura original con volumen** (`criatura(F, x, y, tam, color, expresion)`): cuando un guion habla de un personaje, monstruo o "Pokémon", dibujar una criatura inventada grande (~40-50 % del ancho), con degradado de luz, brillo de contorno, ojos con reflejo y sombra, en lugar de un punto, una bolita o un ícono. Varias formas propias (gota, nube, esfera con patitas, foquito) para no repetir; nunca parecida a un personaje real. Anotarla en "Estilo de ilustración" de la guía para que los guiones la usen.
-1. **Ayudante `sombra_suelo(F, x, y, ancho)`** para asentar objetos (hoy casi todos flotan). Igual que el 0, sirve solo si los guiones lo usan: anotarlo en la guía cuando exista.
+1. **Criatura original con volumen** (`criatura(F, x, y, tam, color, expresion)`): cuando un guion habla de un personaje, monstruo o "Pokémon", dibujar una criatura inventada grande (~40-50 % del ancho), con degradado de luz, brillo de contorno, ojos con reflejo y sombra. Varias formas propias (gota, nube, esfera con patitas, foquito) para no repetir; nunca parecida a un personaje real. (El huevo con cara del Short de hoy va en esa línea, pero lo hizo el guion a mano.) Anotarla en la guía cuando exista.
 2. **Ayudante de brillo de borde (luz de contorno)** para protagonistas: separa la figura del fondo oscuro (el problema de Doom traición).
-3. **Más vida en la mascota:** inclinar la cabeza en "duda", saltito en "wow", mirada hacia el objeto de la escena. Mismo diseño.
-4. **Paletas listas** (`PALETA["espacio"]`, `["retro"]`, `["misterio"]`…) con fondo oscuro + 2 acentos saturados.
-5. ~~Capa de primer plano con paralaje~~ y ~~transición con empuje de cámara~~: hechas el 2026-12-06.
+3. **Ayudante `sombra_suelo(F, x, y, ancho)`** para asentar objetos sobre el nuevo suelo (hoy casi todos flotan). Anotarlo en la guía cuando exista.
+4. **Más vida en la mascota:** inclinar la cabeza en "duda", saltito en "wow", mirada hacia el objeto de la escena. Mismo diseño.
+5. **Paletas listas** (`PALETA["espacio"]`, `["retro"]`, `["misterio"]`…) con fondo oscuro + 2 acentos saturados.
+6. **Variantes del fondo lleno:** hoy siempre es suelo de baldosas + puntitos. Probar un laberinto inventado o mosaico de píxeles para escenas "dentro de la máquina", elegible desde el guion.
+7. ~~Fondo de pantalla llena automático~~ (7 dic), ~~capa de primer plano con paralaje~~ y ~~transición con empuje de cámara~~ (6 dic): hechas.
 
 ## Intentos que no sirvieron
 (ninguno todavía)
@@ -91,3 +106,5 @@ Enlace: https://youtube.com/shorts/Y0j5ivGCaBk · Captura: `shorts/ilustracion/r
 - Búsqueda sobre @yotelocuentoviral (5 y 6 dic): no apareció ninguna descripción de su estilo visual en la web.
 - [Videobolt: glosario de motion graphics, "bokeh"](https://videobolt.net/motion-graphics-glossary/bokeh) y ["parallax"](https://videobolt.net/motion-graphics-glossary/parallax) (luces desenfocadas y capas que se mueven a distinta velocidad para dar profundidad).
 - [Lynda/LinkedIn Learning: "Create depth with particles"](https://www.lynda.com/Motion-tutorials/Create-depth-particles/2825272/2363110-4.html) (partículas en primer plano para dar profundidad).
+- Fondos "retro grid" / synthwave en perspectiva: [Framer, componente Retro Grid](https://www.framer.com/marketplace/components/retro-grid/), [PremiumBeat: crear un fondo retrowave en bucle](https://www.premiumbeat.com/blog/create-retrowave-background-loop-after-effects/) (cuadrícula en perspectiva que avanza hacia la cámara, línea de horizonte brillante).
+- Búsqueda sobre @yotelocuentoviral (7 dic): otra vez sin descripciones de su estilo.

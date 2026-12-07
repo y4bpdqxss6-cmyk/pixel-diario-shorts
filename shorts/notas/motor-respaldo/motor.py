@@ -267,6 +267,74 @@ def _luces(img, t):
         reg = out[ya:yb, xa:xb]
         out[ya:yb, xa:xb] = 255 - (255 - reg) * (1 - np.clip(s * a, 0, 1) * col / 255)   # mezcla "pantalla": suma luz
     return np.clip(out, 0, 255).astype(np.uint8)
+# ---------- fondo de pantalla llena automático (7 dic 2026, director de arte) ----------
+# Cuando una escena deja mucho fondo oscuro vacío (más de ~1/3 del cuadro), el motor rellena SOLO esas zonas
+# vacías con un patrón genérico en el tono de la escena: abajo, un suelo de baldosas neón en perspectiva que
+# avanza despacio hacia la cámara (con línea de horizonte brillante); arriba, una matriz fina de puntitos que
+# titilan. El patrón se queda a ~40 px de cualquier objeto (los objetos quedan sobre una zona más oscura que
+# los hace resaltar), no sale durante el gancho (el cuadro 0 queda igual), ni en la zona de la mascota, y se
+# apaga solo en escenas que ya tienen fondo lleno. Va antes del logo, las luces y los subtítulos.
+# Para apagarlo en un guion: import motor; motor.FONDO_LLENO["on"] = False   (o bajar FONDO_LLENO["fuerza"])
+FONDO_LLENO = {"on": True, "fuerza": 1.0, "horizonte": 1150, "vacio_min": 0.28}
+_fl = {}
+def _fl_prep():
+    if _fl: return _fl
+    hw, hh = W // 2, H // 2
+    ys, xs = np.mgrid[0:hh, 0:hw].astype(np.float32) * 2 + 1
+    HZ = FONDO_LLENO["horizonte"]; dy = np.maximum(ys - HZ, 1.0); piso = ys > HZ
+    CU, CV = 4.3, 5400.0                                     # baldosas de ~180 x 110 px abajo del todo
+    u = (xs - W / 2) * CU / dy
+    fu = u - np.floor(u); du = np.minimum(fu, 1 - fu) * dy / CU          # distancia en px a la línea vertical
+    _fl["lin_u"] = (np.exp(-(du / 2.0) ** 2) + 0.35 * np.exp(-(du / 9.0) ** 2)) * piso
+    _fl["v0"] = CV / dy; _fl["pxv"] = dy * dy / CV; _fl["iu"] = np.floor(u).astype(np.int64)
+    _fl["niebla"] = (np.clip((ys - HZ) / 300.0, 0, 1) ** 1.3 * piso).astype(np.float32)
+    _fl["piso"] = piso
+    _fl["horiz"] = np.exp(-((ys - HZ) / 26.0) ** 2) * 0.30 * np.exp(-((xs - W / 2) / 520.0) ** 2)
+    # matriz de puntitos (arriba del horizonte), cada uno titila con su propia fase
+    S = 42.0; gx, gy = np.round(xs / S), np.round(ys / S)
+    dd = np.sqrt((xs - gx * S) ** 2 + (ys - gy * S) ** 2)
+    _fl["punto"] = (np.clip((4.2 - dd) / 2.0, 0, 1) + 0.25 * np.exp(-(dd / 7.0) ** 2)) * (~piso)
+    _fl["fase"] = ((gx * 12.9898 + gy * 78.233) * 43758.5453 % 6.2832).astype(np.float32)
+    _fl["arriba"] = np.clip((ys - 300) / 260.0, 0.25, 1) * np.clip((HZ - 40 - ys) / 160.0, 0, 1)
+    m = np.ones((hh, hw), np.float32)                        # zona libre de la mascota (con borde suave)
+    m[1270 // 2:1690 // 2, 30 // 2:340 // 2] = 0
+    _fl["masc"] = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(14))) / 255.0
+    return _fl
+def _fondo_lleno(img, t):
+    if not FONDO_LLENO["on"]: return img
+    k = 1.0
+    if GANCHO["on"]:
+        k = ease((t - _gancho_fin()) / 0.6)
+        if k <= 0: return img
+    P = _fl_prep(); hw, hh = W // 2, H // 2
+    # 1) dónde está vacío: brillo bajo, lejos (~40 px) de cualquier cosa dibujada
+    lum = Image.fromarray(img.max(axis=2)).resize((W // 8, H // 8), Image.BOX)   # promedio: borra motas sueltas
+    dil = np.asarray(lum.filter(ImageFilter.MaxFilter(11))).astype(np.float32)
+    bg = np.asarray(lum.filter(ImageFilter.MinFilter(15)).filter(ImageFilter.GaussianBlur(6))).astype(np.float32)
+    vac = np.clip((22.0 - (dil - bg)) / 10.0, 0, 1) * np.clip((85.0 - dil) / 20.0, 0, 1)   # liso y oscuro
+    f = float(vac.mean())                                    # cuánto del cuadro está vacío
+    vac = vac * np.clip((65.0 - bg) / 25.0, 0.35, 1)         # más suave si la escena ya tiene su propio fondo de color
+    vm = FONDO_LLENO["vacio_min"]
+    s = eio((f - vm) / 0.15) * k * FONDO_LLENO["fuerza"]
+    if s <= 0.01: return img
+    vac = np.asarray(Image.fromarray((vac * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.5))
+                     .resize((hw, hh), Image.BILINEAR)).astype(np.float32) / 255.0
+    # 2) el patrón: suelo de baldosas que avanza + puntitos que titilan
+    v = P["v0"] + t * 0.55
+    fv = v - np.floor(v); dv = np.minimum(fv, 1 - fv) * P["pxv"]
+    lin_v = (np.exp(-(dv / 2.0) ** 2) + 0.35 * np.exp(-(dv / 9.0) ** 2)) * P["piso"]
+    h = ((P["iu"] * 73856093) ^ (np.floor(v).astype(np.int64) * 19349663)) % 7
+    baldosa = (h == 0) * 0.10 + (h == 1) * 0.05
+    piso = (np.maximum(P["lin_u"], lin_v) * 0.55 + baldosa * P["piso"]) * P["niebla"] + P["horiz"]
+    puntos = P["punto"] * (0.10 + 0.12 * np.sin(t * 1.7 + P["fase"]) ** 2) * P["arriba"]
+    pat = (piso + puntos) * vac * P["masc"] * s
+    pat = np.asarray(Image.fromarray(np.clip(pat * 255, 0, 255).astype(np.uint8)).resize((W, H), Image.BILINEAR))
+    a = pat.astype(np.float32)[:, :, None] / 255.0
+    col = _tono_escena(img) / 255.0
+    out = img.astype(np.float32)
+    out = 255 - (255 - out) * (1 - np.clip(a * col, 0, 1))        # mezcla "pantalla": solo suma luz
+    return np.clip(out, 0, 255).astype(np.uint8)
+
 _ANCLA_ZOOM = (185, 1480)   # centro de la mascota: el zoom de la transición la deja quieta en su zona
 def _zoom_img(img, z, ancla=_ANCLA_ZOOM):
     if abs(z - 1) < 1e-3: return img
@@ -732,6 +800,7 @@ def frame(t):
             img = _zoom_img(img, 1 + EMPUJE["entra"] * (1 - ease(lt / 0.3)))
             prev = _zoom_img(prev, 1 + EMPUJE["sale"] * eio(lt / 0.3))
         img = (img * a + prev * (1 - a)).astype(np.uint8)
+    img = _fondo_lleno(img, t)
     img = _luces(img, t)
     if MARCA and not (GANCHO["on"] and t < _gancho_fin() + 0.3):
         mk = _marca(); x0, y0 = 54, 96; h_, w_ = mk.shape[:2]
