@@ -28,3 +28,5 @@ DESCRIPCIÓN: Unos jugadores construyeron algo con bloques que nadie creía posi
 #Minecraft #Videojuegos #Curiosidades #DatosCuriosos #Shorts
 ETIQUETAS: minecraft, minecraft dentro de minecraft, computadora de redstone, redstone, sammyuri, chungus 2, minecraft curiosidades, curiosidades gamer, datos curiosos videojuegos, comunidad minecraft
 COMENTARIO FIJADO: ¿Qué meterías tú dentro de Minecraft? 🧱 Mañana sale otro secreto.
+
+Salida real (anotada por el analista, 2026-12-08): 2026-12-07 16:03 ET, ID de YouTube Uc2YMzPOs9o.

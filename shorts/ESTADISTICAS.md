@@ -370,3 +370,32 @@ Más subs: Creeper iba a ser un cerdo (6; 97 % vista media), Pac-Man (3; 84 %), 
 **Cambios aplicados:** GUIA-GANCHOS "Aprendizajes de mis propios videos": reglas 1–5 con números nuevos, la regla 3 pide "iba a ser otra cosa" en el próximo guion nuevo; prueba de cifra con resultado (sin diferencia); calidad: salen 2 puntos arreglados (pasan a "mantenlo") y entran 2 nuevos (etiqueta que repite el subtítulo; subtítulo que termina en "a la"/"y no"). INSTRUCCIONES "Aprendizajes de estadísticas": números nuevos, revisar la hora real en Metricool, anotar hora e ID en la nota. Horas de las tareas sin cambios.
 
 **Próxima revisión:** % visto de Pokémon número 1, Nintendo teléfono, Minecraft dentro y Pokémon color (¿los que PASAN el medidor llegan a 10 puntos más?); ¿sale un "iba a ser otra cosa"?
+
+## 2026-12-08 — Revisión automática (YouTube Analytics vía Zapier)
+
+**Fuentes:** YouTube Analytics por video (8 nov–7 dic; llega hasta ~6 dic) y por día (hasta el **6 dic**), Data API para vistas y likes actuales (8 dic, ~18:40 ET). Medidor de ritmo sobre los 48 .mp4. Tablas: `shorts/METRICAS-POR-VIDEO.md`; calidad: `shorts/CALIDAD.md`.
+
+**Canal:**
+- Últimos 7 días con datos (30 nov–6 dic): **20,746 vistas · 245 likes · 15 subs ganados** vs 23–29 nov: **8,383 vistas · 102 likes · 8 subs** → **+147 % vistas, +140 % likes, +88 % subs** (la semana anterior incluye el 28 nov sin Short, 223 vistas). El 5 y el 6 dic son los dos mejores días del canal (4,264 y 3,977 vistas).
+
+**Rankings (61 Shorts con 48 h+):**
+- Vistas: **Mario 3 3,439** · **Pac-Man 256 2,893** · GTA policías 1,727 · Mario bigote 1,684 · Mario cuaderno 1,599. Peores: Assassin's Creed 291 · Metal Gear 452 · TLOU 487 · Los Sims 503 · WoW 630.
+- Likes: Cleopatra 44 · RE4 41 · BioShock 34 · Mario 3 28 · Left 4 Dead vigila 28. Por cada 100 vistas: Cleopatra 3.7 · RE4 2.8 · BioShock 2.7. Peores: Zelda nombre 0.6 · Pokémon número 1 0.7 · Mario 3 0.8 · Pac-Man 256 / Max Payne 0.9.
+- % visto: Space Invaders 128 % · BioShock 109 % · Creeper 97 % · Pac-Man fantasmas 84 % · Pac-Man 256 82 %. Peores: Zelda nombre 35 % · bug con alas 39 % · Tetris creador 43 % · Doom traición 43 % · Los Sims 44 %.
+- Entran a contar: Nintendo teléfono (1,587 · 71 % · 0 subs) y Pokémon número 1 (1,494 · 58 % · 0 subs · 0.7 likes por 100), con % visto provisional.
+- Muy nuevos: Pokémon color 1,483 en ~31 h · Minecraft dentro 986 en ~26 h · Mario clases 998 en ~9 h · Fortnite zombis 673 en ~3 h (23 likes, 3.4 por cada 100 vistas).
+
+**Hallazgos:**
+1. Se confirman las 5 reglas por séptima vez: franquicia top 1,418 vistas (26) vs nicho 687 (9, −52 %); 70 %+ visto → 1.75 subs vs 0.85 (8 vs 53); "iba a ser otra cosa" 2.0 subs; "error que se volvió genial" 0.14; anécdotas de nombres/creadores 40 % visto.
+2. **Prueba de títulos con cifra: 5 vs 56 → 1,083 vs 1,189 vistas (−9 %), 55 % vs 60 % visto, 1.2 vs 0.95 subs (+26 %). Resultado: sin diferencia clara.** No salió ningún título con cifra desde el 5 dic. No se agrega regla; se sigue midiendo.
+3. **Prueba de ritmo:** PASA 63.5 % vs NO PASA 56.7 % (6.8 pts, 13 vs 31); 10+ cambios 63 % vs 0–5 55 % (7.7 pts). No llega a 10. Nintendo teléfono (PASA) entra con 71 %; Pokémon número 1 (PASA) con 58 %. Los 6 últimos Shorts PASAN.
+4. Títulos con "tú/te" 69 % visto (16) vs nombre + dato 57 % (37): 11 puntos, pero empujado por Shorts de la primera semana y con −12 % vistas; se mide una semana más.
+5. Hora 10:00 vs 16:00: 1,201 vs 1,192 vistas, 58 % vs 55 % (26 vs 21): sin diferencia. Sin cambio en las tareas.
+6. **Calidad:** Fortnite zombis resolvió la etiqueta que repetía el subtítulo (todas suman un dato). Mario clases tiene el gancho casi quieto del s 0 al 3 (mismo pizarrón), subtítulos que terminan en "para", "trae", "viene", y "LO ESQUIVAN" + "esquivarlo.".
+7. Proceso: el 8 dic los dos Shorts salieron a su hora (10:09 y 16:03). Las notas del 5–8 dic no tenían hora real ni ID: el analista los agregó.
+
+**¿Mejoró lo del 7 dic?** Sí en lo que se pidió: salió un "iba a ser otra cosa" (Fortnite zombis) y arranca con el mejor ritmo de likes de la semana (3.4 por cada 100 vistas en ~3 h); la etiqueta que suma un dato se aplicó en Fortnite (no en Mario clases); Metricool publicó a la hora. Los números de la semana siguen subiendo (+147 %). Pokémon color (1,483 en ~31 h) va mejor que Minecraft dentro (986 en ~26 h): franquicia y tema pesan más que el ritmo, que ya es igual en los dos.
+
+**Cambios aplicados:** GUIA-GANCHOS "Aprendizajes de mis propios videos": reglas 1–5 con números nuevos; la regla 3 ya no exige el próximo guion (se cumplió) y pide no pasar de 4 Shorts sin "iba a ser otra cosa"; la regla 5 suma que los 3 mejores muestran el juego desde el cuadro 0. Calidad: salen 2 puntos arreglados (textos encimados; números distintos a la voz) y entran 2 (algo grande cambia en el gancho antes del s 2; la caja del subtítulo no tapa el objeto); los dos puntos de subtítulos se juntaron en uno. INSTRUCCIONES "Aprendizajes de estadísticas": números nuevos, Metricool a la hora, notas con hora e ID. Horas de las tareas sin cambios.
+
+**Próxima revisión:** % visto de Pokémon color, Minecraft dentro, Mario clases y Fortnite zombis (¿"iba a ser otra cosa" vuelve a dar suscriptores?, ¿los que PASAN el medidor llegan a 10 puntos más?).

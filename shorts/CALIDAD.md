@@ -1,49 +1,51 @@
 # Calidad de los Shorts — Pixel Diario
 
-Revisión: **2026-12-07** (analista automático). Ritmo medido con `shorts/medir_ritmo.sh` en los 46 .mp4 de `shorts/` (tabla en `METRICAS-POR-VIDEO.md`). Cuadros en los s 0, 1, 2, 3, 5, 10, 15, 20, 25, 30 y el último; volumen con `volumedetect`; duración y tamaño con `ffprobe`.
+Revisión: **2026-12-08** (analista automático). Ritmo medido con `shorts/medir_ritmo.sh` en los 48 .mp4 de `shorts/` (tabla en `METRICAS-POR-VIDEO.md`). Cuadros en los s 0, 1, 2, 3, 5, 10, 15, 20, 25, 30 y el último; volumen con `volumedetect`; duración y tamaño con `ffprobe`.
 
-Revisados hoy a fondo: los **2 Shorts publicados desde la revisión anterior** (Minecraft dentro, 7 dic 16:03; Pokémon color, 7 dic 11:17). Los 3 mejores por % visto con .mp4 (Space Invaders 128 %, Pac-Man fantasmas 84 %, Pac-Man 256 82 %) y los 3 peores (Zelda nombre 35 %, Doom traición 43 %, Tetris creador 43 %) se volvieron a mirar en los s 0, 10 y 20: no cambiaron y siguen como los anotó la revisión del 5–6 dic (resumen abajo).
+Revisados hoy a fondo: los **2 Shorts publicados desde la revisión anterior** (Super Mario Bros. te da clases, 8 dic 10:09; Fortnite iba a ser un juego de zombis, 8 dic 16:03). Los 3 mejores por % visto con .mp4 (Space Invaders 128 %, Pac-Man fantasmas 84 %, Pac-Man 256 82 %) y los 3 peores (Zelda nombre 35 %, Tetris creador 43 %, Doom traición 43 %) se volvieron a mirar en los s 0 y 10: los archivos no cambiaron y siguen como los anotó la revisión del 5–7 dic (resumen abajo).
 
 ## Ritmo (medidor)
 
-- **Pasan 15 de 46.** Los **4 últimos Shorts pasan** (Pokémon número 1, Nintendo teléfono, Minecraft dentro 14 cambios / hueco 5.4 s, Pokémon color 13 cambios / hueco 4.9 s). Es la primera vez que hay 4 seguidos en PASA.
-- Las notas de Minecraft dentro y Pokémon color traen la salida del medidor: **los dos fallaron el primer render y pasaron en el segundo** (como los del 6 dic). La tarea de producción está corriendo el medidor y partiendo tomas como pide la guía.
+- **Pasan 17 de 48.** Los **6 últimos Shorts pasan** (Pokémon número 1, Nintendo teléfono, Minecraft dentro, Pokémon color, Fortnite zombis 15 cambios / hueco 4.2 s, Mario clases 12 cambios / hueco 4.5 s).
+- Las notas de Fortnite zombis y Mario clases traen la salida del medidor: **los dos fallaron el primer render y pasaron en el segundo** (Mario clases: hueco de 27.7 a 34.8 s en el 1.º; se partió la escena J y se agregó zoom al cierre). La tarea de producción sigue corriendo el medidor como pide la guía.
 - Los 15 Shorts del motor nuevo del 29 nov al 5 dic siguen en NO PASA (Herobrine 0 cambios, Doom traición y Mew 1, Pokémon millón de manos hueco 25.5 s).
+- Primeros datos de % visto de Shorts que PASAN con el motor nuevo: Nintendo teléfono 71 %, Pokémon número 1 58 % (provisionales, ~1 día de Analytics).
 
 ## Lo que ya está bien en los 2 Shorts nuevos
 
-- **Gancho en el cuadro 0:** "MINECRAFT DENTRO DE MINECRAFT" (lima y blanco) y "POKÉMON: 1 DE CADA 8,192" (blanco y dorado), letra enorme, completo y con buen contraste. Franquicia en las primeras palabras.
-- **Movimiento desde el cuadro 1:** zoom infinito del monitor de bloques (Minecraft); contador que sube de 909 a 8,192 en 2 s (Pokémon).
-- **Bucle:** los dos terminan con la imagen y el texto del inicio (monitor infinito + "DENTRO DE SÍ MISMO"; huevo dorado + "8,192").
-- **Tercio de abajo lleno en Pokémon color** (pasto, agua, cajas de días). Mejor que Pokémon número 1 y Pac-Man 256.
-- **Subtítulos** de 3–6 palabras, 76 px, sobre caja oscura, sin tapar el objeto principal (el punto del 6 dic quedó arreglado en los dos).
-- **Volumen:** −16.5 dB de media, pico −1.4 / −1.3 dB en los dos; la voz se oye por encima de la música. 1080×1920, 30 fps, nítidos. La mascota no tapa texto.
-- **Sin personajes ni logos reconocibles:** huevo con cara, cubos lisos, sombra roja bajo el agua. Bien.
+- **Gancho en el cuadro 0:** "MARIO TE DA CLASES" (blanco + amarillo) y "FORTNITE ERA DE ZOMBIS" (blanco + verde ácido), letra enorme, completo y con buen contraste. Franquicia como primera palabra.
+- **Etiquetas que suman un dato (Fortnite):** "PRIMER TRÁILER", "2011 → 2017" con "tardó seis años", "≈60 DÍAS" con "dos meses", "26 SEP 2017", "EL ORIGINAL: 2011". Es justo lo que pedía el punto 1 de la revisión anterior.
+- **Números iguales a la voz:** 2011, 2017, seis años, dos meses, 1985: todo cuadra (el calendario que se ve en "2016" en el s 10 es la animación que cuenta de 2011 a 2017).
+- **Bucle:** Mario termina en el mismo pizarrón 1-1 con "y nunca lo notaste."; Fortnite en el mismo fuerte con manos verdes. Las dos últimas frases repiten la primera.
+- **Guion:** Mario clases, 11 frases de 4–12 palabras, sin frases largas; giros "Pero lo raro viene después", "Pero hay bloques justo encima". Pronunciación escrita ("Súper Mario Bros", "Épic Guéims", años en letras).
+- **Volumen:** −16.6 / −16.3 dB de media, pico −1.4 dB en los dos; la voz va por encima de la música. 1080×1920, 30 fps, nítidos. La mascota no tapa texto.
+- **Sin personajes ni logos reconocibles:** cubo amarillo con cara, bola azul, hongo morado genérico, fuerte de tablas y manos verdes. Bien.
 
 ## Problemas encontrados
 
-1. **Etiqueta y subtítulo dicen lo mismo al mismo tiempo.** Pokémon color: s 5 "ORO Y PLATA" + "Desde Oro y Plata,"; s 25 "SIEMPRE" + "Siempre."; s 30 "FUE REGALO" + "fue regalo.". Son dos textos grandes repitiendo una palabra: la etiqueta debería sumar un dato (una cifra, un lugar, un "antes/después"), no copiar la voz.
-2. **Escena casi vacía en el centro del video.** Minecraft dentro, s 15: fondo rojo con un reloj chiquito al centro y un caracol en la esquina; el resto de la pantalla está vacío justo en el dato "un solo paso por segundo". También el s 5 ("AÑO 2022") deja el tercio de abajo vacío. Pokémon color lo hace mejor.
-3. **Grupo de subtítulo que mezcla frases (queda).** Minecraft dentro, s 10: "redstone: tiene" junta el final de una idea con el inicio de la siguiente. Pasa cuando la palabra con ":" o "," queda sola al inicio de un grupo. Pokémon color ya corta bien en "." "?" "…".
-4. **Subtítulo cortado a media idea.** Pokémon color: "juego te la pone a la" (s 20) y "puedes jugar años y no" (s 10): el grupo termina en una palabra de unión ("a la", "y no"). Se lee raro; mejor cortar antes ("el juego te la pone" / "a la fuerza").
-5. **Pendientes que no se volvieron a ver en los Shorts nuevos:** transiciones con dos textos encimados (Pokémon número 1, s 25), número en pantalla distinto a la voz (Pac-Man fantasmas) y cifras largas sin redondear (Minecraft biblioteca 9,750,794). Los dos Shorts de hoy no los tienen.
+1. **Gancho casi quieto del s 0 al s 3 (Mario clases).** Los cuadros 0, 1, 2 y 3 son casi iguales: el mismo pizarrón con un zoom suave. El medidor lo da por bueno (se mueve), pero no pasa "algo grande" en los primeros 2 s. Fortnite sí: el fuerte se arma solo y salen las manos. Los 3 Shorts con más % visto arrancan con el juego moviéndose (marcianos, fantasmas, laberinto que se rompe).
+2. **Subtítulos que terminan en una palabra que pide más (Mario clases):** "y casi ningún juego trae" (s 5), "lo armaron para" (s 10), "Pero lo raro viene" (s 15). Se lee cortado; el corte bueno era "trae tutorial." / "para enseñarte solo." Es el mismo problema del 7 dic ("a la", "y no").
+3. **La etiqueta repite el subtítulo (Mario clases s 20):** "LO ESQUIVAN" + "esquivarlo.". Fortnite ya no lo hace.
+4. **Escenas con el centro vacío:** Mario clases s 15, "OJO AQUÍ" con tres signos "!" sobre fondo rojo y nada más; Fortnite s 15, un termómetro solo sobre fondo azul. Pasa en el dato "flojo" del medio del video.
+5. **La caja del subtítulo se monta sobre el objeto:** Mario clases, último cuadro, "y nunca lo notaste." tapa el borde del pizarrón; Fortnite s 25, la caja toca el reloj de "≈60 DÍAS".
+6. **Ya no aparecen:** textos encimados en transiciones (último: 6 dic) y números distintos a la voz o cifras largas sin redondear (último: 5 dic). Pasan a "mantenlo".
 
 ## Guion y voz (leído en las notas)
 
-- Pronunciación bien resuelta: "Máinkraft", "rédston", "Sámiuri", "Gáiarados", números escritos en letras. Sin errores de sílaba fuerte como el "Pokedéx" del 6 dic.
-- Minecraft dentro, frase E (~20 palabras con "…" en medio) es la más larga de los dos guiones; la voz la dice de corrido. Mejor dos frases.
-- Pokémon color: frases cortas y con giro ("Y eso no es lo más raro.", "Siempre."), ~95 palabras en 34.7 s: buen ritmo de voz.
+- Mario clases: ~95 palabras en 34.8 s, el porqué (bloques encima) en el s ~22.6, bucle exacto. Sin palabras difíciles para la voz.
+- Fortnite zombis: ~100 palabras en 37 s; la frase I ("Salió en septiembre de 2017, dos meses después del original.") es la más larga (10 palabras + año en letras), la voz la dice de corrido pero se entiende.
+- Ninguno de los dos se pudo escuchar desde la sesión (voz sintética); las notas lo dicen.
 
 ## Qué tienen los mejores y les falta a los peores
 
-- **Mejores por % visto** (Space Invaders 128 %, BioShock 109 %, Creeper 97 %, Pac-Man fantasmas 84 %, Pac-Man 256 82 %): un secreto que **se ve en el juego** desde el principio y un final que regresa a la primera imagen.
-- **Peores** (Zelda nombre 35 %, bug con alas 39 %, Doom traición 43 %, Tetris creador 43 %, Los Sims 44 %): anécdota de un nombre o de un creador, nada que ver en pantalla; Doom traición con 1 solo cambio de imagen en 39 s y subtítulos chicos estilo viejo.
-- Los Shorts nuevos ya tienen el "piso" de calidad (gancho, ritmo, subtítulos, bucle). Lo que todavía separa un Short de 1,100 vistas de uno de 3,000 es el tema: franquicia top + secreto que se ve.
+- **Mejores por % visto** (Space Invaders 128 %, BioShock 109 %, Creeper 97 %, Pac-Man fantasmas 84 %, Pac-Man 256 82 %): un secreto que **se ve en el juego** desde el cuadro 0 (la pantalla de marcianos, el laberinto con los fantasmas, el nivel roto) y un final que regresa a la primera imagen.
+- **Peores** (Zelda nombre 35 %, bug con alas 39 %, Tetris creador 43 %, Doom traición 43 %, Los Sims 44 %): anécdota de un nombre o de un creador; en el cuadro 0 hay un símbolo (corona, "$0", etiqueta) y no el juego. Doom traición tiene 1 solo cambio en 39 s.
+- Los Shorts nuevos ya tienen el piso de calidad (gancho legible, ritmo, bucle, volumen). Lo que falta: que el gancho muestre el juego moviéndose desde el s 0 y que los subtítulos corten en frases completas.
 
 ## Qué mejorar (resumen para la guía)
 
-1. La etiqueta grande nunca repite la palabra del subtítulo: que sume un dato.
-2. Ninguna escena con el centro o el tercio de abajo vacío (Minecraft dentro s 15).
-3. Cortar los grupos de subtítulo en cada signo y no empezar un grupo con la palabra que cierra la frase anterior.
-4. No terminar un grupo de subtítulo en "a la", "y no", "de", "que".
-5. Frases de voz de máximo ~15 palabras.
+1. Algo grande cambia en la imagen del gancho antes del s 2 (no solo un zoom suave).
+2. Cortar los grupos de subtítulo en signos y nunca terminar en "para", "trae", "viene", "a la", "y no", "de", "que".
+3. La etiqueta grande suma un dato, no repite el subtítulo (como en Fortnite).
+4. Ninguna escena con el centro o el tercio de abajo vacío.
+5. La caja del subtítulo no se monta sobre el objeto principal.

@@ -28,3 +28,5 @@ DESCRIPCIÓN: La lista que ves en Pokémon no es la única: el juego guarda otra
 #Pokemon #Videojuegos #Curiosidades #DatosCuriosos #Shorts
 ETIQUETAS: pokemon, primer pokemon, pokemon rojo y verde, numero interno pokemon, pokedex, secretos de pokemon, curiosidades gamer, datos curiosos videojuegos, game freak, pokemon curiosidades
 COMENTARIO FIJADO: ¿Cuál pondrías tú de número 1? 🔢 Mañana sale otro secreto.
+
+Salida real (anotada por el analista, 2026-12-08): 2026-12-06 10:05 ET, ID de YouTube GmvFUsGnzbM.

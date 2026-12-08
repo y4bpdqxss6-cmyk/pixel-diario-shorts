@@ -28,3 +28,5 @@ DESCRIPCIÓN: En Pokémon hay algo que puedes tardar años en ver… salvo en un
 #Pokemon #Videojuegos #Curiosidades #DatosCuriosos #Shorts
 ETIQUETAS: pokemon, pokemon shiny, probabilidad shiny, 1 de cada 8192, gyarados rojo, lago de la furia, pokemon oro y plata, curiosidades gamer, datos curiosos videojuegos, pokemon curiosidades
 COMENTARIO FIJADO: ¿Cuántos encuentros te tomó tu primer Pokémon de otro color? ✨ Mañana sale otro secreto.
+
+Salida real (anotada por el analista, 2026-12-08): 2026-12-07 11:17 ET, ID de YouTube oknTBeguuNg.

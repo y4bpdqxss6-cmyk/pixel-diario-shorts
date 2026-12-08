@@ -23,3 +23,5 @@ RESULTADO: PASA
 Voz sintética, no se pudo escuchar desde la sesión.
 
 Programado en Metricool (post 459324873, PENDING, sin draft): 2026-12-08 10:00 America/New_York, público, Short, EDUCATION. Hora real de salida e ID de YouTube: pendientes (se anotan cuando salga).
+
+Salida real (anotada por el analista, 2026-12-08): 2026-12-08 10:09 ET, ID de YouTube 4cVJ_snvBqU.

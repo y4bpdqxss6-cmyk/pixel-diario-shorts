@@ -31,3 +31,5 @@ ETIQUETAS: nintendo, nintendo power line, linea de ayuda nintendo, consejeros de
 ## Publicación
 Programado en Metricool (id 455977859) para el 2026-12-06 a las 4:00 pm America/New_York, autoPublish. Planner: https://app.metricool.com/planner/calendar?blogId=8066507&openWithPostUuid=5405573400919426571
 Revisión de título en YouTube (Zapier) antes de subir: no estaba.
+
+Salida real (anotada por el analista, 2026-12-08): 2026-12-06 16:04 ET, ID de YouTube wS-uVum9Qxg.
