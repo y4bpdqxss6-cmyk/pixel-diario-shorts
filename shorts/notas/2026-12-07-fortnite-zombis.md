@@ -21,3 +21,5 @@ HUECOS_DE_MAS_DE_5_5S: ninguno
 RESULTADO: PASA
 ```
 Voz sintética, no se pudo escuchar desde la sesión.
+
+Programado en Metricool (post 458718241, PENDING): 2026-12-08 16:00 America/New_York, público, Short, EDUCATION. Hora real de salida e ID de YouTube: pendientes (se anotan cuando salga).
