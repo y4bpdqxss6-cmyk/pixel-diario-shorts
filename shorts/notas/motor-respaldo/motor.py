@@ -182,9 +182,65 @@ class Fr:
         sm = g.resize((W // 4, H // 4), Image.BILINEAR)
         g1 = np.asarray(sm.filter(ImageFilter.GaussianBlur(6)).resize((W, H), Image.BILINEAR)).astype(np.float32)
         g2 = np.asarray(sm.filter(ImageFilter.GaussianBlur(22)).resize((W, H), Image.BILINEAR)).astype(np.float32)
+        if VOLUMEN["on"]: a = _volumen(a, _T[0])
         out = a + g1 * 1.1 + g2 * 0.9
         if ACABADO["on"]: out = _acabado(out)
         return np.clip(out, 0, 255).astype(np.uint8)
+
+# ---------- volumen con una sola luz (8 dic 2026, director de arte) ----------
+# Todas las figuras de la escena quedan iluminadas por la misma luz, arriba a la izquierda:
+#  · sombra proyectada suave abajo a la derecha de cada figura (asienta los objetos en el suelo y los separa
+#    del fondo; se difumina al alejarse), solo sobre lo que está más oscuro que la figura
+#  · luz de contorno fina en el borde de arriba-izquierda de cada figura y una sombra interior leve en el de
+#    abajo-derecha: las formas planas se ven con volumen
+# Detecta las figuras por contraste con su alrededor (no hay que llamar nada desde el guion). Se calcula sobre el
+# dibujo sin el resplandor neón, antes del acabado, el logo y los subtítulos. No sale durante el gancho (cuadro 0
+# idéntico); entra suave en 0.6 s después.
+# Para apagarlo en un guion: import motor; motor.VOLUMEN["on"] = False   (o bajar VOLUMEN["fuerza"])
+VOLUMEN = {"on": True, "fuerza": 1.0, "sombra": 0.50, "borde": 0.34, "interior": 0.14}
+_vol = {}
+_T = [0.0]   # tiempo del cuadro que se está dibujando (lo pone frame())
+def _corre(m, dx, dy):
+    """desplaza un mapa (alto, ancho) dx, dy píxeles rellenando con 0"""
+    o = np.zeros_like(m); h, w = m.shape
+    o[max(0, dy):h + min(0, dy), max(0, dx):w + min(0, dx)] = m[max(0, -dy):h - max(0, dy), max(0, -dx):w - max(0, dx)]
+    return o
+def _rango(m, r, op):
+    """máximo/mínimo en un cuadrado de (2r+1) px, separable (rápido)"""
+    p = np.pad(m, r, mode="edge"); h, w = m.shape
+    o = p[:, r:r + w].copy()
+    for d in range(-r, r + 1): o = op(o, p[:, r + d:r + d + w])
+    q = o[r:r + h].copy()
+    for d in range(-r, r + 1): q = op(q, o[r + d:r + d + h])
+    return q
+def _volumen(a, t):
+    k = VOLUMEN["fuerza"]
+    if GANCHO["on"]:
+        k *= ease((t - _gancho_fin()) / 0.6)
+    if k <= 0.01: return a
+    hw, hh = W // 2, H // 2
+    lum = Image.fromarray(np.clip(a @ np.array([0.299, 0.587, 0.114], np.float32), 0, 255).astype(np.uint8))
+    L = np.asarray(lum.resize((hw, hh), Image.BILINEAR)).astype(np.float32)
+    # fondo local: lo más oscuro alrededor (~100 px de radio), suavizado
+    bg = lum.resize((W // 8, H // 8), Image.BOX).filter(ImageFilter.MinFilter(25)).filter(ImageFilter.GaussianBlur(4))
+    bg = np.asarray(bg.resize((hw, hh), Image.BILINEAR)).astype(np.float32)
+    B = np.clip((L - bg - 30.0) / 45.0, 0, 1) ** 2               # 1 = figura que resalta mucho sobre su fondo
+    def blur(m, r): return np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(r))).astype(np.float32) / 255
+    # cierre: rellena huecos chicos (pupilas, contornos negros, letras) para que la luz siga solo la silueta
+    B = _rango(_rango(B, 5, np.maximum), 5, np.minimum)
+    S = 0.65 * blur(_corre(B, 7, 9), 5) + 0.35 * blur(_corre(B, 14, 18), 11)   # sombra: más difusa al alejarse
+    sombra = np.clip(S - B, 0, 1) * VOLUMEN["sombra"]
+    Bs = blur(B, 1.2)
+    borde = np.clip(Bs - _corre(Bs, 3, 4), 0, 1)                 # borde de arriba-izquierda (de cara a la luz)
+    inter = np.clip(Bs - _corre(Bs, -4, -5), 0, 1)               # borde de abajo-derecha, por dentro
+    dentro = np.clip(_corre(np.asarray(Image.fromarray((B * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(3))).astype(np.float32) / 255, 0, 0), 0, 1)
+    borde = blur(borde, 1.0) * dentro * VOLUMEN["borde"]; inter = blur(inter, 2.0) * dentro * VOLUMEN["interior"]   # solo por dentro de la figura
+    if "masc" not in _vol: _vol["masc"] = _fl_prep()["masc"]   # la mascota queda como está (su zona, borde suave)
+    osc = np.clip(sombra + inter, 0, 0.8) * k * _vol["masc"]; luz = borde * k * _vol["masc"]
+    osc = np.asarray(Image.fromarray((osc * 255).astype(np.uint8)).resize((W, H), Image.BILINEAR)).astype(np.float32)[:, :, None] / 255
+    luz = np.asarray(Image.fromarray((luz * 255).astype(np.uint8)).resize((W, H), Image.BILINEAR)).astype(np.float32)[:, :, None] / 255
+    out = a * (1 - osc)
+    return out + (255 - out) * luz
 
 # ---------- acabado de imagen (5 dic 2026, director de arte) ----------
 # Se aplica a todas las escenas antes del logo y los subtítulos (que quedan intactos):
@@ -784,7 +840,7 @@ def _punch(img, t):
 
 def frame(t):
     i = next((k for k, e in enumerate(ESC) if e["ini"] <= t < e["fin"]), len(ESC) - 1)
-    e = ESC[i]
+    e = ESC[i]; _T[0] = t
     F = Fr(); _ESCENAS[e["id"]](F, t, t - e["ini"], e)
     if MASCOTA: mascota(F, t)
     gancho(F, t)
