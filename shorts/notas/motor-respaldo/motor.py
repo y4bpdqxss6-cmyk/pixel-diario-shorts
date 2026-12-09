@@ -660,17 +660,39 @@ def gesto(t):
     if "!" in tx or "…" in tx or "..." in tx: return "wow"
     return "feliz"
 
+# Mascota viva (9 dic 2026): mismo robotito, con principios de animación: se aplasta al tocar el piso y se estira al
+# subir, inclina la cabeza en "duda", da un saltito con los brazos arriba en "wow", la cabeza llega un poco después que
+# el cuerpo, el "?"/"!" aparece con rebote, mira hacia la escena, brillo en los ojos y mejillas cuando está feliz.
+# Todo entra en 0.6 s (el cuadro 0 queda idéntico). Apagar: motor.VIDA["on"] = False (o VIDA["fuerza"] = 0.5).
+VIDA = {"on": True, "fuerza": 1.0}
+
+def _cambio_gesto(t, ex):
+    """segundos desde que empezó el gesto actual (máx. 0.6)"""
+    for k in range(1, 19):
+        if t - k / 30 < 0 or gesto(t - k / 30) != ex: return (k - 0.5) / 30
+    return 0.6
+
 def mascota(F, t):
     c, g = F.c, F.g
-    bote = 8 * abs(math.sin(t * 2.6))
-    x, y, s = MX, MY - bote, MS
     ex = gesto(t)
+    v = VIDA["fuerza"] * ease(t / 0.6) if VIDA["on"] else 0.0
+    fase = (t * 2.6) % math.pi
+    bote = 8 * abs(math.sin(t * 2.6))
+    dc = _cambio_gesto(t, ex) if v > 0 else 0.6
+    salto = 0.0
+    if ex == "wow" and v > 0: salto = 16 * math.sin(math.pi * min(1, dc / 0.45)) * v    # saltito al sorprenderse
+    x, y, s = MX, MY - bote - salto, MS
+    # aplastar y estirar: aplastado al tocar el piso, estirado al subir rápido
+    cerca = max(0.0, 1 - min(fase, math.pi - fase) / 0.45)       # 1 justo en el piso
+    vel = math.cos(t * 2.6) * (1 if math.sin(t * 2.6) >= 0 else -1)
+    sy = 1 - 0.07 * cerca * v + 0.035 * max(0.0, vel) * (1 - cerca) * v
+    sx = 1 / sy
     # sombra de contacto en el piso (5 dic 2026): la asienta en la escena; se achica cuando bota
-    k_s = 1 - bote / 26
+    k_s = 1 - (bote + salto) / 30
     c.save(); c.translate(MX, MY + 176 * s); c.scale(1, 0.18)
-    c.set_source(rgrad(0, 0, 0, 78 * s * k_s, [(0, (0, 0, 0, 0.55 * k_s)), (0.6, (0, 0, 0, 0.28 * k_s)), (1, (0, 0, 0, 0))]))
-    c.arc(0, 0, 78 * s * k_s, 0, 6.3); c.fill(); c.restore()
-    for cc in (c, g): cc.save(); cc.translate(x, y); cc.scale(s, s)
+    c.set_source(rgrad(0, 0, 0, 78 * s * k_s * sx, [(0, (0, 0, 0, 0.55 * k_s)), (0.6, (0, 0, 0, 0.28 * k_s)), (1, (0, 0, 0, 0))]))
+    c.arc(0, 0, 78 * s * k_s * sx, 0, 6.3); c.fill(); c.restore()
+    for cc in (c, g): cc.save(); cc.translate(x, y + 178 * s); cc.scale(s * sx, s * sy); cc.translate(0, -178)
     # piernas y pies
     c.set_source_rgba(0.55, 0.5, 0.8, 1)
     for dx in (-30, 30): c.rectangle(dx - 8, 120, 16, 44); c.fill()
@@ -678,52 +700,90 @@ def mascota(F, t):
     # cuerpo
     rrect(c, -62, 40, 124, 90, 20); c.set_source(lgrad(-62, 40, 62, 130, [(0, hx("6C55D8")), (1, hx("3A2A86"))])); c.fill_preserve()
     c.set_source_rgba(0.8, 0.7, 1, 0.9); c.set_line_width(4); c.stroke()
+    if v > 0:   # volumen del cuerpo: sombra de la cabeza arriba y luz de contorno a la izquierda
+        c.save(); rrect(c, -60, 42, 120, 86, 18); c.clip()
+        c.set_source(lgrad(0, 42, 0, 66, [(0, (0.05, 0.02, 0.15, 0.45 * v)), (1, (0.05, 0.02, 0.15, 0))])); c.paint()
+        c.set_source(lgrad(-60, 0, -40, 0, [(0, (0.85, 0.8, 1, 0.30 * v)), (1, (0.85, 0.8, 1, 0))])); c.paint()
+        c.restore()
     for i, col in enumerate((CYAN, AMBAR, MAG)):
         on = 0.5 + 0.5 * math.sin(t * 6 + i * 2)
         c.set_source_rgba(*col[:3], 0.4 + 0.6 * on); c.arc(-30 + i * 30, 85, 9, 0, 6.3); c.fill()
         g.set_source_rgba(*col[:3], 0.6 * on); g.arc(-30 + i * 30, 85, 16, 0, 6.3); g.fill()
-    # brazos: el derecho señala hacia el cuadrito
-    c.set_line_width(14); c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_source_rgba(0.55, 0.5, 0.8, 1)
-    c.move_to(-60, 60); c.line_to(-92, 100 + 6 * math.sin(t * 3)); c.stroke()
-    ang = -0.9 + 0.12 * math.sin(t * 4)
-    c.move_to(60, 58); c.line_to(60 + 70 * math.cos(ang), 58 + 70 * math.sin(ang)); c.stroke()
-    c.set_source_rgba(1, 0.48, 0.88, 1); c.arc(60 + 74 * math.cos(ang), 58 + 74 * math.sin(ang), 13, 0, 6.3); c.fill()
-    c.arc(-94, 104 + 6 * math.sin(t * 3), 13, 0, 6.3); c.fill()
-    # antena
-    c.set_line_width(5); c.set_source_rgba(0.7, 0.65, 0.95, 1); c.move_to(0, -90); c.line_to(14, -132); c.stroke()
+    # brazos: el derecho señala hacia el cuadrito; en "wow" los dos suben
+    arriba = v * eio(min(1, dc / 0.25)) if ex == "wow" else 0.0
+    def brazos():
+        c.set_line_width(14); c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_source_rgba(0.55, 0.5, 0.8, 1)
+        ai = (-92, 100 + 6 * math.sin(t * 3))
+        ai = (lerp(ai[0], -94, arriba), lerp(ai[1], -12 + 5 * math.sin(t * 9), arriba))
+        c.move_to(-60, 60); c.line_to(*ai); c.stroke()
+        ang = lerp(-0.9 + 0.12 * math.sin(t * 4), -1.12 + 0.08 * math.sin(t * 9), arriba)
+        c.move_to(60, 58); c.line_to(60 + 70 * math.cos(ang), 58 + 70 * math.sin(ang)); c.stroke()
+        c.set_source_rgba(1, 0.48, 0.88, 1); c.arc(60 + 74 * math.cos(ang), 58 + 74 * math.sin(ang), 13, 0, 6.3); c.fill()
+        c.arc(ai[0] - 2 * (1 - arriba), ai[1] + 4 * (1 - arriba), 13, 0, 6.3); c.fill()
+    if arriba < 0.5: brazos()   # en "wow" los brazos suben por delante de la cabeza (se dibujan después)
+    # cabeza: llega un poco después que el cuerpo (retraso) y se inclina en "duda"
+    incl = 0.0
+    if v > 0:
+        incl = 0.018 * math.sin(t * 2.6 - 0.9) * v
+        if ex == "duda": incl += -0.14 * back(min(1, dc / 0.4)) * v
+        if ex == "wow": incl += 0.05 * math.sin(math.pi * min(1, dc / 0.45)) * v
+    for cc in (c, g): cc.save(); cc.translate(0, 40); cc.rotate(incl); cc.translate(0, -40)
+    # antena (se mece con el bote)
+    sw = 7 * math.sin(t * 2.6 - 1.4) * v
+    c.set_line_width(5); c.set_source_rgba(0.7, 0.65, 0.95, 1); c.move_to(0, -90); c.line_to(14 + sw, -132); c.stroke()
     pul = 0.6 + 0.4 * math.sin(t * 5)
-    c.set_source_rgba(*AMBAR[:3], 1); c.arc(14, -138, 11, 0, 6.3); c.fill()
-    g.set_source_rgba(*AMBAR[:3], 0.9 * pul); g.arc(14, -138, 26, 0, 6.3); g.fill()
+    c.set_source_rgba(*AMBAR[:3], 1); c.arc(14 + sw, -138, 11, 0, 6.3); c.fill()
+    g.set_source_rgba(*AMBAR[:3], 0.9 * pul); g.arc(14 + sw, -138, 26, 0, 6.3); g.fill()
+    if v > 0: c.set_source_rgba(1, 1, 1, 0.8 * v); c.arc(10 + sw, -142, 3.5, 0, 6.3); c.fill()
     # cabeza: monitor
     rrect(c, -88, -92, 176, 136, 26); c.set_source(lgrad(0, -92, 0, 44, [(0, hx("D9D2FF")), (1, hx("9C90D8"))])); c.fill()
+    if v > 0:   # sombra suave abajo a la derecha del monitor (luz de arriba a la izquierda, como VOLUMEN)
+        c.save(); rrect(c, -88, -92, 176, 136, 26); c.clip()
+        c.set_source(lgrad(20, 0, 88, 0, [(0, (0.2, 0.1, 0.45, 0)), (1, (0.2, 0.1, 0.45, 0.28 * v))])); c.paint()
+        c.set_source(lgrad(0, 10, 0, 44, [(0, (0.2, 0.1, 0.45, 0)), (1, (0.2, 0.1, 0.45, 0.25 * v))])); c.paint()
+        c.restore()
     rrect(c, -70, -76, 140, 100, 18); c.set_source_rgba(0.03, 0.04, 0.1, 1); c.fill()
     for i in range(6): c.set_source_rgba(0.3, 0.9, 1, 0.07); c.rectangle(-70, -74 + i * 17, 140, 3); c.fill()
     # cara en la pantalla (píxeles cian)
     px = 10
-    def p(q, r, col=CYAN):
-        c.set_source_rgba(*col[:3], 1); c.rectangle(q * px, r * px, px - 1, px - 1); c.fill()
-        g.set_source_rgba(*col[:3], 0.7); g.rectangle(q * px - 2, r * px - 2, px + 4, px + 4); g.fill()
+    mira = 4 * v * eio(0.5 + 0.5 * math.sin(t * 0.9))     # los ojos se van hacia la escena (derecha) y regresan
+    def p(q, r, col=CYAN, dx=0.0):
+        c.set_source_rgba(*col[:3], 1); c.rectangle(q * px + dx, r * px, px - 1, px - 1); c.fill()
+        g.set_source_rgba(*col[:3], 0.7); g.rectangle(q * px - 2 + dx, r * px - 2, px + 4, px + 4); g.fill()
     parpadeo = (t % 3.1) < 0.12
     for q0 in (-4, 2):
-        if parpadeo: p(q0, -3); p(q0 + 1, -3)
+        if parpadeo: p(q0, -3, dx=mira); p(q0 + 1, -3, dx=mira)
         elif ex == "wow":
-            for dq, dr in ((0, -5), (1, -5), (0, -4), (1, -4), (0, -3), (1, -3)): p(q0 + dq, dr)
+            for dq, dr in ((0, -5), (1, -5), (0, -4), (1, -4), (0, -3), (1, -3)): p(q0 + dq, dr, dx=mira)
         else:
-            for dq, dr in ((0, -4), (1, -4), (0, -3), (1, -3)): p(q0 + dq, dr)
+            for dq, dr in ((0, -4), (1, -4), (0, -3), (1, -3)): p(q0 + dq, dr, dx=mira)
+        if v > 0 and not parpadeo:   # brillo en el ojo
+            r0 = -5 if ex == "wow" else -4
+            c.set_source_rgba(1, 1, 1, 0.95 * v); c.rectangle(q0 * px + mira + 1, r0 * px + 1, 5, 5); c.fill()
     if ex == "feliz":
         for q, r in ((-3, 0), (-2, 1), (-1, 1), (0, 1), (1, 1), (2, 0)): p(q, r)
+        if v > 0:   # mejillas
+            for q in (-6, 4):
+                c.set_source_rgba(*MAG[:3], 0.55 * v); c.rectangle(q * px + 3, -1 * px + 2, 2 * px - 6, px - 4); c.fill()
     elif ex == "duda":
         for q, r in ((-3, 1), (-2, 0), (-1, 1), (0, 0), (1, 1), (2, 0)): p(q, r, AMBAR)
-        texto(c, "?", 108, -110, 64, (*AMBAR[:3], 1), "Black"); texto(g, "?", 108, -110, 64, (*AMBAR[:3], 0.8), "Black")
     else:
         for q, r in ((-1, 0), (0, 0), (-1, 1), (0, 1)): p(q, r, MAG)
-        texto(c, "!", 108, -110, 64, (*MAG[:3], 1), "Black"); texto(g, "!", 108, -110, 64, (*MAG[:3], 0.8), "Black")
     # reflejo de vidrio en la pantalla y brillo en el borde de arriba del monitor (5 dic 2026)
     c.save(); rrect(c, -70, -76, 140, 100, 18); c.clip()
     c.move_to(-70, -76); c.line_to(-8, -76); c.line_to(-70, 2); c.close_path()
     c.set_source(lgrad(-70, -76, -30, -30, [(0, (1, 1, 1, 0.16)), (1, (1, 1, 1, 0.0))])); c.fill(); c.restore()
     c.set_line_width(3); c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_source_rgba(1, 1, 1, 0.55)
     c.move_to(-60, -89); c.line_to(60, -89); c.stroke()
+    for cc in (c, g): cc.restore()
+    if arriba >= 0.5: brazos()
+    # "?" / "!" aparecen con rebote y flotan (fuera de la cabeza, sin inclinarse)
+    if ex in ("duda", "wow"):
+        col = AMBAR if ex == "duda" else MAG; sgn = "?" if ex == "duda" else "!"
+        k = lerp(1.0, back(min(1, dc / 0.3)), v); fl = 4 * math.sin(t * 4) * v
+        for cc, a in ((c, 1.0), (g, 0.8)):
+            cc.save(); cc.translate(108, -130 + fl); cc.scale(max(0.01, k), max(0.01, k))
+            texto(cc, sgn, 0, 20, 64, (*col[:3], a), "Black"); cc.restore()
     for cc in (c, g): cc.restore()
 
 

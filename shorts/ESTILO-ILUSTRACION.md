@@ -44,6 +44,13 @@ Referencia actual (Tetris espacio, 12-05, motor de hoy): degradados, brillos y m
 - **Doom traición (43 %):** criaturas grandes y expresivas, pero sobre café oscuro casi del mismo tono: sin nada que separe figura y fondo. Space Invaders (128 %) separa por contraste puro (verde/amarillo sobre casi negro).
 - De fuera: las guías de "2D que se ve 3D" piden **una sola dirección de luz**, **luz de contorno** que separa la silueta del fondo y **sombras proyectadas** en la dirección contraria a la luz, más suaves al alejarse y teñidas del color del ambiente (ver Fuentes). De @yotelocuentoviral sigo sin encontrar descripciones de su estilo en la web, y no puedo ver sus videos cuadro por cuadro desde aquí.
 
+## Evidencia 2026-12-09
+
+- METRICAS-POR-VIDEO.md (8 dic) no cambió el ranking: mejores con .mp4 Space Invaders 128 %, Fantasmas 84 %, Pac-Man 256 82 %; peores con .mp4 Zelda nombre 35 %, Tetris creador 43 %, Doom traición 43 %. Volví a sacar sus cuadros (s 0, 2, 5, 10, 15, 20, 25 y el último) y los del Short de hoy y de Fortnite zombis.
+- **Pac-Man cruces (hoy, motor del 8 dic):** laberinto neón grande, colores puros, fondo lleno (bien). Lo que falta: (1) **la mascota es lo único que sale en todas las escenas y se ve igual en todas**: misma pose, el mismo bote, solo cambia la cara; en "duda" y "wow" el cuerpo no reacciona; (2) los monstruitos del laberinto son chicos (~5 % del ancho) porque así lo pide la escena (es un mapa), no es falla del motor.
+- **Fortnite zombis:** mismo problema con la mascota (cuadros de los s 2 al último: misma pose).
+- De fuera: los 12 principios de animación (aplastar y estirar, anticipación, acción secundaria, retraso de las partes, "appeal") son la base para que un personaje se sienta vivo y no "pegado" (ver Fuentes). De @yotelocuentoviral sigo sin encontrar descripciones de su estilo en la web, y no puedo ver sus videos cuadro por cuadro desde aquí.
+
 ## Qué sirve
 
 1. **Un objeto protagonista grande** (40-80 % del ancho) o un patrón que llene el ancho de borde a borde. (Space Invaders 128 %, Donkey Kong 74 % vs Zelda 35 %, Tetris creador 43 %.)
@@ -88,6 +95,13 @@ Referencia actual (Tetris espacio, 12-05, motor de hoy): degradados, brillos y m
 - **Intentos dentro de la prueba:** (1) la primera versión ensuciaba los ojos (gris junto a las pupilas) y ponía sombras borrosas en las colinas del fondo: se subió el umbral (solo figuras que resaltan mucho) y se rellenan los huecos chicos antes de buscar bordes; (2) un tubo cian ancho salía con manchas por dentro porque el "fondo local" medía solo ~35 px: se amplió a ~100 px; (3) el pecho de la mascota quedaba manchado: se excluye su zona; (4) el relleno de huecos con filtros de PIL tardaba 0,55 s por cuadro (render del doble): se cambió por uno separable con numpy (0,02 s).
 - **Apagar en un guion:** `motor.VOLUMEN["on"] = False` (o `["fuerza"] = 0.5`; también `["sombra"]`, `["borde"]`, `["interior"]`).
 
+### 2026-12-09 — mascota viva (principios de animación) ✅ guardado
+- **Qué:** `VIDA`. El mismo robotito (mismo diseño, colores y zona x 60–310, y 1300–1660) ahora: (a) se **aplasta un poco al tocar el piso y se estira al subir** en cada bote; (b) la **cabeza llega un poco después que el cuerpo** y la antena se mece (acción secundaria); (c) en **"duda" inclina la cabeza** con un pequeño rebote; (d) en **"wow" da un saltito y sube las dos manos junto a la cara**; (e) el "?" / "!" aparece con rebote y flota; (f) **brillo en los ojos**, **mejillas** cuando está feliz, y los ojos se van hacia la escena y regresan; (g) volumen en el cuerpo y la cabeza con la misma luz de arriba a la izquierda que usa `VOLUMEN` (que no toca la zona de la mascota). Todo entra en 0,6 s, así el cuadro 0 queda idéntico. Funciona con los gestos automáticos y con `usar_gestos(...)` del guion.
+- **Por qué:** era la mejora n.º 2 de la lista. La mascota está en todas las escenas de todos los Shorts y era lo más quieto del cuadro; los peores Shorts tienen cuadros que se sienten quietos.
+- **Prueba:** guion de Pac-Man cruces (el más reciente), motor viejo vs nuevo: 35,23 s los dos, audio idéntico (mismo MD5), medidor de ritmo PASA en los dos, sin errores, mismo tiempo de render (7 min 39 s los dos, en paralelo). Cuadro 0 idéntico píxel a píxel al dibujarlo (`--test`); en el .mp4 cambian unos píxeles de la zona de la mascota por la compresión (máx. 33 niveles en 3,7 mil píxeles; el gancho de arriba no cambia). Subtítulos, gancho, logo y escenas iguales. Comparación en `shorts/ilustracion/2026-12-09/` (resumen: `antes-despues-resumen.jpg`).
+- **Intentos dentro de la prueba:** en la primera versión los brazos de "wow" subían por detrás de la cabeza y no se veían; ahora se dibujan delante, con las manos junto a la cara y dentro de la zona.
+- **Apagar en un guion:** `motor.VIDA["on"] = False` (o `motor.VIDA["fuerza"] = 0.5`).
+
 ## Referencias que manda Dany
 
 ### 2026-12-05 · @CeseLabs, "por esto te acorralan los fantasmas de pacman" (~2 mil likes)
@@ -104,13 +118,13 @@ Enlace: https://youtube.com/shorts/Y0j5ivGCaBk · Captura: `shorts/ilustracion/r
 
 ## Mejoras pendientes (de más a menos impacto)
 
-1. **Criatura original con volumen** (`criatura(F, x, y, tam, color, expresion)`): cuando un guion habla de un personaje, monstruo o "Pokémon", dibujar una criatura inventada grande (~40-50 % del ancho), con degradado de luz, brillo de contorno, ojos con reflejo y sombra. Varias formas propias (gota, nube, esfera con patitas, foquito) para no repetir; nunca parecida a un personaje real. Anotarla en la guía cuando exista.
-2. **Más vida en la mascota:** inclinar la cabeza en "duda", saltito en "wow", mirada hacia el objeto de la escena. Mismo diseño.
-3. **Paletas listas** (`PALETA["espacio"]`, `["retro"]`, `["misterio"]`…) con fondo oscuro + 2 acentos saturados.
-4. **Variantes del fondo lleno:** hoy siempre es suelo de baldosas + puntitos. Probar un laberinto inventado o mosaico de píxeles para escenas "dentro de la máquina", elegible desde el guion.
-5. **Figuras oscuras sobre fondo claro:** `VOLUMEN` solo da volumen a lo que es más claro que su alrededor; una figura oscura sobre fondo claro (poco común en el canal) no recibe sombra. Si aparece, probar la versión inversa.
+1. **Criatura original con volumen** (`criatura(F, x, y, tam, color, expresion)`): cuando un guion habla de un personaje, monstruo o "Pokémon", dibujar una criatura inventada grande (~40-50 % del ancho), con degradado de luz, brillo de contorno, ojos con reflejo y sombra. Varias formas propias (gota, nube, esfera con patitas, foquito) para no repetir; nunca parecida a un personaje real. Usar los mismos principios de `VIDA` (aplastar y estirar, retraso, brillo en los ojos). Anotarla en la guía cuando exista.
+2. **Paletas listas** (`PALETA["espacio"]`, `["retro"]`, `["misterio"]`…) con fondo oscuro + 2 acentos saturados.
+3. **Variantes del fondo lleno:** hoy siempre es suelo de baldosas + puntitos. Probar un laberinto inventado o mosaico de píxeles para escenas "dentro de la máquina", elegible desde el guion.
+4. **Mascota que mira al objeto de la escena:** hoy los ojos van a la derecha y regresan; se podría apuntar a lo más brillante del cuadro. También un gesto nuevo "pensando" (mano en la barbilla).
+5. **Figuras oscuras sobre fondo claro:** `VOLUMEN` solo da volumen a lo que es más claro que su alrededor. Si aparece, probar la versión inversa.
 6. **Acelerar el render** (+~40 % desde el 8 dic): calcular `FONDO_LLENO` y `VOLUMEN` juntos a media resolución.
-7. ~~Luz de contorno~~ y ~~sombra para asentar objetos~~ (8 dic, automáticas en `VOLUMEN`), ~~fondo de pantalla llena automático~~ (7 dic), ~~capa de primer plano con paralaje~~ y ~~transición con empuje de cámara~~ (6 dic): hechas.
+7. ~~Más vida en la mascota~~ (9 dic, `VIDA`), ~~luz de contorno~~ y ~~sombra para asentar objetos~~ (8 dic, `VOLUMEN`), ~~fondo de pantalla llena automático~~ (7 dic), ~~capa de primer plano con paralaje~~ y ~~transición con empuje de cámara~~ (6 dic): hechas.
 
 ## Intentos que no sirvieron
 (ninguno todavía)
@@ -125,3 +139,5 @@ Enlace: https://youtube.com/shorts/Y0j5ivGCaBk · Captura: `shorts/ilustracion/r
 - Búsqueda sobre @yotelocuentoviral (7 dic): otra vez sin descripciones de su estilo.
 - [Pixune: cómo hacer que el arte 2D se vea 3D](https://pixune.com/blog/how-to-make-2d-art-look-3d/) (una sola dirección de luz, luz de contorno para separar la silueta, sombras proyectadas más suaves al alejarse y teñidas del ambiente).
 - Búsqueda sobre @yotelocuentoviral (8 dic): otra vez sin descripciones de su estilo.
+- [Game Developer: los 12 principios de animación en videojuegos](https://www.gamedeveloper.com/production/the-12-principles-of-animation-in-video-games) y [LottieFiles: los 12 principios de Disney](https://lottiefiles.com/blog/tips-and-tutorials/mastering-disney-12-principles-animation) (aplastar y estirar, anticipación, acción secundaria, retraso de las partes, "appeal").
+- Búsqueda sobre @yotelocuentoviral (9 dic): otra vez sin descripciones de su estilo.
