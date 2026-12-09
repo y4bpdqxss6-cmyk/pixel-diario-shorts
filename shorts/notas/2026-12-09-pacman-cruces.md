@@ -21,3 +21,5 @@ PRIMER_SEGUNDO: se mueve (13 cuadros con movimiento)
 HUECOS_DE_MAS_DE_5_5S: ninguno
 RESULTADO: PASA
 ```
+
+Salida real (anotada por el analista, 2026-12-09): 2026-12-09 10:09 ET, ID de YouTube DQNRyiwuHNw. (La nota no traía la línea de programación en Metricool.)

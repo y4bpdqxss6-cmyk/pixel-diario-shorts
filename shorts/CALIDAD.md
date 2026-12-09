@@ -1,51 +1,51 @@
 # Calidad de los Shorts — Pixel Diario
 
-Revisión: **2026-12-08** (analista automático). Ritmo medido con `shorts/medir_ritmo.sh` en los 48 .mp4 de `shorts/` (tabla en `METRICAS-POR-VIDEO.md`). Cuadros en los s 0, 1, 2, 3, 5, 10, 15, 20, 25, 30 y el último; volumen con `volumedetect`; duración y tamaño con `ffprobe`.
+Revisión: **2026-12-09** (analista automático). Ritmo medido con `shorts/medir_ritmo.sh` en los 50 .mp4 de `shorts/` (tabla en `METRICAS-POR-VIDEO.md`). Cuadros en los s 0, 1, 2, 3, 5, 10, 15, 20, 25, 30 y el último; volumen con `volumedetect`; duración y tamaño con `ffprobe`.
 
-Revisados hoy a fondo: los **2 Shorts publicados desde la revisión anterior** (Super Mario Bros. te da clases, 8 dic 10:09; Fortnite iba a ser un juego de zombis, 8 dic 16:03). Los 3 mejores por % visto con .mp4 (Space Invaders 128 %, Pac-Man fantasmas 84 %, Pac-Man 256 82 %) y los 3 peores (Zelda nombre 35 %, Tetris creador 43 %, Doom traición 43 %) se volvieron a mirar en los s 0 y 10: los archivos no cambiaron y siguen como los anotó la revisión del 5–7 dic (resumen abajo).
+Revisados hoy a fondo: los **2 Shorts publicados desde la revisión anterior** (Pac-Man prohíbe a los fantasmas subir aquí, 9 dic 10:09; Pokémon Go sumó 144 mil millones de pasos, 9 dic 16:03). Los 3 mejores por % visto con .mp4 (Space Invaders 128 %, Pac-Man fantasmas 84 %, Pac-Man 256 82 %) y los 3 peores (Zelda nombre 35 %, Doom traición 43 %, Tetris creador 43 %) se volvieron a mirar en los s 0, 5 y 10: los archivos no cambiaron y siguen como se anotó antes (resumen abajo).
 
 ## Ritmo (medidor)
 
-- **Pasan 17 de 48.** Los **6 últimos Shorts pasan** (Pokémon número 1, Nintendo teléfono, Minecraft dentro, Pokémon color, Fortnite zombis 15 cambios / hueco 4.2 s, Mario clases 12 cambios / hueco 4.5 s).
-- Las notas de Fortnite zombis y Mario clases traen la salida del medidor: **los dos fallaron el primer render y pasaron en el segundo** (Mario clases: hueco de 27.7 a 34.8 s en el 1.º; se partió la escena J y se agregó zoom al cierre). La tarea de producción sigue corriendo el medidor como pide la guía.
-- Los 15 Shorts del motor nuevo del 29 nov al 5 dic siguen en NO PASA (Herobrine 0 cambios, Doom traición y Mew 1, Pokémon millón de manos hueco 25.5 s).
-- Primeros datos de % visto de Shorts que PASAN con el motor nuevo: Nintendo teléfono 71 %, Pokémon número 1 58 % (provisionales, ~1 día de Analytics).
+- **Pasan 19 de 50.** Los **8 últimos Shorts pasan** (Pokémon número 1, Nintendo teléfono, Minecraft dentro 14 cambios, Pokémon color 13, Fortnite zombis 15, Mario clases 12, Pokémon Go pasos 13 / hueco 5.2 s, Pac-Man cruces 9 / hueco 5.0 s).
+- Notas: **Pac-Man cruces pasó al 1.er render**; Pokémon Go pasos al 2.º (el 1.º tenía el gancho en una sola toma, hueco 0–6.2 s; se partió en 2). La tarea de producción sigue corriendo el medidor.
+- **Lo que dicen los números del ritmo:** los 4 Shorts del motor nuevo que PASAN y ya tienen % visto (Pokémon número 1 59 %, Nintendo teléfono 70 %, Pokémon color 58 %, Minecraft dentro 45 %) promedian 58 %, contra 56 % de los 13 del mismo motor que NO PASAN. Pasar el medidor es el piso, pero solo no sube el % visto: lo que lo sube es el tema y que el secreto se vea.
 
 ## Lo que ya está bien en los 2 Shorts nuevos
 
-- **Gancho en el cuadro 0:** "MARIO TE DA CLASES" (blanco + amarillo) y "FORTNITE ERA DE ZOMBIS" (blanco + verde ácido), letra enorme, completo y con buen contraste. Franquicia como primera palabra.
-- **Etiquetas que suman un dato (Fortnite):** "PRIMER TRÁILER", "2011 → 2017" con "tardó seis años", "≈60 DÍAS" con "dos meses", "26 SEP 2017", "EL ORIGINAL: 2011". Es justo lo que pedía el punto 1 de la revisión anterior.
-- **Números iguales a la voz:** 2011, 2017, seis años, dos meses, 1985: todo cuadra (el calendario que se ve en "2016" en el s 10 es la animación que cuenta de 2011 a 2017).
-- **Bucle:** Mario termina en el mismo pizarrón 1-1 con "y nunca lo notaste."; Fortnite en el mismo fuerte con manos verdes. Las dos últimas frases repiten la primera.
-- **Guion:** Mario clases, 11 frases de 4–12 palabras, sin frases largas; giros "Pero lo raro viene después", "Pero hay bloques justo encima". Pronunciación escrita ("Súper Mario Bros", "Épic Guéims", años en letras).
-- **Volumen:** −16.6 / −16.3 dB de media, pico −1.4 dB en los dos; la voz va por encima de la música. 1080×1920, 30 fps, nítidos. La mascota no tapa texto.
-- **Sin personajes ni logos reconocibles:** cubo amarillo con cara, bola azul, hongo morado genérico, fuerte de tablas y manos verdes. Bien.
+- **Gancho en el cuadro 0:** "PAC-MAN: AQUÍ NO SUBEN" (blanco + rojo) y "POKÉMON GO: 144 MIL MILLONES" (blanco + lima), letra enorme, completo, buen contraste, franquicia como primera palabra.
+- **Algo grande cambia antes del s 2 (punto 4 de ayer, cumplido):** en Pac-Man el laberinto se dibuja solo y caen las 4 señales rojas (s 0 → s 1); en Pokémon Go el contador gira de números al azar a 144,000,000,000.
+- **El juego se ve desde el cuadro 0** en Pac-Man (laberinto con fantasmas y prohibiciones), como en los 3 Shorts con más % visto.
+- **Etiquetas que suman un dato:** Pac-Man "HACE 46 AÑOS" + 1980, "¿POR AQUÍ?", "TÚ SUBES. ÉL NO.", "VENTAJA PARA TI", "MODO SUSTO"; Pokémon Go "3 MESES DE DATOS", "CADA DÍA, 30 DÍAS", "SOLO JUGANDO", "EN SOLO UN MES".
+- **Bucle:** Pac-Man termina en el mismo laberinto con las señales rojas; Pokémon Go en el mismo contador de 144,000,000,000 con las zapatillas.
+- **Volumen:** −16.5 / −16.6 dB de media, pico −1.4 / −1.3 dB; 1080×1920, 30 fps, nítidos. La mascota no tapa texto.
+- **Sin personajes ni logos reconocibles:** fantasmas genéricos, cubo amarillo con cara, zapatillas y pesas genéricas. Bien.
 
 ## Problemas encontrados
 
-1. **Gancho casi quieto del s 0 al s 3 (Mario clases).** Los cuadros 0, 1, 2 y 3 son casi iguales: el mismo pizarrón con un zoom suave. El medidor lo da por bueno (se mueve), pero no pasa "algo grande" en los primeros 2 s. Fortnite sí: el fuerte se arma solo y salen las manos. Los 3 Shorts con más % visto arrancan con el juego moviéndose (marcianos, fantasmas, laberinto que se rompe).
-2. **Subtítulos que terminan en una palabra que pide más (Mario clases):** "y casi ningún juego trae" (s 5), "lo armaron para" (s 10), "Pero lo raro viene" (s 15). Se lee cortado; el corte bueno era "trae tutorial." / "para enseñarte solo." Es el mismo problema del 7 dic ("a la", "y no").
-3. **La etiqueta repite el subtítulo (Mario clases s 20):** "LO ESQUIVAN" + "esquivarlo.". Fortnite ya no lo hace.
-4. **Escenas con el centro vacío:** Mario clases s 15, "OJO AQUÍ" con tres signos "!" sobre fondo rojo y nada más; Fortnite s 15, un termómetro solo sobre fondo azul. Pasa en el dato "flojo" del medio del video.
-5. **La caja del subtítulo se monta sobre el objeto:** Mario clases, último cuadro, "y nunca lo notaste." tapa el borde del pizarrón; Fortnite s 25, la caja toca el reloj de "≈60 DÍAS".
-6. **Ya no aparecen:** textos encimados en transiciones (último: 6 dic) y números distintos a la voz o cifras largas sin redondear (último: 5 dic). Pasan a "mantenlo".
+1. **Volvieron los textos encimados en las transiciones (no se veían desde el 6 dic).** Pokémon Go s 30: la etiqueta "SOLO QUERÍAN JUGAR" sale encima de la anterior "LO CALCULARON", que todavía se ve detrás, y las zapatillas se montan sobre el celular y el calendario. Pac-Man s 15: el laberinto de la escena anterior queda transparente encima de la nueva y la etiqueta "LO DEMÁS SÍ SE PUEDE" se ve apagada. Es el fundido largo entre escenas: la escena vieja tiene que salir antes de que entre el texto nuevo.
+2. **Subtítulos cortados a media idea (Pokémon Go, tercer día seguido con este problema):** "de Microsoft quisieron" (s 10), "deportivas de más de 30 mil" (s 15, sin decir de qué), "caminaban casi 1,500" (s 20, sin "pasos"), "Nadie salió" (s 30). Pac-Man casi no lo tiene ("derecha," y "El fantasma ve el pasillo" se entienden).
+3. **El gancho se queda quieto después del s 2 (Pokémon Go):** del s 2 al s 5 es la misma imagen (contador ya parado y las dos zapatillas). El medidor lo da por bueno, pero la vista no cambia en 3 s justo cuando más gente se va.
+4. **Centro vacío (Pokémon Go s 10):** una pizarra en blanco con una línea gris, sin datos, mientras la voz dice "de Microsoft quisieron…". Igual que Mario clases s 15 ayer: el dato "puente" del medio queda sin imagen.
+5. **La caja del subtítulo sobre el objeto (Pac-Man s 15):** "El fantasma ve el pasillo" cae encima del laberinto.
+6. **La etiqueta repite el subtítulo en el cierre (Pac-Man):** "AQUÍ NO SUBEN" + "no pueden subir.". En el bucle se acepta repetir el texto del gancho, pero el subtítulo podría llevar el remate ("y nunca lo notaste").
 
 ## Guion y voz (leído en las notas)
 
-- Mario clases: ~95 palabras en 34.8 s, el porqué (bloques encima) en el s ~22.6, bucle exacto. Sin palabras difíciles para la voz.
-- Fortnite zombis: ~100 palabras en 37 s; la frase I ("Salió en septiembre de 2017, dos meses después del original.") es la más larga (10 palabras + año en letras), la voz la dice de corrido pero se entiende.
-- Ninguno de los dos se pudo escuchar desde la sesión (voz sintética); las notas lo dicen.
+- Pac-Man cruces: ~85 palabras en 35.2 s, 2 pausas; el cómo se aprovecha llega en el s ~21–25. Frases cortas; sin palabras difíciles.
+- Pokémon Go pasos: ~85 palabras en 37.3 s; frases con cifras largas ("144 mil millones", "más de 30 mil", "1,500"), que la voz sintética dice bien pero son las que quedan partidas en el subtítulo. Se recortó de 40.4 s a 37 s quitando relleno: bien.
+- Ninguno se pudo escuchar desde la sesión (voz sintética); las notas lo dicen.
 
 ## Qué tienen los mejores y les falta a los peores
 
-- **Mejores por % visto** (Space Invaders 128 %, BioShock 109 %, Creeper 97 %, Pac-Man fantasmas 84 %, Pac-Man 256 82 %): un secreto que **se ve en el juego** desde el cuadro 0 (la pantalla de marcianos, el laberinto con los fantasmas, el nivel roto) y un final que regresa a la primera imagen.
-- **Peores** (Zelda nombre 35 %, bug con alas 39 %, Tetris creador 43 %, Doom traición 43 %, Los Sims 44 %): anécdota de un nombre o de un creador; en el cuadro 0 hay un símbolo (corona, "$0", etiqueta) y no el juego. Doom traición tiene 1 solo cambio en 39 s.
-- Los Shorts nuevos ya tienen el piso de calidad (gancho legible, ritmo, bucle, volumen). Lo que falta: que el gancho muestre el juego moviéndose desde el s 0 y que los subtítulos corten en frases completas.
+- **Mejores por % visto** (Space Invaders 128 %, BioShock 109 %, Creeper 97 %, Pac-Man fantasmas 84 %, Pac-Man 256 82 %): un secreto que **se ve en el juego** desde el cuadro 0 (marcianos que aceleran, fantasmas en el laberinto, el nivel roto) y un final que regresa a la primera imagen. Space Invaders y fantasmas tienen volumen más bajo (−22 dB) y letra chica: no es el pulido lo que los hace buenos, es el secreto.
+- **Peores** (Zelda nombre 35 %, bug con alas 39 %, Doom traición 43 %, Tetris creador 43 %, Los Sims 44 %): anécdota de un nombre o un creador; en el cuadro 0 hay un símbolo (corona, "$0", etiqueta), no el juego. Doom traición tiene 1 solo cambio en 39 s. Minecraft dentro (45 %, provisional) entra cerca de los peores aunque pasa el medidor: es una construcción de jugadores, no un secreto del juego.
+- Los Shorts nuevos ya tienen el piso (gancho legible, cambio antes del s 2, ritmo, bucle, volumen). Lo que falta: transiciones limpias, subtítulos en frases completas y que la imagen siga cambiando del s 2 al 5.
 
 ## Qué mejorar (resumen para la guía)
 
-1. Algo grande cambia en la imagen del gancho antes del s 2 (no solo un zoom suave).
-2. Cortar los grupos de subtítulo en signos y nunca terminar en "para", "trae", "viene", "a la", "y no", "de", "que".
-3. La etiqueta grande suma un dato, no repite el subtítulo (como en Fortnite).
-4. Ninguna escena con el centro o el tercio de abajo vacío.
+1. Transiciones limpias: la escena anterior sale del todo antes de que aparezca la etiqueta o el objeto nuevo (nada transparente encima).
+2. Cortar los grupos de subtítulo en signos y nunca terminar en un verbo que pide más, en "de"/"para"/"que" ni en un número sin su palabra ("30 mil personas", "1,500 pasos").
+3. Del s 2 al s 5 la imagen del gancho sigue cambiando (entra un objeto nuevo, cambia el plano).
+4. Ninguna escena con el centro vacío, sobre todo en el dato "puente" del medio.
 5. La caja del subtítulo no se monta sobre el objeto principal.
+6. La etiqueta grande suma un dato, no repite el subtítulo.

@@ -399,3 +399,32 @@ Más subs: Creeper iba a ser un cerdo (6; 97 % vista media), Pac-Man (3; 84 %), 
 **Cambios aplicados:** GUIA-GANCHOS "Aprendizajes de mis propios videos": reglas 1–5 con números nuevos; la regla 3 ya no exige el próximo guion (se cumplió) y pide no pasar de 4 Shorts sin "iba a ser otra cosa"; la regla 5 suma que los 3 mejores muestran el juego desde el cuadro 0. Calidad: salen 2 puntos arreglados (textos encimados; números distintos a la voz) y entran 2 (algo grande cambia en el gancho antes del s 2; la caja del subtítulo no tapa el objeto); los dos puntos de subtítulos se juntaron en uno. INSTRUCCIONES "Aprendizajes de estadísticas": números nuevos, Metricool a la hora, notas con hora e ID. Horas de las tareas sin cambios.
 
 **Próxima revisión:** % visto de Pokémon color, Minecraft dentro, Mario clases y Fortnite zombis (¿"iba a ser otra cosa" vuelve a dar suscriptores?, ¿los que PASAN el medidor llegan a 10 puntos más?).
+
+## 2026-12-09 — Revisión automática (YouTube Analytics vía Zapier)
+
+**Fuentes:** YouTube Analytics por video (9 nov–8 dic; llega hasta ~7 dic) y por día (hasta el **7 dic**), Data API para vistas y likes actuales (9 dic, ~18:40 ET). Medidor de ritmo sobre los 50 .mp4. Tablas: `shorts/METRICAS-POR-VIDEO.md`; calidad: `shorts/CALIDAD.md`.
+
+**Canal:**
+- Últimos 7 días con datos (1–7 dic): **21,215 vistas · 234 likes · 15 subs ganados (10 netos)** vs 24–30 nov: **9,132 vistas · 120 likes · 9 subs (3 netos)** → **+132 % vistas, +95 % likes, +67 % subs**. El 7 dic hizo 2,950 vistas y 3 subs (baja desde el 5–6 dic, que siguen siendo los mejores días).
+
+**Rankings (63 Shorts con 48 h+):**
+- Vistas: **Mario 3 3,435** · **Pac-Man 256 2,902** · GTA policías 1,727 · Mario bigote 1,684 · Nintendo teléfono 1,599. Peores: Assassin's Creed 291 · Metal Gear 452 · TLOU 487 · Los Sims 503 · WoW 630.
+- Likes: Cleopatra 44 · RE4 41 · BioShock 34 · Mario 3 28 · Left 4 Dead vigila 28. Por cada 100 vistas: Cleopatra 3.7 · RE4 2.8 · BioShock 2.7. Peores: Zelda nombre 0.6 · Pokémon número 1 0.7 · Mario 3 0.8 · Pac-Man 256 / Max Payne 0.9.
+- % visto: Space Invaders 128 % · BioShock 109 % · Creeper 97 % · Pac-Man fantasmas 84 % · Pac-Man 256 82 %. Peores: Zelda nombre 35 % · bug con alas 39 % · Doom traición 43 % · Tetris creador 43 % · Los Sims 44 %.
+- Entran a contar: Pokémon color (1,517 · 58 % · 2 subs) y Minecraft dentro (1,012 · 45 % · 0 subs), con % visto provisional.
+- Muy nuevos: Mario clases 1,109 en ~33 h · Fortnite zombis 1,247 en ~27 h · Pac-Man cruces 1,056 en ~9 h · Pokémon Go pasos 724 en ~3 h.
+
+**Hallazgos:**
+1. Se confirman las 5 reglas por octava vez: franquicia top 1,421 vistas (26) vs nicho 687 (9, −52 %); 70 %+ visto → 2.14 subs vs 0.84 (7 vs 56); "iba a ser otra cosa" 2.0 subs; "error que se volvió genial" 0.14; anécdotas de nombres/creadores 40 % visto. Minecraft dentro (construcción de jugadores) entra con 45 %: se suma a la regla 5.
+2. **Prueba de títulos con cifra: 5 vs 58 → 1,083 vs 1,193 vistas (−9 %), 55 % vs 60 % visto, 1.2 vs 0.97 subs (+24 %). Resultado: sin diferencia clara.** Pokémon Go 144 mil millones (9 dic) será el 6.º. No se agrega regla.
+3. **Prueba de ritmo:** PASA 61.9 % vs NO PASA 56.7 % (5.2 pts, 15 vs 31; bajó desde 6.8). Con el mismo motor: 58 % (4) vs 56 % (13). 10+ cambios 61.8 % vs 0–5 55.2 % (6.6 pts). **No llega a 10: el medidor es el piso, no lo que sube el % visto.** Los 8 últimos Shorts PASAN.
+4. **Prueba "tú/te" en el título: cerrada sin regla.** 67.7 % vs 57.0 % en total, pero desde el 12 nov solo 8.7 pts y entre franquicias top 3.4 pts, con −16 % vistas.
+5. "Secreto de diseño" 1,448 vistas (9) vs 1,141 (+27 %): sigue cerca del umbral. Hora mañana vs tarde: 1,208 vs 1,166 vistas, 61 % vs 59 %: sin diferencia. Sin cambio en las tareas.
+6. **Calidad:** el punto "algo grande cambia antes del s 2" se cumplió en los dos Shorts nuevos. Problemas: vuelven los textos encimados en las transiciones (Pokémon Go s 30, Pac-Man s 15), subtítulos cortados a media idea por tercer día (Pokémon Go "quisieron", "30 mil", "1,500"), gancho de Pokémon Go quieto del s 2 al 5, centro vacío en Pokémon Go s 10.
+7. Proceso: los 4 Shorts del 8–9 dic salieron a su hora. La nota de Pac-Man cruces no traía la línea de Metricool; el analista anotó hora e ID de los dos del 9 dic.
+
+**¿Mejoró lo del 8 dic?** En producción, en parte: el cambio grande antes del s 2 y las etiquetas que suman un dato se aplicaron en los dos Shorts nuevos; los subtítulos cortados y la caja sobre el objeto siguen. En números, a la misma edad los Shorts del 8 dic van algo por debajo de los del 6 dic (Fortnite 1,247 vs Nintendo 1,508 a ~27 h; Mario clases 1,109 vs Pokémon número 1 1,402 a ~33 h), y los del 9 dic algo por encima de los del 8 (Pac-Man cruces 1,056 vs Mario clases 998 a ~9 h; Pokémon Go 724 vs Fortnite 673 a ~3 h). La semana sigue en +132 %.
+
+**Cambios aplicados:** GUIA-GANCHOS "Aprendizajes de mis propios videos": reglas 1–5 con números nuevos (la 5 suma "algo que construyeron los jugadores"); pruebas actualizadas, la de "tú/te" se cierra. Calidad: sale "cambio antes del s 2" (pasa a "mantenlo"); entran "transiciones limpias" y "del s 2 al 5 la imagen sigue cambiando"; el de subtítulos suma "nunca un número sin su palabra". INSTRUCCIONES "Aprendizajes de estadísticas": números nuevos, el medidor es el piso, anotar la línea de Metricool. Horas de las tareas sin cambios.
+
+**Próxima revisión:** % visto de Mario clases y Fortnite zombis (¿"iba a ser otra cosa" vuelve a dar suscriptores?), Pokémon Go como 6.º título con cifra, ¿se arreglan las transiciones?
