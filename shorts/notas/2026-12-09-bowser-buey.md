@@ -21,3 +21,5 @@ PRIMER_SEGUNDO: se mueve (12 cuadros con movimiento)
 HUECOS_DE_MAS_DE_5_5S: ninguno
 RESULTADO: PASA
 ```
+
+Programado en Metricool: 2026-12-10 16:00 America/New_York, post 461770762, estado PENDING (no draft). https://app.metricool.com/planner/calendar?blogId=8066507&openWithPostUuid=-3492345171548944085 · Salida real e ID de YouTube: pendiente.
