@@ -607,6 +607,193 @@ def alien_blanco(F, x, y, s, golpe=0.0):
     c.set_source_rgba(0.85, 0.3, 0.3, 1); c.set_line_width(8); c.arc(0, 40, 60, 0, 6.3); c.stroke(); c.arc(0, 40, 20, 0, 6.3); c.fill()
     c.restore()
 
+# ---------- criatura original con volumen (10 dic 2026, director de arte) ----------
+# Para cualquier personaje, monstruo o "criatura" de un guion, en vez de dibujarla a mano:
+#   criatura(F, x, y, tam=440, col="coral", forma="bola", cara="feliz", t=t)
+# (x, y) = punto en el suelo entre sus pies; tam = ancho del cuerpo en px (mejor 380-520: grande).
+# Viene con: contorno limpio del mismo tono (no negro), degradado de luz de arriba a la izquierda, panza más clara,
+# luz de borde, brillo de vidrio, sombra en el suelo, ojos grandes con dos reflejos, parpadeo, respiración
+# (aplastar y estirar) y ojos que miran. Todo es ORIGINAL y genérico: no imitar personajes reales (nada de orejas
+# largas en punta con puntas negras, ni cola de rayo, ni rayas o colores de un personaje conocido).
+# formas: "bola" (esfera con patitas), "gota", "frijol" (alto), "nube" (borde de nube)
+# cara:   "feliz", "contento" (ojos cerrados ^ ^), "neutral", "sorpresa", "enojo", "triste", "confundido",
+#         "concentrado" (ojos apretados, gotita de esfuerzo), "mareado" (espirales)
+# col:    nombre de CRIATURA_COLORES o una tupla hx("…")
+# otros:  orejas=True (dos bolitas redondas arriba), cuernos=True (dos cuernitos romos), mira=-1…1 (pupilas),
+#         k = escala de entrada (0→1, p. ej. back(lt/0.4)), a = opacidad, aura = 0…1 halo de luz de su color,
+#         salto = 0…1 (se eleva y se estira; la sombra se achica), semilla (cambia el ritmo del parpadeo)
+CRIATURA_COLORES = {
+    "coral": hx("FF6B6B"), "turquesa": hx("2EE6C5"), "violeta": hx("9B6BFF"), "cielo": hx("4FB8FF"),
+    "lima": hx("9BEA4A"), "rosa": hx("FF7AC8"), "naranja": hx("FF9A3D"), "menta": hx("6FF2A8"),
+}
+
+def _mezcla(c1, c2, f): return tuple(c1[i] + (c2[i] - c1[i]) * f for i in range(3))
+
+def _cr_partes(forma, orejas, cuernos):
+    """partes del cuerpo en unidades (ancho del cuerpo = 2, suelo en y = 1): ('e', cx, cy, rx, ry) o ('p', fn)"""
+    if forma == "gota":
+        def p(c):
+            c.move_to(0, -1.35); c.curve_to(0.35, -0.95, 1.0, -0.35, 1.0, 0.22)
+            c.curve_to(1.0, 0.72, 0.56, 1.0, 0, 1.0); c.curve_to(-0.56, 1.0, -1.0, 0.72, -1.0, 0.22)
+            c.curve_to(-1.0, -0.35, -0.35, -0.95, 0, -1.35); c.close_path()
+        P = [("p", p)]; top = -1.35
+    elif forma == "frijol":
+        def p(c):
+            c.new_sub_path(); c.arc(0, -0.55, 0.82, math.pi, 0); c.curve_to(0.82, 0.2, 1.0, 0.45, 1.0, 0.62)
+            c.curve_to(1.0, 0.9, 0.6, 1.0, 0, 1.0); c.curve_to(-0.6, 1.0, -1.0, 0.9, -1.0, 0.62)
+            c.curve_to(-1.0, 0.45, -0.82, 0.2, -0.82, -0.55); c.close_path()
+        P = [("p", p)]; top = -1.37
+    elif forma == "nube":
+        P = [("e", 0, 0.12, 0.88, 0.88), ("e", -0.62, 0.38, 0.42, 0.42), ("e", 0.62, 0.38, 0.42, 0.42),
+             ("e", -0.42, -0.42, 0.42, 0.42), ("e", 0.42, -0.42, 0.42, 0.42), ("e", 0, -0.62, 0.42, 0.42),
+             ("e", 0, 0.6, 0.8, 0.4)]; top = -1.04
+    else:  # bola
+        P = [("e", 0, 0.08, 1.0, 0.92)]; top = -0.84
+    if orejas: P += [("e", -0.58, top + 0.12, 0.27, 0.27), ("e", 0.58, top + 0.12, 0.27, 0.27)]
+    return P, top
+
+def _cr_traza(c, parte):
+    if parte[0] == "e":
+        _, cx, cy, rx, ry = parte; c.save(); c.translate(cx, cy); c.scale(rx, ry); c.new_sub_path(); c.arc(0, 0, 1, 0, 2 * math.pi); c.restore()
+    else: parte[1](c)
+
+def _cr_ojo(c, x, y, r, mira, parp, iris, cara, lado):
+    if cara in ("contento",):
+        c.set_line_width(r * 0.32); c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_source_rgba(*iris[:3], 1)
+        c.arc(x, y + r * 0.25, r * 0.7, math.pi * 1.15, math.pi * 1.85); c.stroke(); return
+    if cara == "concentrado":
+        c.set_line_width(r * 0.3); c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_source_rgba(*iris[:3], 1)
+        c.move_to(x - lado * r * 0.75, y - r * 0.35); c.line_to(x + lado * r * 0.55, y); c.line_to(x - lado * r * 0.75, y + r * 0.35); c.stroke(); return
+    if cara == "mareado":
+        c.set_line_width(r * 0.16); c.set_line_cap(cairo.LINE_CAP_ROUND)
+        c.set_source_rgba(1, 1, 1, 1); c.arc(x, y, r, 0, 2 * math.pi); c.fill()
+        c.set_source_rgba(*iris[:3], 1); c.move_to(x, y)
+        for i in range(1, 40): an = i * 0.42 * lado; rr = r * 0.8 * i / 40; c.line_to(x + math.cos(an) * rr, y + math.sin(an) * rr)
+        c.stroke(); return
+    c.save(); c.translate(x, y); c.scale(1, max(0.08, parp))
+    # blanco del ojo con sombra arriba (párpado) y contorno
+    c.arc(0, 0, r, 0, 2 * math.pi)
+    c.set_source(rgrad(0, r * 0.35, r * 0.2, r * 1.15, [(0, (1, 1, 1, 1)), (0.75, (0.96, 0.97, 1, 1)), (1, (0.78, 0.8, 0.9, 1))])); c.fill_preserve()
+    c.set_source_rgba(*iris[:3], 0.9); c.set_line_width(r * 0.1); c.stroke()
+    pr = r * (0.42 if cara == "sorpresa" else 0.62)
+    px, py = mira * r * 0.3, r * 0.06
+    c.arc(px, py, pr, 0, 2 * math.pi)
+    c.set_source(rgrad(px - pr * 0.3, py - pr * 0.3, 0, pr * 1.2, [(0, (*_mezcla(iris, (1, 1, 1), 0.25), 1)), (1, (*iris[:3], 1))])); c.fill()
+    c.set_source_rgba(1, 1, 1, 0.95); c.arc(px - pr * 0.38, py - pr * 0.4, pr * 0.34, 0, 2 * math.pi); c.fill()
+    c.set_source_rgba(1, 1, 1, 0.8); c.arc(px + pr * 0.36, py + pr * 0.36, pr * 0.15, 0, 2 * math.pi); c.fill()
+    c.restore()
+
+def criatura(F, x, y, tam=440, col="coral", forma="bola", cara="feliz", t=0.0, mira=None, k=1.0, a=1.0,
+             orejas=False, cuernos=False, aura=0.0, salto=0.0, semilla=0):
+    """criatura original con volumen; ver el comentario de arriba"""
+    if k <= 0.01 or a <= 0.01: return
+    base = CRIATURA_COLORES.get(col, CRIATURA_COLORES["coral"]) if isinstance(col, str) else col
+    base = base[:3]
+    luz = _mezcla(base, (1, 1, 1), 0.5); osc = tuple(v * 0.52 for v in base)
+    linea = tuple(v * 0.3 for v in _mezcla(base, (0.25, 0.1, 0.35), 0.35)); iris = (0.09, 0.07, 0.16)
+    s = tam / 2 * k
+    fase = semilla * 1.37
+    resp = math.sin(2 * math.pi * (t / 1.7) + fase)
+    sx_, sy_ = 1 + 0.035 * resp - 0.06 * salto, 1 - 0.035 * resp + 0.1 * salto
+    alto = salto * tam * 0.45
+    tb = (t + fase) % 3.4; parp = 1.0 - (1 - abs(tb - 0.07) / 0.07) if tb < 0.14 else 1.0
+    if mira is None: mira = 0.35 * math.sin(t * 0.7 + fase)
+    P, top = _cr_partes(forma, orejas, cuernos)
+    c = F.c
+    # sombra en el suelo (no se estira con el cuerpo; se achica al saltar)
+    sh = (1 - 0.45 * salto) * a
+    c.save(); c.translate(x, y + s * 0.02); c.scale(s * 1.05 * (1 - 0.3 * salto), s * 0.2 * (1 - 0.3 * salto))
+    c.set_source(rgrad(0, 0, 0, 1, [(0, (0.02, 0.0, 0.06, 0.55 * sh)), (0.6, (0.02, 0.0, 0.06, 0.3 * sh)), (1, (0.02, 0.0, 0.06, 0))]))
+    c.arc(0, 0, 1, 0, 2 * math.pi); c.fill(); c.restore()
+    if aura > 0:
+        F.g.set_source(rgrad(x, y - s - alto, 0, s * 1.9, [(0, (*base, 0.32 * aura * a)), (1, (*base, 0))]))
+        F.g.arc(x, y - s - alto, s * 1.9, 0, 2 * math.pi); F.g.fill()
+    c.save(); c.translate(x, y - alto); c.scale(s * sx_, s * sy_); c.translate(0, -1)
+    c.push_group()
+    lw = 0.085
+    # patitas
+    if forma in ("bola", "frijol", "nube"):
+        for px in (-0.42, 0.42):
+            c.save(); c.translate(px, 0.98); c.scale(0.27, 0.14); c.arc(0, 0, 1, 0, 2 * math.pi); c.restore()
+            c.set_source_rgba(*linea, 1); c.set_line_width(lw * 1.8); c.stroke_preserve()
+            c.set_source(lgrad(0, 0.88, 0, 1.1, [(0, (*base, 1)), (1, (*osc, 1))])); c.fill()
+    # cuernitos romos color hueso, curvos hacia afuera, detrás del cuerpo
+    if cuernos:
+        for sd in (-1, 1):
+            bx = sd * 0.4; by = top + 0.2
+            c.move_to(bx - sd * 0.14, by); c.curve_to(bx - sd * 0.1, by - 0.3, bx + sd * 0.1, by - 0.5, bx + sd * 0.34, by - 0.52)
+            c.curve_to(bx + sd * 0.26, by - 0.36, bx + sd * 0.2, by - 0.18, bx + sd * 0.2, by + 0.04); c.close_path()
+            c.set_source_rgba(*linea, 1); c.set_line_width(lw * 1.6); c.set_line_join(cairo.LINE_JOIN_ROUND); c.stroke_preserve()
+            c.set_source(lgrad(bx, by - 0.5, bx, by, [(0, hx("FFF6E0")), (1, hx("D9C29A"))])); c.fill()
+    # contorno (trazo grueso de cada parte, luego el relleno encima = contorno de la silueta unida)
+    c.set_source_rgba(*linea, 1); c.set_line_width(lw * 2); c.set_line_join(cairo.LINE_JOIN_ROUND)
+    for pt in P: _cr_traza(c, pt); c.stroke()
+    cuerpo = rgrad(-0.38, -0.5, 0.05, 1.75, [(0, (*luz, 1)), (0.42, (*base, 1)), (1, (*osc, 1))])
+    for pt in P: _cr_traza(c, pt); c.set_source(cuerpo); c.fill()
+    # todo lo de adentro queda recortado a la silueta
+    c.save()
+    for pt in P: _cr_traza(c, pt)
+    c.clip()
+    c.save(); c.translate(0, 0.5); c.scale(0.6, 0.42); c.arc(0, 0, 1, 0, 2 * math.pi); c.restore()   # panza más clara
+    c.set_source_rgba(*_mezcla(base, (1, 0.97, 0.9), 0.55), 0.55); c.fill()
+    c.push_group()                                                     # luz de borde arriba-izquierda
+    c.set_source_rgba(*_mezcla(base, (1, 1, 1), 0.75), 0.75)
+    for pt in P: _cr_traza(c, pt); c.fill()
+    c.set_operator(cairo.OPERATOR_CLEAR); c.translate(0.07, 0.08)
+    for pt in P: _cr_traza(c, pt); c.fill()
+    c.pop_group_to_source(); c.paint()
+    c.set_source(lgrad(-0.6, -0.9, 0.8, 1.0, [(0, (0, 0, 0, 0)), (0.6, (0, 0, 0, 0)), (1, (*linea, 0.35))])); c.paint()  # sombra abajo-derecha
+    c.restore()
+    # brillo de vidrio
+    c.save(); c.translate(-0.48, top + 0.42 if forma != "gota" else -0.45); c.rotate(-0.6); c.scale(0.2, 0.1)
+    c.arc(0, 0, 1, 0, 2 * math.pi); c.set_source_rgba(1, 1, 1, 0.7); c.fill(); c.restore()
+    c.arc(-0.24, (top + 0.3) if forma != "gota" else -0.68, 0.045, 0, 2 * math.pi); c.set_source_rgba(1, 1, 1, 0.7); c.fill()
+    # cara
+    ey = -0.06; ex = 0.36; r = 0.25 * (1.15 if cara == "sorpresa" else 1.0)
+    if cara == "confundido":
+        _cr_ojo(c, -ex, ey, r * 1.1, mira, parp, iris, "neutral", -1); _cr_ojo(c, ex, ey + 0.02, r * 0.82, mira, parp, iris, "neutral", 1)
+    else:
+        _cr_ojo(c, -ex, ey, r, mira, parp, iris, cara, -1); _cr_ojo(c, ex, ey, r, mira, parp, iris, cara, 1)
+    c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_source_rgba(*iris, 1); c.set_line_width(0.075)
+    cejas = {"enojo": (-0.06, 0.09), "concentrado": (-0.04, 0.06), "triste": (0.07, -0.08), "sorpresa": (-0.07, -0.07)}
+    if cara in cejas:
+        yo, yi = cejas[cara]; yb = ey - r - 0.12
+        for sd in (-1, 1):
+            c.move_to(sd * (ex + 0.2), yb + yo); c.line_to(sd * (ex - 0.16), yb + yi); c.stroke()
+    elif cara == "confundido":
+        c.move_to(-ex - 0.2, ey - r * 1.1 - 0.2); c.line_to(-ex + 0.16, ey - r * 1.1 - 0.3); c.stroke()
+        c.move_to(ex - 0.16, ey - r - 0.08); c.line_to(ex + 0.2, ey - r - 0.08); c.stroke()
+    my = 0.36
+    if cara in ("feliz", "contento"):
+        c.move_to(-0.22, my - 0.02); c.curve_to(-0.12, my + 0.2, 0.12, my + 0.2, 0.22, my - 0.02); c.close_path()
+        c.set_source_rgba(0.28, 0.06, 0.12, 1); c.fill_preserve(); c.set_source_rgba(*iris, 1); c.set_line_width(0.05); c.stroke()
+        c.save(); c.move_to(-0.22, my - 0.02); c.curve_to(-0.12, my + 0.2, 0.12, my + 0.2, 0.22, my - 0.02); c.clip()
+        c.arc(0, my + 0.2, 0.12, 0, 2 * math.pi); c.set_source_rgba(1, 0.45, 0.5, 1); c.fill(); c.restore()
+    elif cara == "sorpresa":
+        c.save(); c.translate(0, my + 0.05); c.scale(0.1, 0.13); c.arc(0, 0, 1, 0, 2 * math.pi); c.restore()
+        c.set_source_rgba(0.28, 0.06, 0.12, 1); c.fill_preserve(); c.set_source_rgba(*iris, 1); c.set_line_width(0.05); c.stroke()
+    elif cara in ("enojo", "triste"):
+        c.move_to(-0.16, my + 0.12); c.curve_to(-0.08, my - 0.02, 0.08, my - 0.02, 0.16, my + 0.12); c.stroke()
+    elif cara == "confundido" or cara == "mareado":
+        c.move_to(-0.18, my + 0.06)
+        for i in range(1, 13): xx = -0.18 + 0.36 * i / 12; c.line_to(xx, my + 0.06 + 0.035 * math.sin(i * 1.6))
+        c.stroke()
+    elif cara == "concentrado":
+        c.move_to(-0.1, my + 0.06); c.line_to(0.1, my + 0.06); c.stroke()
+    else:
+        c.move_to(-0.12, my + 0.06); c.curve_to(-0.05, my + 0.11, 0.05, my + 0.11, 0.12, my + 0.06); c.stroke()
+    if cara in ("feliz", "contento", "sorpresa", "neutral"):   # mejillas
+        for sd in (-1, 1):
+            c.save(); c.translate(sd * 0.6, 0.22); c.scale(0.14, 0.08); c.arc(0, 0, 1, 0, 2 * math.pi); c.restore()
+            c.set_source_rgba(1, 0.5, 0.62, 0.45); c.fill()
+    if cara in ("concentrado", "triste"):                       # gotita
+        dx, dy = (0.78, -0.55) if cara == "concentrado" else (-ex - 0.05, ey + r + 0.1 + 0.15 * ((t * 0.8) % 1))
+        c.move_to(dx, dy - 0.14); c.curve_to(dx + 0.09, dy - 0.02, dx + 0.08, dy + 0.07, dx, dy + 0.07)
+        c.curve_to(dx - 0.08, dy + 0.07, dx - 0.09, dy - 0.02, dx, dy - 0.14); c.close_path()
+        c.set_source_rgba(0.6, 0.88, 1, 0.95); c.fill_preserve(); c.set_source_rgba(0.2, 0.4, 0.7, 1); c.set_line_width(0.03); c.stroke()
+    c.pop_group_to_source(); c.paint_with_alpha(a)
+    c.restore()
+
 NEURONAS = None
 def red_neuronal(F, t, k, cx=W / 2, cy=980):
     global NEURONAS

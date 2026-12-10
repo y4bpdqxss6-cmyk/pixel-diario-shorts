@@ -51,6 +51,13 @@ Referencia actual (Tetris espacio, 12-05, motor de hoy): degradados, brillos y m
 - **Fortnite zombis:** mismo problema con la mascota (cuadros de los s 2 al último: misma pose).
 - De fuera: los 12 principios de animación (aplastar y estirar, anticipación, acción secundaria, retraso de las partes, "appeal") son la base para que un personaje se sienta vivo y no "pegado" (ver Fuentes). De @yotelocuentoviral sigo sin encontrar descripciones de su estilo en la web, y no puedo ver sus videos cuadro por cuadro desde aquí.
 
+## Evidencia 2026-12-10
+
+- METRICAS-POR-VIDEO.md (9 dic) no cambió el ranking: mejores con .mp4 Space Invaders 128 %, Fantasmas 84 %, Pac-Man 256 82 % (BioShock 109 % y Creeper 97 % sin .mp4); peores con .mp4 Zelda nombre 35 %, Doom traición 43 %, Tetris creador 43 %. Volví a sacar sus cuadros (s 0, 2, 5, 10, 15, 20, 25 y el último) y los de Mario reloj (hoy) y Bowser buey (ayer).
+- **Mario reloj y Bowser buey (motor del 9 dic):** fondos llenos, colores vivos, protagonista grande (el reloj digital, el cuaderno), mascota viva: los arreglos de los días anteriores se notan. Lo que queda flojo es **lo que cada guion dibuja a mano**: el buey es un trazo de línea plano dentro del cuaderno y una silueta negra.
+- **Las criaturas se dibujan a mano en cada guion** (bicho_gota y bicho_tri en Doom traición, bicho en Creeper y Mario clases, huevo en Pokémon color y Pokémon número 1): siempre una forma con degradado y dos puntos blancos por ojos, sin contorno, sin brillo, casi sin expresión. Mañana sale de la cola "Pokémon Rojo tiene un ataque al revés", que pide criaturas inventadas en 3 escenas (que se concentra, que se confunde, una fila de criaturas).
+- De fuera: las guías de diseño de personajes "cute"/kawaii hablan de formas redondas y simples, ojos grandes con reflejos y expresión clara (ver Fuentes; solo pude leer títulos y resúmenes). El contorno del mismo tono, la panza más clara y el brillo especular son técnica estándar de ilustración vectorial que ya aplicamos en la mascota y en `VOLUMEN`. De @yotelocuentoviral sigo sin encontrar descripciones de su estilo en la web, y no puedo ver sus videos cuadro por cuadro desde aquí.
+
 ## Qué sirve
 
 1. **Un objeto protagonista grande** (40-80 % del ancho) o un patrón que llene el ancho de borde a borde. (Space Invaders 128 %, Donkey Kong 74 % vs Zelda 35 %, Tetris creador 43 %.)
@@ -102,6 +109,13 @@ Referencia actual (Tetris espacio, 12-05, motor de hoy): degradados, brillos y m
 - **Intentos dentro de la prueba:** en la primera versión los brazos de "wow" subían por detrás de la cabeza y no se veían; ahora se dibujan delante, con las manos junto a la cara y dentro de la zona.
 - **Apagar en un guion:** `motor.VIDA["on"] = False` (o `motor.VIDA["fuerza"] = 0.5`).
 
+### 2026-12-10 — criatura original con volumen (`criatura()`) ✅ guardado
+- **Qué:** nueva función del motor `criatura(F, x, y_suelo, tam, col, forma, cara, t, ...)` para cualquier criatura, monstruo o personaje inventado. Formas `bola`, `gota`, `frijol`, `nube` (+ `orejas=True` redondas o `cuernos=True` color hueso); 9 caras (`feliz`, `contento`, `neutral`, `sorpresa`, `enojo`, `triste` con lágrima, `confundido` con un ojo más grande, `concentrado` con gotita de esfuerzo, `mareado` con espirales); 8 colores vivos (`CRIATURA_COLORES`). Viene con contorno limpio del mismo tono, degradado con la luz de arriba a la izquierda, panza más clara, luz de borde, brillo de vidrio, sombra en el suelo, ojos grandes con dos reflejos que miran, parpadeo, respiración (aplastar y estirar), `salto`, `aura` y entrada con `k`. Todo es original; el comentario en el motor y la regla 7 de la guía prohíben parecidos con personajes reales.
+- **Por qué:** era la mejora n.º 1 de la lista. Cada guion dibujaba sus criaturas a mano y salían planas (huevos con dos puntos por ojos). El próximo guion de la cola (Pokémon Foco Energía) necesita criaturas en 3 escenas. No cambia cómo se escribe un guion: es una función más, como `chip()` o `corona()`, y la guía (regla 7) les dice a las tareas de producción que la usen.
+- **Prueba:** (a) guion de Mario reloj (el más reciente) con motor viejo y nuevo: 34,73 s los dos, **video y audio idénticos byte a byte** (mismo MD5), sin errores, medidor de ritmo PASA. Ese Short no tiene criaturas, así que sale igual: prueba de que no se rompió nada (cuadros s 0 y 20 en la carpeta). (b) Guion de prueba con las escenas del próximo Short (Foco Energía) dibujado como en guiones anteriores (estilo `bicho_gota` de Doom traición) vs con `criatura()`: se ve mucho mejor (acabado, expresión, volumen). Comparación en `shorts/ilustracion/2026-12-10/` (resumen: `antes-despues-resumen.jpg`).
+- **Intentos dentro de la prueba:** los primeros "cuernitos" eran del color del cuerpo y en punta: parecían orejas de gato. Ahora son color hueso, curvos hacia afuera y van detrás del cuerpo.
+- **Apagar:** no hace falta; si un guion no la llama, no cambia nada.
+
 ## Referencias que manda Dany
 
 ### 2026-12-05 · @CeseLabs, "por esto te acorralan los fantasmas de pacman" (~2 mil likes)
@@ -118,13 +132,13 @@ Enlace: https://youtube.com/shorts/Y0j5ivGCaBk · Captura: `shorts/ilustracion/r
 
 ## Mejoras pendientes (de más a menos impacto)
 
-1. **Criatura original con volumen** (`criatura(F, x, y, tam, color, expresion)`): cuando un guion habla de un personaje, monstruo o "Pokémon", dibujar una criatura inventada grande (~40-50 % del ancho), con degradado de luz, brillo de contorno, ojos con reflejo y sombra. Varias formas propias (gota, nube, esfera con patitas, foquito) para no repetir; nunca parecida a un personaje real. Usar los mismos principios de `VIDA` (aplastar y estirar, retraso, brillo en los ojos). Anotarla en la guía cuando exista.
-2. **Paletas listas** (`PALETA["espacio"]`, `["retro"]`, `["misterio"]`…) con fondo oscuro + 2 acentos saturados.
-3. **Variantes del fondo lleno:** hoy siempre es suelo de baldosas + puntitos. Probar un laberinto inventado o mosaico de píxeles para escenas "dentro de la máquina", elegible desde el guion.
-4. **Mascota que mira al objeto de la escena:** hoy los ojos van a la derecha y regresan; se podría apuntar a lo más brillante del cuadro. También un gesto nuevo "pensando" (mano en la barbilla).
-5. **Figuras oscuras sobre fondo claro:** `VOLUMEN` solo da volumen a lo que es más claro que su alrededor. Si aparece, probar la versión inversa.
-6. **Acelerar el render** (+~40 % desde el 8 dic): calcular `FONDO_LLENO` y `VOLUMEN` juntos a media resolución.
-7. ~~Más vida en la mascota~~ (9 dic, `VIDA`), ~~luz de contorno~~ y ~~sombra para asentar objetos~~ (8 dic, `VOLUMEN`), ~~fondo de pantalla llena automático~~ (7 dic), ~~capa de primer plano con paralaje~~ y ~~transición con empuje de cámara~~ (6 dic): hechas.
+1. **Paletas listas** (`PALETA["espacio"]`, `["retro"]`, `["misterio"]`…) con fondo oscuro + 2 acentos saturados.
+2. **Variantes del fondo lleno:** hoy siempre es suelo de baldosas + puntitos. Probar un laberinto inventado o mosaico de píxeles para escenas "dentro de la máquina", elegible desde el guion.
+3. **Mascota que mira al objeto de la escena:** hoy los ojos van a la derecha y regresan; se podría apuntar a lo más brillante del cuadro. También un gesto nuevo "pensando" (mano en la barbilla).
+4. **Figuras oscuras sobre fondo claro:** `VOLUMEN` solo da volumen a lo que es más claro que su alrededor. Si aparece, probar la versión inversa.
+5. **Acelerar el render** (+~40 % desde el 8 dic): calcular `FONDO_LLENO` y `VOLUMEN` juntos a media resolución.
+6. **Más objetos listos con el mismo acabado que `criatura()`** (cartucho genérico, consola genérica, moneda, cofre, trofeo): hoy cada guion los dibuja a mano y salen planos (el cuaderno y el buey de Bowser buey, el reloj de Mario reloj).
+7. ~~Criatura original con volumen~~ (10 dic, `criatura()`), ~~más vida en la mascota~~ (9 dic, `VIDA`), ~~luz de contorno~~ y ~~sombra para asentar objetos~~ (8 dic, `VOLUMEN`), ~~fondo de pantalla llena automático~~ (7 dic), ~~capa de primer plano con paralaje~~ y ~~transición con empuje de cámara~~ (6 dic): hechas.
 
 ## Intentos que no sirvieron
 (ninguno todavía)
@@ -141,3 +155,5 @@ Enlace: https://youtube.com/shorts/Y0j5ivGCaBk · Captura: `shorts/ilustracion/r
 - Búsqueda sobre @yotelocuentoviral (8 dic): otra vez sin descripciones de su estilo.
 - [Game Developer: los 12 principios de animación en videojuegos](https://www.gamedeveloper.com/production/the-12-principles-of-animation-in-video-games) y [LottieFiles: los 12 principios de Disney](https://lottiefiles.com/blog/tips-and-tutorials/mastering-disney-12-principles-animation) (aplastar y estirar, anticipación, acción secundaria, retraso de las partes, "appeal").
 - Búsqueda sobre @yotelocuentoviral (9 dic): otra vez sin descripciones de su estilo.
+- Guías de diseño de personajes "cute"/kawaii encontradas el 10 dic: [Creative Bloq: 10 tips for kawaii character design](https://www.creativebloq.com/character-design/10-tips-kawaii-character-design-514833), [Tuts+: The elements of cute character design](https://design.tutsplus.com/articles/the-elements-of-cute-character-design--vector-3533), [Clip Studio Tips: Analysis of a cute creature](https://tips.clip-studio.com/en-us/articles/7185) (formas redondas y simples, ojos grandes con reflejos, proporciones de cabeza grande, expresión clara). Solo leí los títulos y resúmenes de la búsqueda, no las guías completas.
+- Búsqueda sobre @yotelocuentoviral (10 dic): otra vez sin descripciones de su estilo (solo salen generadores y cursos de animación genéricos).
