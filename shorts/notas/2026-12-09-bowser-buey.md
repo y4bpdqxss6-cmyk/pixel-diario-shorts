@@ -22,4 +22,4 @@ HUECOS_DE_MAS_DE_5_5S: ninguno
 RESULTADO: PASA
 ```
 
-Programado en Metricool: 2026-12-10 16:00 America/New_York, post 461770762, estado PENDING (no draft). https://app.metricool.com/planner/calendar?blogId=8066507&openWithPostUuid=-3492345171548944085 · Salida real e ID de YouTube: pendiente.
+Programado en Metricool: 2026-12-10 16:00 America/New_York, post 461770762, estado PENDING (no draft). https://app.metricool.com/planner/calendar?blogId=8066507&openWithPostUuid=-3492345171548944085 · Salida real: 2026-12-10 16:05 ET, ID de YouTube `KfAT9q6LPHA` (anotado por el analista el 10 dic).

@@ -428,3 +428,32 @@ Más subs: Creeper iba a ser un cerdo (6; 97 % vista media), Pac-Man (3; 84 %), 
 **Cambios aplicados:** GUIA-GANCHOS "Aprendizajes de mis propios videos": reglas 1–5 con números nuevos (la 5 suma "algo que construyeron los jugadores"); pruebas actualizadas, la de "tú/te" se cierra. Calidad: sale "cambio antes del s 2" (pasa a "mantenlo"); entran "transiciones limpias" y "del s 2 al 5 la imagen sigue cambiando"; el de subtítulos suma "nunca un número sin su palabra". INSTRUCCIONES "Aprendizajes de estadísticas": números nuevos, el medidor es el piso, anotar la línea de Metricool. Horas de las tareas sin cambios.
 
 **Próxima revisión:** % visto de Mario clases y Fortnite zombis (¿"iba a ser otra cosa" vuelve a dar suscriptores?), Pokémon Go como 6.º título con cifra, ¿se arreglan las transiciones?
+
+## 2026-12-10 — Revisión automática (YouTube Analytics vía Zapier)
+
+**Fuentes:** YouTube Analytics por video (10 nov–9 dic; llega hasta ~8 dic) y por día (hasta el **8 dic**), Data API para vistas y likes actuales (10 dic, ~18:40 ET). Medidor de ritmo sobre los 52 .mp4. Tablas: `shorts/METRICAS-POR-VIDEO.md`; calidad: `shorts/CALIDAD.md`.
+
+**Canal:**
+- Últimos 7 días con datos (2–8 dic): **21,094 vistas · 226 likes · 17 subs ganados** vs 25 nov–1 dic: **10,927 vistas · 150 likes · 9 subs** → **+93 % vistas, +51 % likes, +89 % subs**. Pero los días bajan desde el pico del 5 dic: 4,239 → 3,977 → 2,950 → 2,429 (8 dic).
+
+**Rankings (65 Shorts con 48 h+):**
+- Vistas: **Mario 3 3,435** · **Pac-Man 256 2,904** · GTA policías 1,727 · Mario bigote 1,684 · Nintendo teléfono 1,600. Peores: Assassin's Creed 291 · Metal Gear 452 · TLOU 487 · Los Sims 503 · WoW 630.
+- Likes: Cleopatra 44 · RE4 41 · BioShock 34 · Mario 3 28 · Left 4 Dead vigila 28. Por cada 100 vistas: Cleopatra 3.7 · RE4 2.8 · BioShock 2.7. Peores: Zelda nombre 0.6 · Pokémon número 1 0.7 · Mario 3 0.8 · Minecraft dentro / Fortnite bots 0.9.
+- % visto: Space Invaders 128 % · BioShock 109 % · Creeper 97 % · Pac-Man fantasmas 84 % · Pac-Man 256 81 %. Peores: Zelda nombre 35 % · bug con alas 39 % · Doom traición 43 % · Tetris creador 43 % · Los Sims 44 %.
+- Entran a contar: Mario clases (1,165 · **71 %** · 2 subs) y Fortnite zombis (1,384 · 62 % · 0 subs), % visto provisional.
+- Muy nuevos: Pac-Man cruces 1,161 en ~33 h · Pokémon Go pasos 1,059 en ~27 h · **Mario reloj 1,260 en ~9 h (25 likes)** · Bowser buey 712 en ~3.5 h.
+
+**Hallazgos:**
+1. Se confirman las reglas por novena vez: franquicia top 1,411 vistas (28) vs nicho 687 (9, −51 %); 70 %+ visto → 1.89 subs vs 0.84 (9 vs 56); "iba a ser otra cosa" 1.75 subs (8); "error que se volvió genial" 0.14 (7); nombres/creadores/construcciones de jugadores 41 % visto.
+2. **Nuevo: "secreto de diseño" vs "el juego te engaña".** Secreto de diseño 10 Shorts: 1,420 vistas, 1.40 subs (+24 % vistas, +55 % subs vs el resto). El juego te engaña 17: 1,027 vistas, 0.65 subs (−41 % subs); con franquicia top (5): 1,250 vistas, 0.60 subs, 56 % visto. Entra como regla 6 (la serie fija se mantiene, con truco visible y franquicia top). Son pocos subs por Short: se revisa cada día.
+3. **Prueba de títulos con cifra: 5 vs 60 → 1,084 vs 1,196 vistas (−9 %), 55 % vs 60 % visto, 1.2 vs 0.97 subs (+24 %). Sin diferencia clara.** Pokémon Go (9 dic) entra mañana como 6.º. No se agrega regla.
+4. **Prueba de ritmo:** PASA 62.5 % vs NO PASA 56.6 % (5.9 pts, 17 vs 31). Mismo motor: 61.2 % (6) vs 55.9 % (13). 10+ cambios 62.2 % vs 0–5 55.2 % (7 pts). No llega a 10. Los 10 últimos PASAN; Bowser pasó al 2.º render con "golpe de luz en cada toma" (de 7 a 17 cambios): el destello cuenta para el medidor pero no es toma nueva.
+5. Hora (mañana 1,207 vs tarde 1,172 vistas; 61 % vs 59 %) y duración: sin diferencia. Sin cambio en las tareas.
+6. **Calidad:** las etiquetas ya suman un dato y no hay dos encimadas. Problemas: Mario reloj es casi todo el mismo contador rojo (6 de 11 cuadros; el juego solo en el s 5); Bowser repite la silueta del buey en 3 escenas y deja la hoja transparente sobre el castillo en el s 3; subtítulos cortados por cuarto día ("los 400 son dos minutos", "Y eso no es").
+7. Proceso: los 6 Shorts del 8–10 dic salieron a su hora; las notas del 10 dic traían Metricool y medidor; el analista anotó hora real e ID.
+
+**¿Mejoró lo del 9 dic?** En producción, sí en parte: las transiciones ya no encima etiquetas (queda un resto transparente en Bowser s 3 y Mario s 5) y las etiquetas suman datos; los subtítulos cortados siguen. En números, a la misma edad Mario reloj va por encima (1,260 a ~9 h vs Pac-Man cruces 1,056 a ~9 h, +19 %) y Bowser igual (712 a ~3.5 h vs Pokémon Go 724 a ~3 h). La semana sigue en +93 %, pero los días bajan desde el 5 dic.
+
+**Cambios aplicados:** GUIA-GANCHOS "Aprendizajes de mis propios videos": reglas 1–5 con números nuevos; **entra la regla 6** ("secreto de diseño" antes que "el juego te engaña"). Calidad: salen "la etiqueta no repite el subtítulo" y "del s 2 al 5" como puntos (pasan a "mantenlo"/se suman al punto 1); entran "muestra el juego en la mayoría de las tomas, sin repetir el mismo dibujo en más de 2 escenas" y "el golpe de luz no reemplaza una toma nueva"; "transiciones sin restos" sigue. INSTRUCCIONES "Aprendizajes de estadísticas": números nuevos. Horas de las tareas sin cambios.
+
+**Próxima revisión:** Pac-Man cruces y Pokémon Go entran a contar (6.º título con cifra; ¿secreto de diseño se repite?), % visto de Mario reloj y Bowser, ¿la caída diaria desde el 5 dic sigue?
