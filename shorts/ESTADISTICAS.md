@@ -457,3 +457,32 @@ Más subs: Creeper iba a ser un cerdo (6; 97 % vista media), Pac-Man (3; 84 %), 
 **Cambios aplicados:** GUIA-GANCHOS "Aprendizajes de mis propios videos": reglas 1–5 con números nuevos; **entra la regla 6** ("secreto de diseño" antes que "el juego te engaña"). Calidad: salen "la etiqueta no repite el subtítulo" y "del s 2 al 5" como puntos (pasan a "mantenlo"/se suman al punto 1); entran "muestra el juego en la mayoría de las tomas, sin repetir el mismo dibujo en más de 2 escenas" y "el golpe de luz no reemplaza una toma nueva"; "transiciones sin restos" sigue. INSTRUCCIONES "Aprendizajes de estadísticas": números nuevos. Horas de las tareas sin cambios.
 
 **Próxima revisión:** Pac-Man cruces y Pokémon Go entran a contar (6.º título con cifra; ¿secreto de diseño se repite?), % visto de Mario reloj y Bowser, ¿la caída diaria desde el 5 dic sigue?
+
+## 2026-12-11 — Revisión automática (YouTube Analytics vía Zapier)
+
+**Fuentes:** YouTube Analytics por video (11 nov–10 dic; llega hasta ~9 dic) y por día (hasta el **9 dic**), Data API para vistas y likes actuales (11 dic, ~18:40 ET). Medidor de ritmo sobre los 54 .mp4. Tablas: `shorts/METRICAS-POR-VIDEO.md`; calidad: `shorts/CALIDAD.md`.
+
+**Canal:**
+- Últimos 7 días con datos (3–9 dic): **21,731 vistas · 226 likes · 16 subs ganados** vs 26 nov–2 dic: **11,258 vistas · 159 likes · 9 subs** → **+93 % vistas, +42 % likes, +78 % subs**. Los días siguen por debajo del pico del 5 dic: 4,239 → 3,968 → 2,950 → 2,429 → 2,581 (9 dic, 0 subs).
+
+**Rankings (67 Shorts con 48 h+):**
+- Vistas: **Mario 3 3,436** · **Pac-Man 256 2,905** · GTA policías 1,727 · Mario bigote 1,684 · Nintendo teléfono 1,600. Peores: Assassin's Creed 291 · Metal Gear 452 · TLOU 487 · Los Sims 503 · WoW 630.
+- Likes: Cleopatra 44 · RE4 41 · BioShock 34 · Mario 3 28 · Left 4 Dead vigila 28. Por cada 100 vistas: Cleopatra 3.7 · RE4 2.8 · BioShock 2.7. Peores: Zelda nombre 0.6 · Pokémon número 1 0.7 · Mario 3 / Pokémon Go 0.8.
+- % visto: Space Invaders 128 % · BioShock 109 % · Creeper 97 % · Pac-Man fantasmas 84 % · Pac-Man 256 81 %. Peores: Zelda nombre 35 % · bug con alas 39 % · Tetris creador 43 % · Doom traición 43 % · Los Sims 44 %.
+- Entran a contar: Pac-Man cruces (1,175 · 64 % · 0 subs) y Pokémon Go (1,065 · 57 % · 0 subs), provisional.
+- Muy nuevos: **Mario reloj 1,793 en ~32 h (33 likes)** · Bowser buey 1,006 en ~26 h · **Mario 64 1,059 en ~7 h** · Pokémon ataque al revés 56 en ~2.5 h.
+
+**Hallazgos:**
+1. Se confirman las reglas por décima vez: franquicia top 1,392 vistas (30) vs nicho 687 (9, −51 %); 70 %+ visto → 1.89 subs vs 0.81 (9 vs 58); "iba a ser otra cosa" 1.75 subs (8); "error que se volvió genial" 0.14 (7); nombres/creadores/construcciones de jugadores 41 % visto.
+2. "Secreto de diseño" vs "el juego te engaña" se sostiene: 11 Shorts, 1,399 vistas y 1.27 subs (+22 % vistas, +41 % subs vs el resto) vs 17 Shorts, 0.65 subs (−39 %). Regla 6 sigue.
+3. **Prueba de títulos con cifra: 6 vs 61 → 1,081 vs 1,196 vistas (−10 %), 56 % vs 61 % visto, 1.00 vs 0.95 subs (+5 %). Sin diferencia clara.** Ya hay 4+ por grupo; no se agrega regla. Mario 64 (cifra, 1,059 en ~7 h) entra el 13 dic como 7.º.
+4. **Prueba de ritmo:** PASA 62.4 % vs NO PASA 56.6 % (5.8 pts, 19 vs 31). Mismo motor: 61.1 % (8) vs 55.9 % (13). 10+ cambios 62.0 % vs 0–5 55.2 % (6.8 pts). No llega a 10. Los 12 últimos PASAN; los 2 nuevos al 1.er render con tomas reales (17).
+5. Hora (mañana 1,206 vs tarde 1,169 vistas; 62 % vs 59 %) y duración: sin diferencia. Sin cambio en las tareas.
+6. **Calidad:** subtítulos ya cortan en punto/dos puntos (corregido). Problemas: etiquetas encimadas en Pokémon s 20 y 25 (ilegibles) y restos del gancho en s 3.5; Mario 64 s 10 escena gris clara con etiqueta diminuta (no se lee el dato clave); el gancho de Mario 64 no cambia hasta el s ~4; subtítulo sobre el objeto (Mario 64 s 15, Pokémon s 5, menú fuera del cuadro).
+7. **Proceso:** Metricool llegó al **límite de la cuenta**: los 2 Shorts del 11 dic quedaron en ERROR y salieron por Zapier tarde (11:56 y 16:14). Las notas lo anotaron con hora e ID.
+
+**¿Mejoró lo del 10 dic?** En producción, sí en dos puntos: subtítulos en frases completas y ningún dibujo repetido en 3 escenas; los 2 nuevos pasan el medidor al 1.er render con tomas reales (no destellos). Empeoró transiciones (etiquetas encimadas) y el cambio del gancho antes del s 2. En números, Mario reloj (regla 6 + franquicia top) es el mejor arranque de la semana (1,793 en ~32 h vs Pac-Man cruces 1,175 a ~56 h) y Mario 64 arranca bien a pesar de salir 2 h tarde; Bowser ("iba a ser otra cosa", top) va en la media (1,006 a ~26 h). La semana sigue en +93 %.
+
+**Cambios aplicados:** GUIA-GANCHOS "Aprendizajes de mis propios videos": reglas 1–6 con números nuevos. Calidad: "subtítulos cortados" pasa a "mantenlo"; "transiciones sin restos" sube a punto 1 (nunca dos etiquetas a la vez); entra "la escena del dato clave se tiene que leer" (contraste); vuelve "algo grande cambia en el gancho antes del s 2"; se juntan "subtítulo sobre el objeto" + "nada se sale del cuadro" y "muestra el juego" + "giro sin centro vacío". INSTRUCCIONES "Aprendizajes de estadísticas": regla 2 ahora es el límite de Metricool (revisar ERROR enseguida y tener listo el respaldo por Zapier a la hora pedida); números nuevos en el resto. Horas de las tareas sin cambios.
+
+**Próxima revisión:** Mario reloj y Bowser entran a contar (¿Mario reloj 70 %+?); ¿Metricool sigue sin cupo?; ¿se arreglan las etiquetas encimadas y el gancho lento?
