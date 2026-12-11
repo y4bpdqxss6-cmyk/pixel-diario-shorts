@@ -794,6 +794,312 @@ def criatura(F, x, y, tam=440, col="coral", forma="bola", cara="feliz", t=0.0, m
     c.pop_group_to_source(); c.paint_with_alpha(a)
     c.restore()
 
+# ---------- objetos listos con acabado (11 dic 2026, director de arte) ----------
+# Objetos genéricos y originales con el mismo acabado que criatura(): contorno limpio del mismo tono, degradado con
+# la luz de arriba a la izquierda, luz de borde, sombra interior abajo-derecha, brillo de vidrio, sombra en el suelo,
+# entrada con k (p. ej. back(lt/0.4)) y un poco de vida (brillo que pasa, flotar, girar, parpadear).
+# NINGUNO copia un objeto de marca: nada de logos, formas exactas de cartuchos/consolas reales ni monedas de un juego.
+#   cartucho(F, x, y_suelo, tam=380, col="cielo", t, etiqueta=None, icono="estrella", k, a, flota=0.6)
+#   consola(F, x, y_suelo, tam=620, col="violeta", t, mandos=2, k, a)          mandos 0-4, con cable a cada puerto
+#   moneda(F, x, y_centro, r=120, t, giro=1.0, k, a, simbolo="estrella")        giro 0 = de frente; simbolo "estrella"/"1"/texto corto
+#   cofre(F, x, y_suelo, tam=520, t, abre=0.0, k, a)                            abre 0→1: la tapa sube y sale luz dorada
+#   trofeo(F, x, y_suelo, tam=420, col="oro", t, k, a, flota=0.0)
+# tam = ancho aproximado en px. col = nombre de OBJETO_COLORES / CRIATURA_COLORES o una tupla hx("…").
+# Regla de la guía: el objeto protagonista va GRANDE (tam 380-700), uno o dos por escena.
+OBJETO_COLORES = dict(CRIATURA_COLORES, oro=hx("FFC23A"), plata=hx("B8C4E0"), rojo=hx("FF4D5E"), madera=hx("C8662A"),
+                      gris=hx("8E9AB8"), negro=hx("3A3F5C"), blanco=hx("E9EEFA"))
+
+def _ob_col(col, defecto="cielo"):
+    if isinstance(col, str): col = OBJETO_COLORES.get(col, OBJETO_COLORES[defecto])
+    return tuple(col[:3])
+
+def _ob_tonos(base):
+    luz = _mezcla(base, (1, 1, 1), 0.5); osc = tuple(v * 0.5 for v in base)
+    linea = tuple(v * 0.28 for v in _mezcla(base, (0.25, 0.1, 0.35), 0.35))
+    return luz, osc, linea
+
+def _ob_sombra(c, x, y, rx, ry, a=1.0):
+    c.save(); c.translate(x, y); c.scale(max(1e-3, rx), max(1e-3, ry))
+    c.set_source(rgrad(0, 0, 0, 1, [(0, (0.02, 0.0, 0.06, 0.55 * a)), (0.6, (0.02, 0.0, 0.06, 0.28 * a)), (1, (0.02, 0.0, 0.06, 0))]))
+    c.arc(0, 0, 1, 0, 2 * math.pi); c.fill(); c.restore()
+
+def _pieza(c, traza, base, caja, lw=0.06, brillo=True, contorno=True, luz_borde=0.7):
+    """rellena la forma 'traza' (función que arma el camino) con el acabado: contorno, degradado, luz y sombra de borde, brillo"""
+    luz, osc, linea = _ob_tonos(base)
+    x0, y0, x1, y1 = caja
+    c.set_line_join(cairo.LINE_JOIN_ROUND)
+    if contorno:
+        c.new_path(); traza(c); c.set_source_rgba(*linea, 1); c.set_line_width(lw * 2); c.stroke()
+    c.new_path(); traza(c)
+    c.set_source(lgrad(x0, y0, x1, y1, [(0, (*luz, 1)), (0.45, (*base, 1)), (1, (*osc, 1))])); c.fill()
+    c.save(); c.new_path(); traza(c); c.clip()
+    for col, al, dx, dy in (((*_mezcla(base, (1, 1, 1), 0.75),), luz_borde, lw * 0.9, lw * 1.0), (linea, 0.45, -lw * 1.1, -lw * 1.2)):
+        c.push_group(); c.set_source_rgba(*col, al); c.new_path(); traza(c); c.fill()
+        c.set_operator(cairo.OPERATOR_CLEAR); c.translate(dx, dy); c.new_path(); traza(c); c.fill()
+        c.pop_group_to_source(); c.paint()
+    if brillo:
+        w, h = x1 - x0, y1 - y0
+        c.save(); c.translate(x0 + w * 0.24, y0 + h * 0.17); c.rotate(-0.55); c.scale(w * 0.13, h * 0.05)
+        c.arc(0, 0, 1, 0, 2 * math.pi); c.set_source_rgba(1, 1, 1, 0.55); c.fill(); c.restore()
+        c.arc(x0 + w * 0.41, y0 + h * 0.11, min(w, h) * 0.025, 0, 2 * math.pi); c.set_source_rgba(1, 1, 1, 0.55); c.fill()
+    c.restore()
+    c.new_path()
+
+def _estrella_camino(c, x, y, r, rot=0.0, ri=0.45):
+    for i in range(10):
+        rr = r if i % 2 == 0 else r * ri
+        an = -math.pi / 2 + rot + i * math.pi / 5
+        (c.move_to if i == 0 else c.line_to)(x + rr * math.cos(an), y + rr * math.sin(an))
+    c.close_path()
+
+def _ob_brillo_pasa(c, caja, t, periodo=2.6, fase=0.0, al=0.42):
+    """franja de luz diagonal que cruza la pieza de vez en cuando (hay que llamarla con el clip ya puesto)"""
+    x0, y0, x1, y1 = caja; w = x1 - x0
+    u = ((t + fase) % periodo) / 0.8
+    if u >= 1: return
+    xc = lerp(x0 - w * 0.6, x1 + w * 0.6, eio(u))
+    c.save(); c.translate(xc, (y0 + y1) / 2); c.rotate(0.45)
+    c.rectangle(-w * 0.09, -(y1 - y0) * 1.5, w * 0.18, (y1 - y0) * 3)
+    c.set_source(lgrad(-w * 0.09, 0, w * 0.09, 0, [(0, (1, 1, 1, 0)), (0.5, (1, 1, 1, al)), (1, (1, 1, 1, 0))])); c.fill()
+    c.restore()
+
+def _ob_inicio(F, x, y, s, k, a, alto=0.0):
+    c = F.c; c.save(); c.translate(x, y - alto); c.scale(s * k, s * k); c.push_group(); return c
+
+def _ob_fin(c, a):
+    c.pop_group_to_source(); c.paint_with_alpha(a); c.restore()
+
+def cartucho(F, x, y, tam=380, col="cielo", t=0.0, etiqueta=None, icono="estrella", k=1.0, a=1.0, flota=0.6, col_etiqueta=None):
+    """cartucho de juego genérico (sin forma ni logo de ninguna marca): ranuras arriba, etiqueta brillante, contactos dorados"""
+    if k <= 0.01 or a <= 0.01: return
+    base = _ob_col(col, "cielo"); s = tam / 2
+    lab = _ob_col(col_etiqueta, "oro") if col_etiqueta else _mezcla(base, (1, 1, 1), 0.2)
+    bob = (0.5 + 0.5 * math.sin(t * 2.1)) * flota
+    alto = bob * tam * 0.06
+    _ob_sombra(F.c, x, y, s * 0.95 * k * (1 - 0.15 * bob), s * 0.16 * k * (1 - 0.15 * bob), a * (1 - 0.3 * bob))
+    c = _ob_inicio(F, x, y, s, k, a, alto + tam * 0.03)
+    luz, osc, linea = _ob_tonos(base)
+    # contactos dorados (asoman por abajo, detrás del cuerpo)
+    c.rectangle(-0.66, -0.2, 1.32, 0.2); c.set_source_rgba(*_ob_tonos(OBJETO_COLORES["oro"][:3])[2], 1); c.fill()
+    for i in range(12):
+        px = -0.6 + i * 0.109
+        rrect(c, px, -0.18, 0.07, 0.17, 0.02); c.set_source(lgrad(0, -0.18, 0, 0, [(0, hx("FFE8A0")), (1, hx("D99A1E"))])); c.fill()
+    def cuerpo(cc):
+        r = 0.16
+        cc.move_to(-1 + r, -2.35); cc.line_to(1 - r, -2.35); cc.arc(1 - r, -2.35 + r, r, -math.pi / 2, 0)
+        cc.line_to(1, -0.42); cc.line_to(0.8, -0.16); cc.line_to(-0.8, -0.16); cc.line_to(-1, -0.42)
+        cc.line_to(-1, -2.35 + r); cc.arc(-1 + r, -2.35 + r, r, math.pi, 1.5 * math.pi); cc.close_path()
+    _pieza(c, cuerpo, base, (-1, -2.35, 1, -0.16), lw=0.06)
+    # ranuras de agarre arriba
+    for i in range(4):
+        yy = -2.18 + i * 0.075
+        c.set_source_rgba(*linea, 0.75); c.set_line_width(0.028); c.move_to(-0.62, yy); c.line_to(0.62, yy); c.stroke()
+        c.set_source_rgba(*_mezcla(base, (1, 1, 1), 0.6), 0.6); c.set_line_width(0.018); c.move_to(-0.62, yy + 0.028); c.line_to(0.62, yy + 0.028); c.stroke()
+    # etiqueta hundida con su propio brillo
+    def eti(cc): rrect(cc, -0.78, -1.86, 1.56, 1.32, 0.12)
+    c.new_path(); rrect(c, -0.81, -1.89, 1.62, 1.38, 0.14); c.set_source_rgba(*linea, 0.85); c.fill()
+    lluz, losc, _ = _ob_tonos(lab)
+    c.new_path(); eti(c); c.set_source(lgrad(-0.78, -1.86, 0.78, -0.54, [(0, (*lluz, 1)), (0.5, (*lab, 1)), (1, (*losc, 1))])); c.fill()
+    c.save(); c.new_path(); eti(c); c.clip()
+    c.set_source(rgrad(0, -1.2, 0.05, 0.9, [(0, (1, 1, 1, 0.35)), (1, (1, 1, 1, 0))])); c.paint()
+    if icono == "estrella" and not etiqueta:
+        c.new_path(); _estrella_camino(c, 0, -1.2, 0.46, rot=0.12 * math.sin(t * 1.7))
+        c.set_source_rgba(0.1, 0.06, 0.16, 1); c.set_line_width(0.07); c.stroke_preserve()
+        c.set_source(lgrad(-0.4, -1.6, 0.4, -0.8, [(0, hx("FFF3B0")), (1, hx("F0A818"))])); c.fill()
+    elif icono == "rayo" and not etiqueta:
+        c.new_path(); c.move_to(0.1, -1.72); c.line_to(-0.3, -1.12); c.line_to(-0.02, -1.12); c.line_to(-0.14, -0.68); c.line_to(0.32, -1.3)
+        c.line_to(0.04, -1.3); c.close_path(); c.set_source_rgba(0.1, 0.06, 0.16, 1); c.set_line_width(0.07); c.stroke_preserve()
+        c.set_source(lgrad(-0.3, -1.7, 0.3, -0.7, [(0, hx("FFF3B0")), (1, hx("F0A818"))])); c.fill()
+    if etiqueta:
+        font(c, 0.42); e = c.text_extents(etiqueta); sz = 0.42 * min(1.0, 1.3 / max(1e-3, e.x_advance))
+        font(c, sz); e = c.text_extents(etiqueta)
+        c.move_to(-e.x_advance / 2, -1.2 + sz * 0.36); c.text_path(etiqueta)
+        c.set_source_rgba(0.1, 0.06, 0.16, 1); c.set_line_width(sz * 0.14); c.stroke_preserve(); c.set_source_rgba(1, 1, 1, 1); c.fill()
+    _ob_brillo_pasa(c, (-0.78, -1.86, 0.78, -0.54), t, fase=0.3)
+    c.restore(); c.new_path()
+    # flecha de "inserta aquí" en relieve abajo
+    c.move_to(-0.12, -0.36); c.line_to(0.12, -0.36); c.line_to(0, -0.24); c.close_path(); c.set_source_rgba(*linea, 0.7); c.fill()
+    _ob_fin(c, a)
+
+def _mando(c, x, y, s, base, t, fase=0.0):
+    """mando genérico (forma de frijol con cruz y dos botones)"""
+    c.save(); c.translate(x, y); c.scale(s, s)
+    def cuerpo(cc):
+        cc.move_to(-0.7, -0.35); cc.curve_to(-0.35, -0.5, 0.35, -0.5, 0.7, -0.35)
+        cc.curve_to(1.05, -0.2, 1.1, 0.35, 0.82, 0.42); cc.curve_to(0.6, 0.48, 0.45, 0.2, 0.25, 0.18)
+        cc.line_to(-0.25, 0.18); cc.curve_to(-0.45, 0.2, -0.6, 0.48, -0.82, 0.42); cc.curve_to(-1.1, 0.35, -1.05, -0.2, -0.7, -0.35); cc.close_path()
+    _pieza(c, cuerpo, base, (-1.05, -0.5, 1.05, 0.45), lw=0.07, brillo=False)
+    c.set_source_rgba(0.12, 0.1, 0.2, 1)
+    c.rectangle(-0.62, -0.13, 0.32, 0.1); c.fill(); c.rectangle(-0.51, -0.24, 0.1, 0.32); c.fill()
+    pres = 0.5 + 0.5 * math.sin(t * 6 + fase)
+    for (bx, by, bc) in ((0.42, -0.04, hx("FF4D5E")), (0.62, -0.18, hx("3BE38A"))):
+        c.arc(bx, by + 0.015 * pres, 0.085, 0, 2 * math.pi); c.set_source_rgba(0.1, 0.06, 0.16, 1); c.set_line_width(0.04); c.stroke_preserve()
+        c.set_source(rgrad(bx - 0.03, by - 0.03, 0, 0.1, [(0, (*_mezcla(bc, (1, 1, 1), 0.5), 1)), (1, (*bc[:3], 1))])); c.fill()
+    c.restore(); c.new_path()
+
+def consola(F, x, y, tam=620, col="violeta", t=0.0, mandos=2, k=1.0, a=1.0):
+    """consola genérica en 2.5D (cara de arriba más clara), ranura, luz de encendido, rejillas y mandos con cable"""
+    if k <= 0.01 or a <= 0.01: return
+    base = _ob_col(col, "violeta"); s = tam / 2; mandos = max(0, min(4, int(mandos)))
+    _ob_sombra(F.c, x, y, s * 1.05 * k, s * 0.17 * k, a)
+    c = _ob_inicio(F, x, y, s, k, a)
+    luz, osc, linea = _ob_tonos(base)
+    def frente(cc): rrect(cc, -1, -0.78, 2, 0.78, 0.1)
+    def tapa(cc):
+        cc.move_to(-1, -0.74); cc.line_to(1, -0.74); cc.line_to(0.86, -1.08); cc.line_to(-0.86, -1.08); cc.close_path()
+    _pieza(c, tapa, _mezcla(base, (1, 1, 1), 0.28), (-1, -1.08, 1, -0.74), lw=0.05, brillo=False)
+    _pieza(c, frente, base, (-1, -0.78, 1, 0), lw=0.05, brillo=False)
+    # ranura en la tapa
+    c.new_path(); c.move_to(-0.42, -0.86); c.line_to(0.42, -0.86); c.line_to(0.36, -0.97); c.line_to(-0.36, -0.97); c.close_path()
+    c.set_source_rgba(0.04, 0.03, 0.08, 1); c.fill()
+    c.set_source_rgba(*_mezcla(base, (1, 1, 1), 0.7), 0.8); c.set_line_width(0.02); c.move_to(-0.42, -0.855); c.line_to(0.42, -0.855); c.stroke()
+    # franja oscura del frente con puertos
+    rrect(c, -0.9, -0.36, 1.8, 0.24, 0.06); c.set_source_rgba(*linea, 0.55); c.fill()
+    puertos = [(-0.66 + i * 0.44) for i in range(4)][:max(mandos, 2) if mandos else 2]
+    if mandos: puertos = [lerp(-0.6, 0.6, i / max(1, mandos - 1)) if mandos > 1 else 0 for i in range(mandos)]
+    for px in puertos:
+        rrect(c, px - 0.09, -0.3, 0.18, 0.12, 0.03); c.set_source_rgba(0.04, 0.03, 0.08, 1); c.fill()
+    # botones y luz de encendido
+    for i, bx in enumerate((-0.82, -0.62)):
+        rrect(c, bx, -0.62, 0.15, 0.1, 0.04); c.set_source(lgrad(0, -0.62, 0, -0.52, [(0, (*luz, 1)), (1, (*osc, 1))])); c.fill_preserve()
+        c.set_source_rgba(*linea, 1); c.set_line_width(0.02); c.stroke()
+    led = 0.6 + 0.4 * math.sin(t * 3.2)
+    c.arc(-0.34, -0.57, 0.04, 0, 2 * math.pi); c.set_source_rgba(1, 0.25 + 0.3 * led, 0.3, 1); c.fill()
+    # rejillas de ventilación
+    for i in range(5):
+        xx = 0.45 + i * 0.09
+        rrect(c, xx, -0.66, 0.045, 0.2, 0.02); c.set_source_rgba(*linea, 0.8); c.fill()
+    # brillo largo en el borde de la tapa
+    c.set_source_rgba(1, 1, 1, 0.45); c.set_line_width(0.025); c.move_to(-0.8, -1.05); c.line_to(0.2, -1.05); c.stroke()
+    # mandos con cable
+    for i, px in enumerate(puertos[:mandos]):
+        mx = lerp(-1.05, 1.05, i / max(1, mandos - 1)) if mandos > 1 else 0.85
+        my = 0.3 + 0.05 * (i % 2)
+        c.set_source_rgba(0.06, 0.05, 0.12, 1); c.set_line_width(0.035); c.set_line_cap(cairo.LINE_CAP_ROUND)
+        c.move_to(px, -0.2); c.curve_to(px, 0.1, mx, -0.1, mx, my - 0.15); c.stroke()
+        _ob_sombra(c, mx, my + 0.16, 0.36, 0.06, 0.8)
+        _mando(c, mx, my, 0.34, _mezcla(base, (0.55, 0.6, 0.75), 0.45), t, fase=i * 1.7)
+    _ob_fin(c, a)
+    if mandos:   # resplandor de la luz de encendido
+        F.g.set_source_rgba(1, 0.3, 0.35, 0.5 * led * a); F.g.arc(x - 0.34 * s * k, y - 0.57 * s * k, 0.09 * s * k, 0, 2 * math.pi); F.g.fill()
+
+def moneda(F, x, y, r=120, t=0.0, giro=1.0, k=1.0, a=1.0, simbolo="estrella", col="oro"):
+    """moneda genérica que gira (se ve el canto), con aro y símbolo en relieve"""
+    if k <= 0.01 or a <= 0.01: return
+    base = _ob_col(col, "oro"); luz, osc, linea = _ob_tonos(base)
+    ang = t * 3.4 * giro
+    sx = math.cos(ang) if giro else 1.0
+    ax = max(0.1, abs(sx))
+    c = F.c; c.save(); c.translate(x, y); c.scale(r * k, r * k); c.push_group()
+    # canto (grosor) hacia el lado contrario de la cara
+    if giro:
+        ed = 0.16 * math.sin(ang)
+        c.save(); c.translate(ed, 0); c.scale(ax, 1); c.arc(0, 0, 1, 0, 2 * math.pi); c.restore()
+        c.set_source_rgba(*osc, 1); c.fill()
+        c.rectangle(min(0, ed), -1, abs(ed), 2); c.set_source_rgba(*osc, 1); c.fill()
+    def cara(cc): cc.save(); cc.scale(ax, 1); cc.arc(0, 0, 1, 0, 2 * math.pi); cc.restore()
+    _pieza(c, cara, base, (-ax, -1, ax, 1), lw=0.07)
+    c.save(); c.scale(ax, 1)
+    c.arc(0, 0, 0.74, 0, 2 * math.pi); c.set_source_rgba(*linea, 0.55); c.set_line_width(0.06); c.stroke()
+    c.arc(0.02, 0.025, 0.74, math.pi * 1.1, math.pi * 1.6); c.set_source_rgba(1, 1, 1, 0.45); c.set_line_width(0.03); c.stroke()
+    if simbolo == "estrella":
+        _estrella_camino(c, -0.03, -0.035, 0.48); c.set_source_rgba(1, 1, 1, 0.6); c.fill()
+        _estrella_camino(c, 0, 0, 0.48); c.set_source(lgrad(-0.4, -0.5, 0.4, 0.5, [(0, (*osc, 1)), (1, (*tuple(v * 0.75 for v in base), 1))])); c.fill()
+    elif simbolo:
+        font(c, 0.9); e = c.text_extents(simbolo); sz = 0.9 * min(1, 1.0 / max(1e-3, e.x_advance)); font(c, sz); e = c.text_extents(simbolo)
+        for dx, col_ in ((-0.03, (1, 1, 1, 0.6)), (0, (*osc, 1))):
+            c.move_to(-e.x_advance / 2 + dx, sz * 0.36 + dx); c.text_path(simbolo); c.set_source_rgba(*col_); c.fill()
+    c.save(); c.arc(0, 0, 1, 0, 2 * math.pi); c.clip(); _ob_brillo_pasa(c, (-1, -1, 1, 1), t, periodo=1.9, al=0.5); c.restore()
+    c.restore()
+    c.pop_group_to_source(); c.paint_with_alpha(a); c.restore()
+    if giro and abs(sx) > 0.96:   # destello cuando queda de frente
+        g = F.g; g.set_source_rgba(*base, 0.55 * a); g.arc(x, y, r * k * 1.05, 0, 2 * math.pi); g.fill()
+
+def cofre(F, x, y, tam=520, t=0.0, abre=0.0, k=1.0, a=1.0, col="madera"):
+    """cofre genérico de madera con herrajes dorados; abre 0→1 levanta la tapa y deja salir luz y monedas"""
+    if k <= 0.01 or a <= 0.01: return
+    base = _ob_col(col, "madera"); oro = OBJETO_COLORES["oro"][:3]; s = tam / 2
+    abre = max(0.0, min(1.0, abre))
+    _ob_sombra(F.c, x, y, s * 1.05 * k, s * 0.17 * k, a)
+    if abre > 0:
+        g = F.g; g.save(); g.translate(x, y - 0.95 * s * k)
+        for i in range(9):
+            an = -math.pi / 2 + (i - 4) * 0.2 + 0.04 * math.sin(t * 2 + i)
+            g.move_to(0, 0); g.line_to(math.cos(an - 0.05) * s * 1.5, math.sin(an - 0.05) * s * 1.5); g.line_to(math.cos(an + 0.05) * s * 1.5, math.sin(an + 0.05) * s * 1.5)
+            g.close_path(); g.set_source_rgba(1, 0.82, 0.35, 0.35 * abre * a); g.fill()
+        g.restore()
+    c = _ob_inicio(F, x, y, s, k, a)
+    luz, osc, linea = _ob_tonos(base)
+    # boca abierta: interior oscuro con brillo dorado y monedas
+    if abre > 0:
+        c.new_path(); rrect(c, -0.92, -1.12, 1.84, 0.3, 0.06); c.set_source_rgba(0.08, 0.03, 0.02, 1); c.fill()
+        c.set_source(rgrad(0, -0.9, 0.05, 0.9, [(0, (1, 0.9, 0.5, 0.95 * abre)), (1, (1, 0.7, 0.2, 0))])); c.rectangle(-0.92, -1.12, 1.84, 0.3); c.fill()
+        for i in range(7):
+            cx_ = -0.66 + i * 0.22; cy_ = -0.9 - 0.06 * math.sin(i * 1.7)
+            c.save(); c.translate(cx_, cy_); c.scale(0.13, 0.08); c.arc(0, 0, 1, 0, 2 * math.pi); c.restore()
+            c.set_source_rgba(*linea, 1); c.set_line_width(0.02); c.stroke_preserve(); c.set_source_rgba(*_mezcla(oro, (1, 1, 1), 0.35), 1); c.fill()
+    def caja(cc): rrect(cc, -1, -0.95, 2, 0.95, 0.07)
+    _pieza(c, caja, base, (-1, -0.95, 1, 0), lw=0.055, brillo=False)
+    # vetas de la madera
+    for yy in (-0.68, -0.4, -0.15):
+        c.set_source_rgba(*linea, 0.35); c.set_line_width(0.02); c.move_to(-0.95, yy); c.curve_to(-0.3, yy - 0.03, 0.3, yy + 0.03, 0.95, yy); c.stroke()
+    for bx in (-0.66, 0.66):   # flejes dorados
+        b = bx
+        _pieza(c, lambda cc, b=b: cc.rectangle(b - 0.09, -0.95, 0.18, 0.95), oro, (b - 0.09, -0.95, b + 0.09, 0), lw=0.035, brillo=False)
+        for ry in (-0.8, -0.15):
+            c.arc(b, ry, 0.03, 0, 2 * math.pi); c.set_source_rgba(*_ob_tonos(oro)[2], 1); c.fill()
+    # tapa (arco); al abrir sube y se aplana (se ve de canto)
+    c.save()
+    c.translate(0, -0.95 - abre * 0.42); c.scale(1, 1 - 0.6 * abre)
+    def tapa(cc):
+        cc.move_to(-1, 0); cc.line_to(-1, -0.32); cc.curve_to(-1, -0.72, 1, -0.72, 1, -0.32); cc.line_to(1, 0); cc.close_path()
+    _pieza(c, tapa, _mezcla(base, (1, 1, 1), 0.08), (-1, -0.62, 1, 0), lw=0.055)
+    for bx in (-0.66, 0.66):
+        b = bx
+        def fleje(cc, b=b):
+            cc.move_to(b - 0.09, 0); cc.line_to(b - 0.09, -0.5 + abs(b) * 0.2); cc.line_to(b + 0.09, -0.52 + abs(b) * 0.2); cc.line_to(b + 0.09, 0); cc.close_path()
+        _pieza(c, fleje, oro, (b - 0.09, -0.55, b + 0.09, 0), lw=0.035, brillo=False)
+    c.restore()
+    # cerradura
+    if abre < 0.5:
+        def cerr(cc): rrect(cc, -0.17, -1.08, 0.34, 0.36, 0.06)
+        _pieza(c, cerr, oro, (-0.17, -1.08, 0.17, -0.72), lw=0.035, brillo=False)
+        c.arc(0, -0.93, 0.045, 0, 2 * math.pi); c.set_source_rgba(0.08, 0.04, 0.02, 1); c.fill()
+        c.move_to(-0.025, -0.92); c.line_to(0.025, -0.92); c.line_to(0.04, -0.8); c.line_to(-0.04, -0.8); c.close_path(); c.fill()
+    _ob_fin(c, a)
+
+def trofeo(F, x, y, tam=420, col="oro", t=0.0, k=1.0, a=1.0, flota=0.0):
+    """trofeo genérico: copa con asas, estrella en relieve, base de dos pisos y destellos"""
+    if k <= 0.01 or a <= 0.01: return
+    base = _ob_col(col, "oro"); s = tam / 2
+    bob = (0.5 + 0.5 * math.sin(t * 2.0)) * flota; alto = bob * tam * 0.05
+    _ob_sombra(F.c, x, y, s * 0.8 * k, s * 0.14 * k, a)
+    c = _ob_inicio(F, x, y, s, k, a, alto)
+    luz, osc, linea = _ob_tonos(base)
+    # asas (detrás de la copa)
+    for sd in (-1, 1):
+        c.new_path(); c.save(); c.translate(sd * 0.72, -2.15); c.scale(0.38, 0.42); c.arc(0, 0, 1, -math.pi / 2, math.pi / 2) if sd > 0 else c.arc_negative(0, 0, 1, -math.pi / 2, math.pi / 2); c.restore()
+        c.set_line_cap(cairo.LINE_CAP_ROUND)
+        c.set_source_rgba(*linea, 1); c.set_line_width(0.26); c.stroke_preserve()
+        c.set_source_rgba(*base, 1); c.set_line_width(0.14); c.stroke_preserve()
+        c.set_source_rgba(*_mezcla(base, (1, 1, 1), 0.55), 0.8); c.set_line_width(0.04); c.stroke()
+    def copa(cc):
+        cc.move_to(-0.82, -2.75); cc.line_to(0.82, -2.75); cc.curve_to(0.82, -1.95, 0.5, -1.55, 0.14, -1.45)
+        cc.line_to(0.14, -1.0); cc.line_to(-0.14, -1.0); cc.line_to(-0.14, -1.45); cc.curve_to(-0.5, -1.55, -0.82, -1.95, -0.82, -2.75); cc.close_path()
+    _pieza(c, copa, base, (-0.82, -2.75, 0.82, -1.0), lw=0.06)
+    c.save(); c.translate(0, -2.75); c.scale(0.82, 0.12); c.arc(0, 0, 1, 0, 2 * math.pi); c.restore()
+    c.set_source_rgba(*osc, 1); c.fill_preserve(); c.set_source_rgba(*linea, 1); c.set_line_width(0.04); c.stroke()
+    _estrella_camino(c, 0.025, -2.13, 0.3); c.set_source_rgba(*linea, 0.55); c.fill()
+    _estrella_camino(c, 0, -2.16, 0.3); c.set_source(lgrad(-0.3, -2.45, 0.3, -1.9, [(0, (*_mezcla(base, (1, 1, 1), 0.7), 1)), (1, (*base, 1))])); c.fill()
+    c.save(); c.new_path(); copa(c); c.clip(); _ob_brillo_pasa(c, (-0.82, -2.75, 0.82, -1.0), t, periodo=2.4, al=0.5); c.restore()
+    c.new_path()
+    _pieza(c, lambda cc: rrect(cc, -0.45, -1.05, 0.9, 0.22, 0.05), base, (-0.45, -1.05, 0.45, -0.83), lw=0.045, brillo=False)
+    oscuro = (0.2, 0.12, 0.28)
+    _pieza(c, lambda cc: rrect(cc, -0.72, -0.85, 1.44, 0.85, 0.08), oscuro, (-0.72, -0.85, 0.72, 0), lw=0.05, brillo=False)
+    rrect(c, -0.42, -0.58, 0.84, 0.3, 0.04); c.set_source(lgrad(0, -0.58, 0, -0.28, [(0, (*luz, 1)), (1, (*osc, 1))])); c.fill()
+    _ob_fin(c, a)
+    destellos(F, x, y - 2.0 * s * k - alto, t, n=6, rad=s * 1.25 * k, k=0.8 * a * k, col=(*_mezcla(base, (1, 1, 1), 0.5), 1))
+
 NEURONAS = None
 def red_neuronal(F, t, k, cx=W / 2, cy=980):
     global NEURONAS

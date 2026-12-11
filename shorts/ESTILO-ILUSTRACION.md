@@ -58,6 +58,14 @@ Referencia actual (Tetris espacio, 12-05, motor de hoy): degradados, brillos y m
 - **Las criaturas se dibujan a mano en cada guion** (bicho_gota y bicho_tri en Doom traición, bicho en Creeper y Mario clases, huevo en Pokémon color y Pokémon número 1): siempre una forma con degradado y dos puntos blancos por ojos, sin contorno, sin brillo, casi sin expresión. Mañana sale de la cola "Pokémon Rojo tiene un ataque al revés", que pide criaturas inventadas en 3 escenas (que se concentra, que se confunde, una fila de criaturas).
 - De fuera: las guías de diseño de personajes "cute"/kawaii hablan de formas redondas y simples, ojos grandes con reflejos y expresión clara (ver Fuentes; solo pude leer títulos y resúmenes). El contorno del mismo tono, la panza más clara y el brillo especular son técnica estándar de ilustración vectorial que ya aplicamos en la mascota y en `VOLUMEN`. De @yotelocuentoviral sigo sin encontrar descripciones de su estilo en la web, y no puedo ver sus videos cuadro por cuadro desde aquí.
 
+## Evidencia 2026-12-11
+
+- METRICAS-POR-VIDEO.md (10 dic) no cambió el ranking por % visto: mejores con .mp4 Space Invaders 128 %, Fantasmas 84 %, Pac-Man 256 81 %; peores con .mp4 Zelda nombre 35 %, Doom traición 43 %, Tetris creador 43 %. Volví a sacar sus cuadros (s 0, 2, 5, 10, 15, 20, 25 y el último) y los de Mario 64 cero estrellas (hoy). Entra a contar Mario clases (71 %, motor del 8 dic).
+- **Mario 64 (motor del 10 dic):** fondos llenos, escalera en perspectiva, criaturas con `criatura()`, mascota viva: bien. Lo flojo otra vez es **lo que el guion dibuja a mano**: el "cartucho original" (s 25) es un rectángulo gris plano con borde negro y un hueco azul; el cronómetro y el frasco también son planos.
+- **8 guiones dibujaron su propio cartucho a mano** (Mew, Atari, Pokémon millón de manos, Nintendo teléfono, Tetris espacio, Pokémon número 1, Pokémon color, Foco Energía), 2 su consola (PlayStation, Foco Energía) y 2 sus monedas (Pong, Atari): siempre planos, cada uno distinto. El próximo guion de la cola (Zelda Ocarina) pide una "consola genérica de 4 controles".
+- Detalle de guion (no del motor) visto hoy: en la escalera de Mario 64 la niebla se corta en una línea recta a y 520, y el "!" de la mascota se encima en el texto "MENOS DE 7 MIN" (s 20).
+- De fuera: guías de iconos/ilustración (IBM Design "flat style", Material Design iconography) piden un solo lenguaje de formas, una sola dirección de luz y tonos del mismo color para sombra y contorno en todos los objetos de un mismo producto. De @yotelocuentoviral sigo sin encontrar descripciones de su estilo en la web, y no puedo ver sus videos cuadro por cuadro desde aquí.
+
 ## Qué sirve
 
 1. **Un objeto protagonista grande** (40-80 % del ancho) o un patrón que llene el ancho de borde a borde. (Space Invaders 128 %, Donkey Kong 74 % vs Zelda 35 %, Tetris creador 43 %.)
@@ -66,6 +74,7 @@ Referencia actual (Tetris espacio, 12-05, motor de hoy): degradados, brillos y m
 4. **Una idea por escena**, que se entienda sin sonido. (Space Invaders, Fantasmas.)
 5. **Personajes con expresión** (ojos, cejas) cuando hay criaturas. (Doom: lo que mejor se ve de ese video.)
 6. **Figura separada del fondo**: más clara que lo que la rodea, con luz de un solo lado y sombra del otro. (Space Invaders vs Doom traición; desde el 8 dic el motor pone la luz y la sombra.)
+7. **Objetos con el mismo acabado en todos los Shorts** (contorno del mismo tono, luz arriba-izquierda, brillo), no cada guion con su versión plana. (Cartucho de Mario 64 y de Foco Energía, 11 dic.)
 
 ## Qué no sirve
 
@@ -116,6 +125,13 @@ Referencia actual (Tetris espacio, 12-05, motor de hoy): degradados, brillos y m
 - **Intentos dentro de la prueba:** los primeros "cuernitos" eran del color del cuerpo y en punta: parecían orejas de gato. Ahora son color hueso, curvos hacia afuera y van detrás del cuerpo.
 - **Apagar:** no hace falta; si un guion no la llama, no cambia nada.
 
+### 2026-12-11 — objetos listos con acabado (`cartucho()`, `consola()`, `moneda()`, `cofre()`, `trofeo()`) ✅ guardado
+- **Qué:** cinco funciones nuevas del motor para los objetos que más se repiten, todas genéricas y originales (sin forma exacta ni logo de ninguna consola o juego), con el mismo acabado que `criatura()` gracias a un ayudante común (`_pieza`): contorno limpio del mismo tono, degradado con la luz de arriba a la izquierda, luz de borde, sombra interior abajo-derecha, brillo de vidrio y sombra en el suelo; entrada con `k`. Y algo de vida: el cartucho flota y le pasa un brillo por la etiqueta (icono `estrella`/`rayo` o texto corto), la consola tiene la luz de encendido que late y de 0 a 4 mandos con cable (los botones se mueven), la moneda gira y se ve su canto (o de frente con `giro=0`, símbolo `estrella`/`1`), el cofre se abre con `abre` 0→1 (sube la tapa, sale luz dorada y se ven monedas) y el trofeo tiene estrella en relieve, brillo que pasa y destellos. Colores nuevos `OBJETO_COLORES` (los de criatura + oro, plata, rojo, madera, gris, negro, blanco).
+- **Por qué:** era la mejora n.º 6 de la lista, pero subió a la n.º 1: es lo que hoy se ve peor en los Shorts nuevos (el cartucho de Mario 64), 8 guiones ya dibujaron su propio cartucho plano, y el próximo de la cola (Zelda) pide una consola. No cambia cómo se escribe un guion: son funciones como `criatura()`, y la regla 7 de la guía les dice a las tareas de producción que las usen. Si un guion define su propia función con el mismo nombre, la suya manda (no se rompe ninguno de los viejos).
+- **Prueba:** (a) guion de Mario 64 (el más reciente) con motor viejo y nuevo: 38,60 s los dos, **video y audio idénticos byte a byte** (mismo MD5; no usa los objetos nuevos), sin errores, medidor de ritmo PASA, render ~6 min los dos. (b) Mismo guion con el cartucho hecho a mano cambiado por `cartucho(..., col="gris", col_etiqueta=N2)`, cuadro del s 25; (c) el cartucho rojo de Foco Energía y la consola de PlayStation (11-07) hechos a mano vs `cartucho(col="rojo", icono="rayo")` y `consola(col="plata", mandos=2)`, sobre el mismo fondo y con todo el acabado del motor; (d) la moneda de Pong vs `moneda()`. En los cuatro el nuevo se ve claramente mejor (volumen, detalle, brillo). Comparación en `shorts/ilustracion/2026-12-11/` (resumen: `antes-despues-resumen.jpg`).
+- **Intentos dentro de la prueba:** (1) el "1" y la estrella de la moneda salían crema sobre oro y casi no se leían: ahora van en oro oscuro con un filo de luz; (2) los rayos de luz del cofre abierto eran muy largos y parecían humo: se acortaron; la tapa abierta flotaba muy arriba: baja más pegada; (3) los mandos de la consola se salían del cuadro: se juntaron.
+- **Apagar:** no hace falta; si un guion no las llama, no cambia nada.
+
 ## Referencias que manda Dany
 
 ### 2026-12-05 · @CeseLabs, "por esto te acorralan los fantasmas de pacman" (~2 mil likes)
@@ -137,8 +153,9 @@ Enlace: https://youtube.com/shorts/Y0j5ivGCaBk · Captura: `shorts/ilustracion/r
 3. **Mascota que mira al objeto de la escena:** hoy los ojos van a la derecha y regresan; se podría apuntar a lo más brillante del cuadro. También un gesto nuevo "pensando" (mano en la barbilla).
 4. **Figuras oscuras sobre fondo claro:** `VOLUMEN` solo da volumen a lo que es más claro que su alrededor. Si aparece, probar la versión inversa.
 5. **Acelerar el render** (+~40 % desde el 8 dic): calcular `FONDO_LLENO` y `VOLUMEN` juntos a media resolución.
-6. **Más objetos listos con el mismo acabado que `criatura()`** (cartucho genérico, consola genérica, moneda, cofre, trofeo): hoy cada guion los dibuja a mano y salen planos (el cuaderno y el buey de Bowser buey, el reloj de Mario reloj).
-7. ~~Criatura original con volumen~~ (10 dic, `criatura()`), ~~más vida en la mascota~~ (9 dic, `VIDA`), ~~luz de contorno~~ y ~~sombra para asentar objetos~~ (8 dic, `VOLUMEN`), ~~fondo de pantalla llena automático~~ (7 dic), ~~capa de primer plano con paralaje~~ y ~~transición con empuje de cámara~~ (6 dic): hechas.
+6. **Segunda tanda de objetos listos:** consola portátil genérica, espada y escudo genéricos, cronómetro/reloj, frasco, cuaderno (los que siguen saliendo planos a mano: cronómetro y frasco de Mario 64, consola portátil de Foco Energía, cuaderno de Bowser buey).
+7. **Revisar que los guiones nuevos usen los objetos del motor** (regla 7 de la guía) y anotar si alguno sigue dibujando a mano un cartucho o una consola.
+8. ~~Objetos listos con acabado~~ (11 dic: cartucho, consola, moneda, cofre, trofeo), ~~Criatura original con volumen~~ (10 dic, `criatura()`), ~~más vida en la mascota~~ (9 dic, `VIDA`), ~~luz de contorno~~ y ~~sombra para asentar objetos~~ (8 dic, `VOLUMEN`), ~~fondo de pantalla llena automático~~ (7 dic), ~~capa de primer plano con paralaje~~ y ~~transición con empuje de cámara~~ (6 dic): hechas.
 
 ## Intentos que no sirvieron
 (ninguno todavía)
@@ -157,3 +174,5 @@ Enlace: https://youtube.com/shorts/Y0j5ivGCaBk · Captura: `shorts/ilustracion/r
 - Búsqueda sobre @yotelocuentoviral (9 dic): otra vez sin descripciones de su estilo.
 - Guías de diseño de personajes "cute"/kawaii encontradas el 10 dic: [Creative Bloq: 10 tips for kawaii character design](https://www.creativebloq.com/character-design/10-tips-kawaii-character-design-514833), [Tuts+: The elements of cute character design](https://design.tutsplus.com/articles/the-elements-of-cute-character-design--vector-3533), [Clip Studio Tips: Analysis of a cute creature](https://tips.clip-studio.com/en-us/articles/7185) (formas redondas y simples, ojos grandes con reflejos, proporciones de cabeza grande, expresión clara). Solo leí los títulos y resúmenes de la búsqueda, no las guías completas.
 - Búsqueda sobre @yotelocuentoviral (10 dic): otra vez sin descripciones de su estilo (solo salen generadores y cursos de animación genéricos).
+- Guías de estilo de iconos e ilustración leídas el 11 dic (solo títulos y resúmenes de la búsqueda): [IBM Design Language: Flat style](https://www.ibm.com/design/language/illustration/flat-style/design), [Material Design: Iconography](https://m2.material.io/design/iconography), [Shutterstock: técnicas para dar profundidad a vectores planos](https://www.shutterstock.com/blog/techniques-transform-flat-design-vectors) (una sola luz, sombra y contorno en tonos del mismo color, mismo lenguaje de formas en todo el set).
+- Búsqueda sobre @yotelocuentoviral (11 dic): otra vez sin descripciones de su estilo (solo generadores de video con IA y cursos genéricos).
