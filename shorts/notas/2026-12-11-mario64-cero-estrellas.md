@@ -23,3 +23,5 @@ RESULTADO: PASA
 ```
 
 Programado en Metricool: 2026-12-11 10:00 America/New_York, post 463925875, estado PENDING (no draft). https://app.metricool.com/planner/calendar?blogId=8066507&openWithPostUuid=-4093965521754307799
+
+**Corrección 11 dic 11:55 ET:** Metricool no lo publicó (estado ERROR: "You have reached your Metricool account limit."). Subido con Zapier (respaldo) a las 11:55 ET, público, ID de YouTube `RaQYnEVrMpk` https://www.youtube.com/watch?v=RaQYnEVrMpk
