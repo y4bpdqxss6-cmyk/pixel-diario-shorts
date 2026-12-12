@@ -21,3 +21,5 @@ PRIMER_SEGUNDO: se mueve (10 cuadros con movimiento)
 HUECOS_DE_MAS_DE_5_5S: ninguno
 RESULTADO: PASA
 ```
+
+Subido con Zapier (youtube_upload_video) el 2026-12-11 19:58 CST: ID `_3nj69txWjQ` · https://www.youtube.com/watch?v=_3nj69txWjQ (público, Educación).
