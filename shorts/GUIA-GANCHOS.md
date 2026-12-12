@@ -134,6 +134,15 @@ Por qué: las vistas se duplicaron pero los suscriptores casi no (9 → 16 por s
 
 YouTube no deja ponerlo por la API: lo pone Dany en la app en 20 segundos. En el aviso de cada Short nuevo, la tarea de producción agrega una línea **"Video relacionado: título (enlace)"** con el Short a enlazar: en una serie, la Parte 2 enlaza a la Parte 1 (y le pide a Dany que, al salir la Parte 2, cambie el de la Parte 1 para que apunte a la Parte 2); en un Short suelto, el Short del canal con más vistas del mismo juego o franquicia, y si no hay, el más visto de los últimos 30 días.
 
+## Prueba de gancho y duración (Dany, 12 dic; dura hasta el 26 dic)
+
+Por qué: solo 44 % de las vistas se quedan a ver (YouTube Analytics, 12 nov–11 dic) y en el video más visto (Mario 3) mucha gente se va entre el s 4 y el s 8, justo después del gancho.
+
+1. **Lo más fuerte, en el cuadro 0:** la imagen y el número o hecho más raro del Short van desde el primer cuadro (ej. la báscula marcando 398 KG con la ballena encima), no una introducción ni un contexto. Esto NO cambia la regla 5: el **porqué** sigue llegando después del s 20; lo que se adelanta es el **qué**, lo más sorprendente.
+2. **Segundos 3-8 sin contexto:** nada de "en 1996…", "este juego…" ni explicaciones. En ese tramo va una **segunda sorpresa** o una prueba visual del gancho ("y no es un error: está en la ficha oficial"), con cambio fuerte de imagen.
+3. **Duración alternada para medir:** los días PARES (fecha del día en que sale, America/Matamoros) los dos Shorts duran **25-30 s** (70-80 palabras); los días impares siguen en 30-40 s. Las series y los Shorts de comentarios también siguen esta regla según su día.
+4. En la nota de cada Short anota **"Prueba corta: sí/no"** y la duración final, para que el analista compare % que se queda, % visto y suscriptores entre los dos grupos. El 26 dic se decide con los datos qué duración se queda.
+
 ## Método de outliers (antes de escribir)
 
 Un outlier es un Short con muchas más vistas que el promedio de su propio canal: ahí el gancho o el tema hicieron la diferencia, no el tamaño del canal.
