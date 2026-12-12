@@ -20,6 +20,8 @@ Resumen obligatorio (aplica aunque no abras la guía):
 10. **3 de cada 4 Shorts sobre videojuegos famosos con un secreto;** serie fija "El juego te ayuda en secreto". Historia y otros temas, máximo 1 de cada 4.
 11. **Antes de escribir, busca outliers:** Shorts del nicho con 3 veces o más las vistas normales de su canal; copia su estructura de gancho, no su tema.
 12. **Series de 2 partes, 2 veces por semana** (lunes y jueves; mañana = Parte 1, noche = Parte 2): mismo juego, dato distinto en cada parte, "(Parte N)" en el título y chip en pantalla. Ver "Series de 2 partes" en la guía. Es la excepción a "nunca dos Shorts del mismo tema el mismo día".
+13. **Sábado en la mañana: Short que responde un comentario** del público, si hay uno bueno (ver la guía). Nunca el nombre ni la foto de quien comentó.
+14. **En el aviso de cada Short a Dany, agrega "Video relacionado: título (enlace)"** para que él lo enlace en la app (ver "Video relacionado" en la guía).
 
 Antes de programar la publicación, sigue también la sección "Aprendizajes de estadísticas" de [shorts/INSTRUCCIONES-SHORTS.md](shorts/INSTRUCCIONES-SHORTS.md) (horas, separación entre Shorts, títulos).
 

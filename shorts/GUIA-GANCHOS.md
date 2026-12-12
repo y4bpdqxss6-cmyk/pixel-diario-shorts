@@ -119,6 +119,21 @@ Por qué: las vistas se duplicaron pero los suscriptores casi no (9 → 16 por s
 - Una serie no rompe la regla de "nunca dos Shorts del mismo tema el mismo día": es la excepción.
 - En la nota y en el guion de cola de cada parte anota **"Serie: nombre-de-la-serie, parte N de 2"** para que el analista las compare con los Shorts sueltos.
 
+## Shorts que responden comentarios (regla de Dany, 12 dic; no quitar)
+
+- **Máximo 1 por semana**, el guion de la cola del **sábado** (mañana), y solo si hay un comentario bueno. Si no hay, ese día va un Short normal.
+- **Cómo encontrarlo:** con Zapier (YouTube, tool_name `youtube_make_api_get_request`), GET `https://www.googleapis.com/youtube/v3/commentThreads` con querystring `part=snippet`, `allThreadsRelatedToChannelId=UChUARj8iytygW1C2QDv_e-g`, `maxResults=50`, `order=time`, `textFormat=plainText`. Descarta los del propio canal (authorChannelId = UChUARj8iytygW1C2QDv_e-g), insultos, burlas y spam. Sirven: una **pregunta** ("¿y el truco de…?"), una **corrección** ("de hecho no existe el Pokémon #1…") o una **anécdota** que abra un dato nuevo, de los últimos 14 días.
+- **Verifica** lo que diga el comentario con 2 fuentes, como cualquier dato. Si el comentario tenía razón y nosotros no, dilo sin pena ("tenías razón, y es todavía más raro").
+- **En pantalla, en el cuadro 0:** una burbuja de comentario con el texto (máximo ~12 palabras, recortado sin cambiar su sentido) y el letrero "UN SEGUIDOR PREGUNTÓ" / "UN SEGUIDOR NOS CORRIGIÓ". **Nunca** el nombre, la foto ni el usuario de quien comentó.
+- Primera frase con el nombre famoso, como siempre ("Pokémon sí tiene un número 1… pero no es el que crees").
+- **Comentario fijado:** "¡Gracias por la pregunta! ¿Qué secreto quieres que respondamos el próximo sábado? 👇".
+- En la nota y en el guion anota **"Respuesta a comentario: id del comentario (videoId)"** para que el analista lo mida.
+- Al publicar, avísale a Dany cuál comentario se respondió y en qué video estaba, por si quiere contestarle con el enlace al Short desde la app.
+
+## Video relacionado (regla de Dany, 12 dic; no quitar)
+
+YouTube no deja ponerlo por la API: lo pone Dany en la app en 20 segundos. En el aviso de cada Short nuevo, la tarea de producción agrega una línea **"Video relacionado: título (enlace)"** con el Short a enlazar: en una serie, la Parte 2 enlaza a la Parte 1 (y le pide a Dany que, al salir la Parte 2, cambie el de la Parte 1 para que apunte a la Parte 2); en un Short suelto, el Short del canal con más vistas del mismo juego o franquicia, y si no hay, el más visto de los últimos 30 días.
+
 ## Método de outliers (antes de escribir)
 
 Un outlier es un Short con muchas más vistas que el promedio de su propio canal: ahí el gancho o el tema hicieron la diferencia, no el tamaño del canal.
