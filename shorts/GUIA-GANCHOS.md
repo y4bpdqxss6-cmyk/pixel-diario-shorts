@@ -105,6 +105,20 @@ Antes de entregar `publicar.txt`, confirma que la línea TÍTULO no está vacía
 - **Calidad antes que cantidad:** dos buenos al día rinden más que tres parecidos. Nunca dos Shorts del mismo tema el mismo día.
 - No juzgues un Short el primer día: muchos despegan días después.
 
+## Series de 2 partes (regla de Dany, 12 dic; no quitar)
+
+Por qué: las vistas se duplicaron pero los suscriptores casi no (9 → 16 por semana, ~1 por cada 1,350 vistas). La gente se suscribe cuando quiere ver lo que sigue.
+
+- **Frecuencia:** 2 series por semana. La noche que toque (lunes y jueves, fecha de America/Matamoros del día en que se publican), los 2 guiones de la cola son la **Parte 1** (sale en la mañana) y la **Parte 2** (sale en la noche) del mismo juego o tema.
+- **Cada parte se sostiene sola:** un dato distinto, completo, con su propio truco (regla del truco), su propio enfoque y una **categoría distinta** entre las dos partes (regla de variedad). Sigue el resto de la guía: gancho, 20-40 s y cierre en bucle.
+- **Elige temas con dos secretos fuertes** del mismo juego famoso (franquicias top), y deja el más fuerte para la Parte 2.
+- **Título:** el normal y al final " (Parte 1)" / " (Parte 2)", contando los 50 caracteres; la emoji va antes del paréntesis.
+- **En pantalla:** chip pequeño "PARTE 1/2" (o 2/2) toda la escena, fuera de la zona del gancho y de la mascota. En el último segundo de la Parte 1, un chip "PARTE 2 HOY →" sin romper el bucle (la voz termina igual que siempre).
+- **Comentario fijado:** Parte 1: "La Parte 2 sale hoy en la noche 👀 ¿qué crees que pasó?". Parte 2: "¿Te perdiste la Parte 1? Está en el canal 👆".
+- **Descripción de la Parte 2:** menciona que es la segunda parte.
+- Una serie no rompe la regla de "nunca dos Shorts del mismo tema el mismo día": es la excepción.
+- En la nota y en el guion de cola de cada parte anota **"Serie: nombre-de-la-serie, parte N de 2"** para que el analista las compare con los Shorts sueltos.
+
 ## Método de outliers (antes de escribir)
 
 Un outlier es un Short con muchas más vistas que el promedio de su propio canal: ahí el gancho o el tema hicieron la diferencia, no el tamaño del canal.
