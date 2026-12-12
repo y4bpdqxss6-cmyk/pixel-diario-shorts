@@ -143,6 +143,14 @@ Por qué: solo 44 % de las vistas se quedan a ver (YouTube Analytics, 12 nov–1
 3. **Duración alternada para medir:** los días PARES (fecha del día en que sale, America/Matamoros) los dos Shorts duran **25-30 s** (70-80 palabras); los días impares siguen en 30-40 s. Las series y los Shorts de comentarios también siguen esta regla según su día.
 4. En la nota de cada Short anota **"Prueba corta: sí/no"** y la duración final, para que el analista compare % que se queda, % visto y suscriptores entre los dos grupos. El 26 dic se decide con los datos qué duración se queda.
 
+## Cada Short sirve también para el video largo (regla de Dany, 12 dic; no quitar)
+
+Los Shorts se juntan después en videos largos horizontales de curiosidades (para las horas de video largo que pide la monetización). Por eso, en cada Short nuevo:
+- En la nota del Short (shorts/notas/) agrega un bloque **"Video largo:"** con: **Juego:** nombre completo; **Secreto en 6-8 palabras** (para el panel lateral, ej. "Todo el juego es una obra de teatro"); **Puente de entrada:** una frase de 1-2 s que podría presentarlo después de otro Short sin decir cuál ("Y si eso te sorprendió, Pac-Man esconde algo peor:"); **Grupo:** franquicia o época (Nintendo, Pokémon, arcade, PlayStation, PC…).
+- El Short tiene que entenderse solo, sin "como vimos ayer" ni "en el video anterior" (excepto las series, que lo dicen solo en el chip y el comentario fijado).
+- Nada importante fuera de la franja central del cuadro (x 60-1020): en el video largo el Short va en un marco y las orillas pueden recortarse.
+- Deja siempre en el repo el `guion.py`, `fuentes.md` y `publicar.txt` del Short (ya se hace): sirven para volver a armar o narrar en el video largo.
+
 ## Método de outliers (antes de escribir)
 
 Un outlier es un Short con muchas más vistas que el promedio de su propio canal: ahí el gancho o el tema hicieron la diferencia, no el tamaño del canal.

@@ -23,6 +23,7 @@ Resumen obligatorio (aplica aunque no abras la guía):
 13. **Sábado en la mañana: Short que responde un comentario** del público, si hay uno bueno (ver la guía). Nunca el nombre ni la foto de quien comentó.
 14. **En el aviso de cada Short a Dany, agrega "Video relacionado: título (enlace)"** para que él lo enlace en la app (ver "Video relacionado" en la guía).
 15. **Prueba hasta el 26 dic (ver "Prueba de gancho y duración" en la guía):** lo más fuerte en el cuadro 0, segundos 3-8 sin contexto (segunda sorpresa), y los días pares los Shorts duran 25-30 s. Anota "Prueba corta: sí/no" en la nota.
+16. **Cada Short se piensa también para un video largo:** en su nota va el bloque "Video largo:" (juego, secreto en 6-8 palabras, frase puente de entrada, grupo), se entiende solo sin mencionar otros videos y no pone nada importante en las orillas. Ver la guía.
 
 Antes de programar la publicación, sigue también la sección "Aprendizajes de estadísticas" de [shorts/INSTRUCCIONES-SHORTS.md](shorts/INSTRUCCIONES-SHORTS.md) (horas, separación entre Shorts, títulos).
 
