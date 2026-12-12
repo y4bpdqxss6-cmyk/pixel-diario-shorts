@@ -344,7 +344,7 @@ def _fl_prep():
     _fl["lin_u"] = (np.exp(-(du / 2.0) ** 2) + 0.35 * np.exp(-(du / 9.0) ** 2)) * piso
     _fl["v0"] = CV / dy; _fl["pxv"] = dy * dy / CV; _fl["iu"] = np.floor(u).astype(np.int64)
     _fl["niebla"] = (np.clip((ys - HZ) / 300.0, 0, 1) ** 1.3 * piso).astype(np.float32)
-    _fl["piso"] = piso
+    _fl["piso"] = piso; _fl["ys"], _fl["xs"] = ys, xs
     _fl["horiz"] = np.exp(-((ys - HZ) / 26.0) ** 2) * 0.30 * np.exp(-((xs - W / 2) / 520.0) ** 2)
     # matriz de puntitos (arriba del horizonte), cada uno titila con su propia fase
     S = 42.0; gx, gy = np.round(xs / S), np.round(ys / S)
@@ -382,6 +382,7 @@ def _fondo_lleno(img, t):
     h = ((P["iu"] * 73856093) ^ (np.floor(v).astype(np.int64) * 19349663)) % 7
     baldosa = (h == 0) * 0.10 + (h == 1) * 0.05
     piso = (np.maximum(P["lin_u"], lin_v) * 0.55 + baldosa * P["piso"]) * P["niebla"] + P["horiz"]
+    if SUELO["on"]: piso = piso * 0                          # el suelo de abajo lo dibuja _suelo() (12 dic)
     puntos = P["punto"] * (0.10 + 0.12 * np.sin(t * 1.7 + P["fase"]) ** 2) * P["arriba"]
     pat = (piso + puntos) * vac * P["masc"] * s
     pat = np.asarray(Image.fromarray(np.clip(pat * 255, 0, 255).astype(np.uint8)).resize((W, H), Image.BILINEAR))
@@ -389,6 +390,58 @@ def _fondo_lleno(img, t):
     col = _tono_escena(img) / 255.0
     out = img.astype(np.float32)
     out = 255 - (255 - out) * (1 - np.clip(a * col, 0, 1))        # mezcla "pantalla": solo suma luz
+    return np.clip(out, 0, 255).astype(np.uint8)
+
+# ---------- suelo visible (12 dic 2026, director de arte) ----------
+# Pedido de Dany (12 dic): "la mitad de abajo sigue vacía". El relleno del 7 dic casi nunca salía en escenas con
+# fondo de color (agua, degradados): exigía fondo oscuro y liso en 1/3 del cuadro, y las burbujas o rayos de luz lo
+# cortaban. _suelo() mira solo la parte de abajo (bajo el horizonte, y 1150): si está lisa (sin objetos; las motas
+# chicas no cuentan), dibuja ahí un suelo de verdad en perspectiva: oscurece el plano del piso para que se lea
+# como "suelo" distinto del cielo, baldosas con borde neón bien visible que avanzan hacia la cámara, unas más
+# claras que otras, línea de horizonte brillante y una mancha de luz al centro donde se para el protagonista.
+# Sigue a ~30 px de cualquier objeto (quedan sobre un hueco que los hace resaltar), fuera de la zona de la mascota,
+# no sale en el gancho (cuadro 0 idéntico) y entra en 0,6 s. Toma el tono vivo de la escena.
+# Apagar en un guion: motor.SUELO["on"] = False  (o SUELO["fuerza"] = 0.5; SUELO["oscuro"] cuánto oscurece el piso)
+SUELO = {"on": True, "fuerza": 1.0, "oscuro": 0.34, "lineas": 1.0, "min": 0.30}
+def _suelo(img, t):
+    if not (SUELO["on"] and FONDO_LLENO["on"]): return img
+    k = 1.0
+    if GANCHO["on"]:
+        k = ease((t - _gancho_fin()) / 0.6)
+        if k <= 0: return img
+    P = _fl_prep(); hw, hh = W // 2, H // 2; HZ = FONDO_LLENO["horizonte"]
+    # 1) dónde está libre: bloques de 16 px, poco contraste respecto a su alrededor y no muy claro (no tapa tarjetas)
+    lum = Image.fromarray(img.max(axis=2)).resize((W // 16, H // 16), Image.BOX)
+    dil = np.asarray(lum.filter(ImageFilter.MaxFilter(5))).astype(np.float32)
+    bg = np.asarray(lum.filter(ImageFilter.MinFilter(9)).filter(ImageFilter.GaussianBlur(3))).astype(np.float32)
+    lib = np.clip((40.0 - (dil - bg)) / 15.0, 0, 1) * np.clip((190.0 - dil) / 40.0, 0, 1)
+    abajo = lib[(HZ + 60) // 16:, 22:]                       # parte de abajo, sin la columna de la mascota
+    s = eio((float(abajo.mean()) - SUELO["min"]) / 0.2) * k * SUELO["fuerza"]
+    if s <= 0.01: return img
+    lib = np.asarray(Image.fromarray((lib * 255).astype(np.uint8)).resize((hw, hh), Image.BILINEAR)
+                     .filter(ImageFilter.GaussianBlur(9))).astype(np.float32) / 255.0
+    m = lib * P["piso"] * P["masc"] * s
+    # 2) el piso: más oscuro (se lee como plano), con luz al centro donde se para el protagonista
+    ys, xs = P["ys"], P["xs"]
+    rampa = np.clip((ys - HZ + 20) / 220.0, 0, 1); rampa = rampa * rampa * (3 - 2 * rampa)
+    foco = np.exp(-(((xs - W / 2) / 430.0) ** 2 + ((ys - (HZ + 170)) / 120.0) ** 2))
+    osc = 1 - SUELO["oscuro"] * rampa * (1 - 0.75 * foco) * m
+    # 3) baldosas con borde neón que avanzan
+    v = P["v0"] + t * 0.55
+    fv = v - np.floor(v); dv = np.minimum(fv, 1 - fv) * P["pxv"]
+    lin_v = (np.exp(-(dv / 2.2) ** 2) + 0.45 * np.exp(-(dv / 10.0) ** 2)) * P["piso"]
+    h = ((P["iu"] * 73856093) ^ (np.floor(v).astype(np.int64) * 19349663)) % 7
+    baldosa = (h == 0) * 0.16 + (h == 1) * 0.08
+    cerca = 0.45 + 0.55 * np.clip((ys - HZ) / 500.0, 0, 1)      # más fuerte cerca de la cámara
+    lin = (np.maximum(P["lin_u"], lin_v) * 0.75 * cerca + baldosa) * np.clip((ys - HZ) / 160.0, 0, 1) ** 1.1
+    luz = (lin * SUELO["lineas"] + 0.16 * foco + P["horiz"] * 1.8) * m
+    osc = np.asarray(Image.fromarray(np.clip(osc * 255, 0, 255).astype(np.uint8)).resize((W, H), Image.BILINEAR)).astype(np.float32) / 255.0
+    luz = np.asarray(Image.fromarray(np.clip(luz * 255, 0, 255).astype(np.uint8)).resize((W, H), Image.BILINEAR)).astype(np.float32) / 255.0
+    fondo = img[HZ + 120::12, 340::12].reshape(-1, 3).astype(np.float32).mean(0)   # color del fondo de abajo
+    col = fondo / max(1.0, fondo.max())
+    col = 0.6 * (col - col.min()) / max(1e-3, 1 - col.min()) + 0.4  # borde neón: el mismo tono del fondo, vivo y claro
+    out = img.astype(np.float32) * osc[:, :, None]
+    out = 255 - (255 - out) * (1 - np.clip(luz[:, :, None] * col, 0, 1))   # "pantalla": las líneas solo suman luz
     return np.clip(out, 0, 255).astype(np.uint8)
 
 _ANCLA_ZOOM = (185, 1480)   # centro de la mascota: el zoom de la transición la deja quieta en su zona
@@ -1409,6 +1462,7 @@ def frame(t):
             img = _zoom_img(img, 1 + EMPUJE["entra"] * (1 - ease(lt / 0.3)))
             prev = _zoom_img(prev, 1 + EMPUJE["sale"] * eio(lt / 0.3))
         img = (img * a + prev * (1 - a)).astype(np.uint8)
+    img = _suelo(img, t)
     img = _fondo_lleno(img, t)
     img = _luces(img, t)
     if MARCA and not (GANCHO["on"] and t < _gancho_fin() + 0.3):
