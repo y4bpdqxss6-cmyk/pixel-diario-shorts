@@ -21,3 +21,5 @@ PRIMER_SEGUNDO: se mueve (20 cuadros con movimiento)
 HUECOS_DE_MAS_DE_5_5S: ninguno
 RESULTADO: PASA
 ```
+
+Subido con Zapier (youtube_upload_video) el 2026-12-12 07:32 CST (13:32 UTC, 08:32 America/New_York): ID `muxL4Jzyzt0` · https://www.youtube.com/watch?v=muxL4Jzyzt0 (público, Educación). Metricool no se usó.
