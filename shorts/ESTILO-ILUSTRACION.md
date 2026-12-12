@@ -148,6 +148,8 @@ Enlace: https://youtube.com/shorts/Y0j5ivGCaBk · Captura: `shorts/ilustracion/r
 
 ## Mejoras pendientes (de más a menos impacto)
 
+**PRIORIDAD (Dany, 12 dic: "¿por qué no han salido las mejoras de animación?").** Las mejoras de dibujo sí salen (comparación `shorts/ilustracion/referencias/2026-12-12-antes-y-hoy.jpg`), pero se notan poco porque: (a) la mitad de abajo de casi todas las escenas sigue vacía (solo burbujas o puntitos tenues), sin el suelo/patrón denso de las referencias; (b) cada escena es una composición quieta (tarjeta o texto + un objeto) y casi no hay movimiento de cámara. Siguiente en este orden: **A.** que el relleno de pantalla llena se vea de verdad (más fuerte, en perspectiva, ocupando la mitad de abajo; probar con el guion de Pokémon ballena) ; **B.** ayudante de **cámara con revelación** (`camara(zoom_desde, zoom_hasta, centro)`: zoom out que revela dónde estaba el objeto, como la referencia @CuriosidexPok) y anotarlo en la guía para que el guion lo use en el giro después del s 20; **C.** que los objetos entren animados (rebote, giro, aparecer por partes) en vez de aparecer quietos.
+
 1. **Paletas listas** (`PALETA["espacio"]`, `["retro"]`, `["misterio"]`…) con fondo oscuro + 2 acentos saturados.
 2. **Variantes del fondo lleno:** hoy siempre es suelo de baldosas + puntitos. Probar un laberinto inventado o mosaico de píxeles para escenas "dentro de la máquina", elegible desde el guion.
 3. **Mascota que mira al objeto de la escena:** hoy los ojos van a la derecha y regresan; se podría apuntar a lo más brillante del cuadro. También un gesto nuevo "pensando" (mano en la barbilla).
