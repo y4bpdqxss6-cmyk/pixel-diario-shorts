@@ -1153,6 +1153,225 @@ def trofeo(F, x, y, tam=420, col="oro", t=0.0, k=1.0, a=1.0, flota=0.0):
     _ob_fin(c, a)
     destellos(F, x, y - 2.0 * s * k - alto, t, n=6, rad=s * 1.25 * k, k=0.8 * a * k, col=(*_mezcla(base, (1, 1, 1), 0.5), 1))
 
+# ---------- animales originales bien dibujados (12 dic 2026, director de arte) ----------
+# Pedido de Dany (12 dic): "las criaturas no ayudan a reconocer el tema" (una gota verde con cola para una ballena).
+# Cuando el tema habla de un animal (ballena, pez, tortuga…), dibuja el ANIMAL REAL en estilo caricatura del canal,
+# nunca el diseño de un personaje de juego ni algo que se le parezca:
+#   animal(F, x, y_suelo, tipo="ballena", tam=760, col=None, cara="feliz", t=t, k=1, a=1, mira=None, nada=1.0,
+#          chorro=0.0, voltea=False)
+# tipo: "ballena", "pez", "tortuga". tam = largo en px (mejor 600-900 la ballena, 380-560 pez y tortuga).
+# cara: "feliz", "contento", "neutral", "sorpresa", "enojo", "triste", "confundido", "concentrado", "mareado".
+# nada 0…1: flota y se mece (cola/aletas se mueven); chorro 0…1: chorrito de agua de la ballena;
+# voltea=True: mira a la derecha (por defecto mira a la izquierda). (x, y_suelo): punto del suelo bajo el animal.
+# Mismo acabado que criatura() y los objetos: contorno del mismo tono, degradado con luz arriba-izquierda, panza clara,
+# luz de borde, brillo, sombra en el suelo, ojo grande con reflejos que parpadea y mira.
+ANIMAL_COLORES = {"ballena": hx("3F7BF0"), "pez": hx("FF8A3D"), "tortuga": hx("3FCF7A")}
+
+def _an_ceja_boca(c, ex, ey, r, cara, iris, mx, my, mw, lado=-1):
+    c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_source_rgba(*iris, 1); c.set_line_width(r * 0.32)
+    ce = {"enojo": (0.25, -0.25), "concentrado": (0.2, -0.15), "triste": (-0.25, 0.25), "sorpresa": (-0.2, -0.2),
+          "confundido": (-0.35, -0.1)}
+    if cara in ce:
+        a0, a1 = ce[cara]; yb = ey - r * 1.55
+        c.move_to(ex + lado * r * 0.9, yb + a0 * r); c.line_to(ex - lado * r * 0.8, yb + a1 * r); c.stroke()
+    c.set_line_width(r * 0.26)
+    if cara in ("feliz", "contento"):
+        c.move_to(mx, my); c.curve_to(mx - lado * mw * 0.35, my + mw * 0.45, mx - lado * mw * 0.8, my + mw * 0.45, mx - lado * mw, my + mw * 0.05)
+        c.stroke()
+    elif cara == "sorpresa":
+        c.save(); c.translate(mx - lado * mw * 0.45, my + mw * 0.15); c.scale(mw * 0.2, mw * 0.26); c.arc(0, 0, 1, 0, 6.3); c.restore()
+        c.set_source_rgba(0.28, 0.06, 0.12, 1); c.fill_preserve(); c.set_source_rgba(*iris, 1); c.stroke()
+    elif cara in ("triste", "enojo"):
+        c.move_to(mx, my + mw * 0.25); c.curve_to(mx - lado * mw * 0.35, my - mw * 0.05, mx - lado * mw * 0.7, my - mw * 0.05, mx - lado * mw, my + mw * 0.25); c.stroke()
+    elif cara in ("confundido", "mareado"):
+        c.move_to(mx, my + mw * 0.1)
+        for i in range(1, 11): c.line_to(mx - lado * mw * i / 10, my + mw * 0.1 + mw * 0.08 * math.sin(i * 1.7))
+        c.stroke()
+    else:
+        c.move_to(mx, my); c.curve_to(mx - lado * mw * 0.4, my + mw * 0.15, mx - lado * mw * 0.7, my + mw * 0.15, mx - lado * mw, my); c.stroke()
+
+def animal(F, x, y, tipo="ballena", tam=760, col=None, cara="feliz", t=0.0, k=1.0, a=1.0, mira=None, nada=1.0,
+           chorro=0.0, voltea=False, semilla=0):
+    if k <= 0.01 or a <= 0.01: return
+    base = _ob_col(col if col is not None else ANIMAL_COLORES.get(tipo, ANIMAL_COLORES["ballena"]))
+    luz, osc, linea = _ob_tonos(base)
+    iris = (0.09, 0.07, 0.16)
+    panza = _mezcla(base, (1, 0.97, 0.88), 0.72)
+    fase = semilla * 1.3
+    tb = (t + fase) % 3.6; parp = 1.0 - (1 - abs(tb - 0.07) / 0.07) if tb < 0.14 else 1.0
+    if mira is None: mira = -0.5 + 0.3 * math.sin(t * 0.7 + fase)
+    s = tam / {"ballena": 2.55, "pez": 2.1, "tortuga": 2.3}.get(tipo, 2.4)   # tam = largo total
+    x = x + ({"ballena": -0.24, "pez": -0.08, "tortuga": 0.08}.get(tipo, 0) * s * k) * (-1 if voltea else 1)
+    flot = nada * (0.05 * math.sin(t * 1.9 + fase))
+    alto_c = {"ballena": 0.62, "pez": 0.75, "tortuga": 0.5}.get(tipo, 0.6)
+    c = F.c
+    # sombra en el suelo (se achica cuando sube)
+    c.save(); _ob_sombra(c, x, y, s * 0.85 * k * (1 - flot), s * 0.09 * k, a * 0.9); c.restore()
+    c.save(); c.translate(x, y - s * (alto_c + flot) * k); c.scale(s * k, s * k)
+    if voltea: c.scale(-1, 1)
+    c.push_group()
+    if tipo == "pez": _an_pez(c, t, base, luz, osc, linea, panza, iris, cara, parp, mira, nada, fase)
+    elif tipo == "tortuga": _an_tortuga(c, t, base, luz, osc, linea, panza, iris, cara, parp, mira, nada, fase)
+    else: _an_ballena(c, t, base, luz, osc, linea, panza, iris, cara, parp, mira, nada, chorro, fase)
+    c.pop_group_to_source(); c.paint_with_alpha(a); c.restore()
+
+def _an_ballena(c, t, base, luz, osc, linea, panza, iris, cara, parp, mira, nada, chorro, fase):
+    sw = nada * math.sin(t * 2.4 + fase)                       # vaivén de la cola
+    def cuerpo(c):
+        c.move_to(-1.0, 0.02)
+        c.curve_to(-1.02, -0.38, -0.62, -0.56, -0.18, -0.55)
+        c.curve_to(0.25, -0.54, 0.6, -0.36, 0.86, -0.16 - 0.03 * sw)
+        c.curve_to(0.95, -0.1 - 0.04 * sw, 1.02, -0.07 - 0.05 * sw, 1.08, -0.04 - 0.06 * sw)
+        c.curve_to(1.0, -0.02 - 0.05 * sw, 0.95, 0.0, 0.9, 0.03)
+        c.curve_to(0.8, 0.08, 0.6, 0.28, 0.2, 0.37)
+        c.curve_to(-0.2, 0.45, -0.7, 0.42, -0.9, 0.3)
+        c.curve_to(-0.98, 0.22, -1.0, 0.14, -1.0, 0.02); c.close_path()
+    def cola(c):
+        c.save(); c.translate(1.0, -0.05 - 0.06 * sw); c.rotate(-0.25 + 0.22 * sw)
+        c.move_to(-0.16, 0.0)
+        c.curve_to(0.08, -0.1, 0.16, -0.3, 0.14, -0.46)
+        c.curve_to(0.3, -0.42, 0.42, -0.3, 0.44, -0.18)
+        c.curve_to(0.34, -0.12, 0.26, -0.04, 0.22, 0.02)
+        c.curve_to(0.3, 0.06, 0.42, 0.16, 0.46, 0.3)
+        c.curve_to(0.3, 0.32, 0.12, 0.22, 0.05, 0.1)
+        c.curve_to(0.0, 0.1, -0.08, 0.08, -0.16, 0.06); c.close_path(); c.restore()
+    def aleta_lejos(c):
+        c.move_to(-0.2, 0.3); c.curve_to(-0.1, 0.5, 0.05, 0.6, 0.12, 0.58); c.curve_to(0.06, 0.45, 0.0, 0.36, -0.04, 0.3); c.close_path()
+    def dorsal(c):
+        c.move_to(0.42, -0.42); c.curve_to(0.5, -0.54, 0.56, -0.58, 0.62, -0.58); c.curve_to(0.6, -0.48, 0.6, -0.4, 0.64, -0.33); c.close_path()
+    ang = 0.25 * math.sin(t * 2.4 + fase + 0.8) * nada
+    def aleta(c):
+        c.save(); c.translate(-0.38, 0.26); c.rotate(0.15 + ang)
+        c.move_to(-0.08, -0.04); c.curve_to(-0.06, 0.1, 0.08, 0.26, 0.3, 0.34)
+        c.curve_to(0.4, 0.37, 0.45, 0.3, 0.4, 0.24)
+        c.curve_to(0.3, 0.12, 0.2, 0.0, 0.12, -0.07); c.close_path(); c.restore()
+    caja = (-1.0, -0.56, 1.04, 0.45)
+    # piezas de atrás (más oscuras)
+    _pieza(c, aleta_lejos, _mezcla(base, (0, 0, 0.05), 0.35), (-0.2, 0.3, 0.12, 0.6), lw=0.03, brillo=False)
+    _pieza(c, dorsal, base, (0.42, -0.58, 0.64, -0.33), lw=0.03, brillo=False)
+    _pieza(c, cola, base, (0.95, -0.5, 1.5, 0.35), lw=0.035, brillo=False)
+    _pieza(c, cuerpo, base, caja, lw=0.035, brillo=False)
+    # panza clara con surcos, recortada al cuerpo
+    c.save(); c.new_path(); cuerpo(c); c.clip()
+    c.move_to(-1.05, 0.08); c.curve_to(-0.7, 0.2, -0.2, 0.22, 0.3, 0.16); c.curve_to(0.6, 0.12, 0.8, 0.02, 0.95, -0.04)
+    c.line_to(1.1, 0.6); c.line_to(-1.1, 0.6); c.close_path()
+    c.set_source(lgrad(0, 0.08, 0, 0.45, [(0, (*panza, 1)), (1, (*_mezcla(panza, base, 0.35), 1))])); c.fill()
+    c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_line_width(0.022)
+    for i in range(5):
+        yy = 0.17 + i * 0.05
+        c.move_to(-0.9 + i * 0.03, yy); c.curve_to(-0.6, yy + 0.04, -0.2, yy + 0.04, 0.15 - i * 0.04, yy - 0.01)
+        c.set_source_rgba(*_mezcla(panza, base, 0.55), 1); c.stroke()
+    # manchitas claras en el lomo
+    for (px, py, pr) in ((0.05, -0.42, 0.035), (0.18, -0.36, 0.025), (-0.05, -0.33, 0.02), (0.3, -0.3, 0.03), (0.42, -0.22, 0.02)):
+        c.arc(px, py, pr, 0, 6.3); c.set_source_rgba(*luz, 0.55); c.fill()
+    c.restore()
+    # brillo grande del lomo
+    c.save(); c.translate(-0.45, -0.38); c.rotate(-0.25); c.scale(0.32, 0.06); c.arc(0, 0, 1, 0, 6.3); c.restore()
+    c.set_source_rgba(1, 1, 1, 0.5); c.fill()
+    c.arc(-0.1, -0.47, 0.022, 0, 6.3); c.set_source_rgba(1, 1, 1, 0.55); c.fill()
+    # aleta pectoral (delante)
+    _pieza(c, aleta, _mezcla(base, (0, 0, 0.1), 0.15), (-0.45, 0.2, 0.1, 0.7), lw=0.03, brillo=False)
+    # ojo, ceja, boca, mejilla
+    ex, ey, r = -0.62, -0.1, 0.11
+    _cr_ojo(c, ex, ey, r, mira, parp, iris, cara, -1)
+    _an_ceja_boca(c, ex, ey, r, cara, iris, -0.98, 0.1, 0.42 if cara in ("feliz", "contento") else 0.3)
+    if cara in ("feliz", "contento", "sorpresa", "neutral"):
+        c.save(); c.translate(-0.5, 0.1); c.scale(0.1, 0.05); c.arc(0, 0, 1, 0, 6.3); c.restore()
+        c.set_source_rgba(1, 0.45, 0.6, 0.45); c.fill()
+    # orificio y chorrito
+    c.save(); c.translate(-0.3, -0.545); c.scale(0.05, 0.015); c.arc(0, 0, 1, 0, 6.3); c.restore()
+    c.set_source_rgba(*linea, 0.9); c.fill()
+    if chorro > 0.01:
+        for i in range(9):
+            u = (t * 1.3 + i / 9) % 1; lado = (i % 3 - 1)
+            px = -0.3 + lado * 0.22 * u * chorro; py = -0.57 - 0.55 * math.sin(u * math.pi * 0.95) * chorro
+            rr = 0.045 * (1 - 0.55 * u) * (0.6 + 0.4 * chorro)
+            c.arc(px, py, rr, 0, 6.3); c.set_source_rgba(0.72, 0.92, 1, 0.9 * (1 - u * 0.6)); c.fill()
+            c.arc(px - rr * 0.3, py - rr * 0.3, rr * 0.35, 0, 6.3); c.set_source_rgba(1, 1, 1, 0.9 * (1 - u)); c.fill()
+
+def _an_pez(c, t, base, luz, osc, linea, panza, iris, cara, parp, mira, nada, fase):
+    sw = nada * math.sin(t * 4.0 + fase)
+    def cuerpo(c):
+        c.move_to(-0.95, 0.0)
+        c.curve_to(-0.9, -0.42, -0.3, -0.62, 0.2, -0.5)
+        c.curve_to(0.5, -0.4, 0.66, -0.2, 0.72, 0.0)
+        c.curve_to(0.66, 0.2, 0.5, 0.4, 0.2, 0.48)
+        c.curve_to(-0.3, 0.6, -0.9, 0.42, -0.95, 0.0); c.close_path()
+    def cola(c):
+        c.save(); c.translate(0.66, 0); c.rotate(0.2 * sw)
+        c.move_to(0, 0); c.curve_to(0.15, -0.15, 0.3, -0.42, 0.42, -0.5); c.curve_to(0.36, -0.2, 0.36, 0.2, 0.42, 0.5)
+        c.curve_to(0.3, 0.42, 0.15, 0.15, 0, 0); c.close_path(); c.restore()
+    def dorsal(c):
+        c.move_to(-0.35, -0.52); c.curve_to(-0.2, -0.85, 0.15, -0.8, 0.35, -0.42); c.close_path()
+    def ventral(c):
+        c.move_to(0.0, 0.5); c.curve_to(0.08, 0.72, 0.25, 0.7, 0.32, 0.4); c.close_path()
+    def lateral(c):
+        c.save(); c.translate(-0.25, 0.12); c.rotate(0.3 + 0.3 * sw)
+        c.move_to(0, 0); c.curve_to(0.15, -0.08, 0.32, -0.02, 0.36, 0.08); c.curve_to(0.25, 0.14, 0.1, 0.12, 0, 0); c.close_path(); c.restore()
+    oscf = _mezcla(base, (0.6, 0.1, 0.1), 0.25)
+    _pieza(c, dorsal, oscf, (-0.35, -0.85, 0.35, -0.42), lw=0.03, brillo=False)
+    _pieza(c, ventral, oscf, (0, 0.4, 0.32, 0.72), lw=0.03, brillo=False)
+    _pieza(c, cola, oscf, (0.66, -0.5, 1.1, 0.5), lw=0.03, brillo=False)
+    _pieza(c, cuerpo, base, (-0.95, -0.6, 0.72, 0.55), lw=0.035, brillo=False)
+    c.save(); c.new_path(); cuerpo(c); c.clip()
+    c.rectangle(-1, 0.12, 2, 0.6); c.set_source(lgrad(0, 0.1, 0, 0.5, [(0, (*panza, 0.0)), (0.3, (*panza, 0.9)), (1, (*panza, 1))])); c.fill()
+    c.set_line_width(0.02)
+    for i in range(4):
+        for j in range(3):
+            cx_, cy_ = -0.15 + i * 0.18, -0.28 + j * 0.2 + (i % 2) * 0.1
+            c.arc(cx_, cy_, 0.09, math.pi * 0.35, math.pi * 1.65); c.set_source_rgba(*luz, 0.45); c.stroke()
+    c.move_to(-0.42, -0.45); c.curve_to(-0.32, -0.15, -0.32, 0.15, -0.42, 0.42); c.set_source_rgba(*linea, 0.5); c.set_line_width(0.03); c.stroke()
+    c.restore()
+    c.save(); c.translate(-0.4, -0.38); c.rotate(-0.4); c.scale(0.22, 0.05); c.arc(0, 0, 1, 0, 6.3); c.restore(); c.set_source_rgba(1, 1, 1, 0.5); c.fill()
+    _pieza(c, lateral, oscf, (-0.25, -0.1, 0.12, 0.2), lw=0.025, brillo=False)
+    ex, ey, r = -0.6, -0.12, 0.14
+    _cr_ojo(c, ex, ey, r, mira, parp, iris, cara, -1)
+    _an_ceja_boca(c, ex, ey, r, cara, iris, -0.93, 0.08, 0.2)
+
+def _an_tortuga(c, t, base, luz, osc, linea, panza, iris, cara, parp, mira, nada, fase):
+    paso = nada * math.sin(t * 3.0 + fase)
+    piel = _mezcla(base, (1, 1, 0.6), 0.25)
+    capa = _ob_col("naranja"); capa = _mezcla(capa, (0.55, 0.3, 0.1), 0.35)
+    def pata(px, d):
+        def f(c):
+            c.save(); c.translate(px + 0.05 * d, 0.32); c.move_to(-0.1, 0); c.line_to(0.1, 0); c.curve_to(0.12, 0.18, 0.12, 0.26, 0.06, 0.3)
+            c.line_to(-0.08, 0.3); c.curve_to(-0.13, 0.22, -0.12, 0.12, -0.1, 0); c.close_path(); c.restore()
+        return f
+    for px, d in ((-0.38, paso), (0.45, -paso)):
+        _pieza(c, pata(px + 0.08, -d), _mezcla(piel, (0, 0, 0), 0.25), (px - 0.1, 0.3, px + 0.2, 0.62), lw=0.03, brillo=False)
+    def cola(c):
+        c.move_to(0.78, 0.18); c.curve_to(0.92, 0.18, 1.0, 0.24, 1.04, 0.3); c.curve_to(0.94, 0.3, 0.84, 0.3, 0.76, 0.3); c.close_path()
+    _pieza(c, cola, piel, (0.76, 0.18, 1.04, 0.3), lw=0.025, brillo=False)
+    hy = -0.05 + 0.03 * paso
+    def cabeza(c):
+        c.move_to(-0.55, 0.22); c.curve_to(-0.7, 0.05, -0.75, hy - 0.05, -0.9, hy - 0.12)
+        c.curve_to(-1.12, hy - 0.2, -1.2, hy + 0.1, -1.08, hy + 0.2)
+        c.curve_to(-0.95, hy + 0.28, -0.75, 0.32, -0.55, 0.32); c.close_path()
+    _pieza(c, cabeza, piel, (-1.2, hy - 0.22, -0.55, 0.32), lw=0.03, brillo=False)
+    for px, d in ((-0.5, -paso), (0.35, paso)):
+        _pieza(c, pata(px, d), piel, (px - 0.12, 0.3, px + 0.15, 0.62), lw=0.03, brillo=False)
+    def borde(c):
+        c.move_to(-0.82, 0.32); c.curve_to(-0.8, 0.24, 0.8, 0.24, 0.82, 0.32); c.curve_to(0.8, 0.42, -0.8, 0.42, -0.82, 0.32); c.close_path()
+    _pieza(c, borde, _mezcla(capa, (1, 0.9, 0.6), 0.35), (-0.82, 0.24, 0.82, 0.42), lw=0.03, brillo=False)
+    def concha(c):
+        c.move_to(-0.8, 0.3); c.curve_to(-0.8, -0.35, -0.4, -0.62, 0.0, -0.62)
+        c.curve_to(0.4, -0.62, 0.8, -0.35, 0.8, 0.3); c.close_path()
+    _pieza(c, concha, capa, (-0.8, -0.62, 0.8, 0.3), lw=0.035, brillo=False)
+    c.save(); c.new_path(); concha(c); c.clip()
+    plac = [(0, -0.3, 0.2), (-0.42, -0.1, 0.17), (0.42, -0.1, 0.17), (-0.2, 0.15, 0.15), (0.2, 0.15, 0.15), (-0.62, 0.2, 0.12), (0.62, 0.2, 0.12)]
+    for px, py, pr in plac:
+        c.new_path()
+        for i in range(6):
+            an = i * math.pi / 3 + math.pi / 6; (c.move_to if i == 0 else c.line_to)(px + pr * math.cos(an), py + pr * 0.85 * math.sin(an))
+        c.close_path()
+        c.set_source(lgrad(px - pr, py - pr, px + pr, py + pr, [(0, (*_mezcla(capa, (1, 0.95, 0.7), 0.45), 1)), (1, (*capa, 1))])); c.fill_preserve()
+        c.set_source_rgba(*_ob_tonos(capa)[2], 0.8); c.set_line_width(0.025); c.stroke()
+    c.restore()
+    c.save(); c.translate(-0.3, -0.42); c.rotate(-0.5); c.scale(0.22, 0.06); c.arc(0, 0, 1, 0, 6.3); c.restore(); c.set_source_rgba(1, 1, 1, 0.5); c.fill()
+    ex, ey, r = -0.9, hy - 0.02, 0.09
+    _cr_ojo(c, ex, ey, r, mira, parp, iris, cara, -1)
+    _an_ceja_boca(c, ex, ey, r, cara, iris, -1.12, hy + 0.13, 0.2)
+
 NEURONAS = None
 def red_neuronal(F, t, k, cx=W / 2, cy=980):
     global NEURONAS
