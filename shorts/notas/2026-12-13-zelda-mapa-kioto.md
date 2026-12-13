@@ -34,3 +34,8 @@ Video largo:
 - **Grupo:** Nintendo / Zelda
 
 Video relacionado (para Dany): Zelda aprendió a pelear viendo ninjas 🥷 (https://www.youtube.com/watch?v=RtRtXP1UHPk), el Short de Zelda con más vistas del canal.
+
+## Publicación
+Subido con Zapier (YouTube Upload Video) el 13 dic 2026 21:33 UTC (4:33 pm hora del Este), público, categoría Educación (27).
+- ID de YouTube: fP0knKRJd30
+- Enlace: https://www.youtube.com/watch?v=fP0knKRJd30
