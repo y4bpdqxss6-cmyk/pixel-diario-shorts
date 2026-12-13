@@ -29,4 +29,5 @@ Video largo:
 
 Video relacionado (para Dany): Minecraft borra a alguien que nunca existió 👻 (https://www.youtube.com/watch?v=2FXdm96dPas), el Short de Minecraft con más vistas.
 
-Subida: pendiente (se llena abajo).
+Subido con Zapier (youtube_upload_video) el 2026-12-12 20:55 CST (02:55 UTC del 13 dic, 21:55 America/New_York): ID `yAYPTyxQevo` · https://www.youtube.com/watch?v=yAYPTyxQevo (público, Educación). Metricool no se usó.
+Nota: la tarea corrió a las 9:40 pm ET, más tarde que la hora de la regla 17 (4:13 pm ET).
