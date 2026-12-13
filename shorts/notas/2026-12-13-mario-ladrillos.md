@@ -28,3 +28,5 @@ Video largo:
 - **Grupo:** Nintendo / NES
 
 Video relacionado (para Dany): Super Mario Bros. 3 nunca pasó de verdad 🎭 (https://www.youtube.com/watch?v=1usI0dUppgc), el Short de Mario con más vistas del canal.
+
+Subido con Zapier (youtube_upload_video) el 2026-12-13 10:36 CST (16:36 UTC, 11:36 America/New_York): ID `ZRgtlaMvDZI` · https://www.youtube.com/watch?v=ZRgtlaMvDZI (público, Educación). Metricool no se usó.
