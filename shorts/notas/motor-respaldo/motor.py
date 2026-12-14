@@ -1807,6 +1807,28 @@ def _pe_cara(c, cara, mira, parp, t, piel):
     """cara en unidades de la cabeza (radio 1), igual que criatura() pero con ojos un poco más abajo"""
     iris = (0.09, 0.07, 0.16)
     ey = 0.08; ex = 0.38; r = 0.27 * (1.15 if cara == "sorpresa" else 1.0)
+    if _SPRITE[0]:                                                   # cara de sprite: rasgos de 1-2 píxeles, sin medios tonos
+        c.set_source_rgba(*iris, 1)
+        for sd in (-1, 1):
+            if parp < 0.5 or cara == "contento":
+                c.rectangle(sd * ex - 0.14, ey - 0.03, 0.28, 0.11); c.fill()
+            elif cara == "concentrado":
+                c.rectangle(sd * ex - 0.08, ey - 0.08, 0.17, 0.22); c.fill()
+                c.rectangle(sd * ex - 0.18, ey - 0.27, 0.34, 0.09); c.fill()             # ceja baja: pensando
+            else:
+                hh = 0.36 if cara == "sorpresa" else 0.3
+                c.rectangle(sd * ex - 0.08 + mira * 0.05, ey - hh / 2, 0.17, hh); c.fill()
+                c.set_source_rgba(1, 1, 1, 1); c.rectangle(sd * ex - 0.08 + mira * 0.05, ey - hh / 2, 0.08, 0.09); c.fill()
+                c.set_source_rgba(*iris, 1)
+        if cara == "enojo":
+            for sd in (-1, 1): c.move_to(sd * (ex + 0.18), ey - 0.3); c.line_to(sd * (ex - 0.14), ey - 0.2); c.set_line_width(0.12); c.stroke()
+        my = 0.5
+        if cara == "sorpresa": c.rectangle(-0.08, my - 0.06, 0.16, 0.2); c.set_source_rgba(0.32, 0.07, 0.12, 1); c.fill()
+        elif cara in ("feliz", "contento"):
+            c.rectangle(-0.2, my - 0.04, 0.4, 0.1); c.rectangle(-0.12, my + 0.04, 0.24, 0.08); c.set_source_rgba(0.32, 0.07, 0.12, 1); c.fill()
+        elif cara in ("enojo", "triste"): c.rectangle(-0.15, my + 0.02, 0.3, 0.09); c.fill()
+        else: c.rectangle(-0.12, my, 0.24, 0.08); c.fill()
+        return
     if cara == "confundido":
         _cr_ojo(c, -ex, ey, r * 1.1, mira, parp, iris, "neutral", -1); _cr_ojo(c, ex, ey + 0.02, r * 0.82, mira, parp, iris, "neutral", 1)
     else:
@@ -1995,8 +2017,11 @@ def _pe_sombrero(c, som, lw, t, pelo):
 
 def persona(F, oficio="civil", x=540, y=1500, tam=520, col=None, cara="feliz", gesto="quieto", t=0.0, lt=None, k=1.0, a=1.0,
             piel=None, pelo=None, mira=None, camina=0.0, salto=0.0, prop=True):
-    """persona genérica por oficio, con el acabado del canal (ver el comentario de arriba)"""
+    """persona genérica por oficio, con el acabado del canal (ver el comentario de arriba).
+    En escenas RETRO sale como SPRITE de juego (14 dic, pedido de Dany): ver _persona_sprite."""
     if k <= 0.01 or a <= 0.01: return
+    if _NITIDO[0] is not None and RETRO.get("sprite", True) and not _SPRITE[0]:
+        return _persona_sprite(F, oficio, x, y, tam, col, cara, gesto, t, lt, k, a, piel, pelo, mira, camina, salto, prop)
     if lt is None: lt = t
     o = OFICIOS.get(oficio, OFICIOS["civil"])
     ropa = _ob_col(col) if col is not None else o["ropa"][:3]
@@ -2005,7 +2030,7 @@ def persona(F, oficio="civil", x=540, y=1500, tam=520, col=None, cara="feliz", g
     pe = PELO.get(pelo or o["pelo"], PELO["cafe"])[:3]
     s = tam / 100.0; lw = 1.25
     fase = (sum(map(ord, oficio)) % 7) * 0.9
-    resp = math.sin(2 * math.pi * t / 1.8 + fase)
+    resp = 0.0 if _SPRITE[0] else math.sin(2 * math.pi * t / 1.8 + fase)   # un sprite no "respira" (las filas parpadearían)
     tb = (t + fase) % 3.3; parp = 1.0 - (1 - abs(tb - 0.07) / 0.07) if tb < 0.14 else 1.0
     if mira is None: mira = 0.4 * math.sin(t * 0.7 + fase)
     g_in = ease(lt / 0.25)                                         # el gesto entra en 0.25 s
@@ -2013,8 +2038,9 @@ def persona(F, oficio="civil", x=540, y=1500, tam=520, col=None, cara="feliz", g
     if gesto == "sorpresa": salto = max(salto, 0.6 * math.sin(math.pi * min(1, lt / 0.35)))
     alto = salto * 14
     paso = math.sin(t * 9) * camina
+    if _SPRITE[0]: paso = (1, 0, -1, 0)[int(math.floor(t * 8 + 1e-6)) % 4] * camina   # ciclo de 4 cuadros, como un juego
     c = F.c
-    _ob_sombra(c, x, y + 2 * s, 30 * s * k * (1 - 0.25 * salto), 6 * s * k * (1 - 0.25 * salto), a)
+    if not _SPRITE[0]: _ob_sombra(c, x, y + 2 * s, 30 * s * k * (1 - 0.25 * salto), 6 * s * k * (1 - 0.25 * salto), a)
     c.save(); c.translate(x, y - alto * s); c.scale(s * k, s * k)
     c.scale(1 + 0.012 * resp - 0.04 * salto, 1 - 0.012 * resp + 0.05 * salto)
     c.push_group()
@@ -2221,6 +2247,7 @@ def _retro(F, e=None):
     arr = np.ndarray((H, W, 4), np.uint8, F.surf.get_data())
     blk = arr.reshape(h, p, w, p, 4).transpose(0, 2, 1, 3, 4).reshape(h, w, p * p, 4).astype(np.float32)
     sm = blk.mean(axis=2)                                                           # promedio de cada bloque (BGRA)
+    sm0 = sm.copy()
     # las líneas finas y claras (rayas, números, brillos) no se pierden: si un bloque tiene un color MÁS CLARO que resalta
     # (≥ 15 % del bloque) y que se aleja más de lo que lo rodea que el promedio, el bloque toma ese color (las líneas
     # oscuras finas no, porque se volverían barras gruesas)
@@ -2259,6 +2286,11 @@ def _retro(F, e=None):
         osc = q * 0.42 + np.array([12, 6, 30], np.float32) * 0.58 * 0.5
         f = RETRO["contorno"]
         q = np.where(borde[:, :, None], q * (1 - f) + osc * f, q)
+    spr = _SPR_BUF[0]                       # sprites de persona: sus colores exactos, sin tramado ni recolor (14 dic)
+    if spr is not None:
+        sp = spr[:h, :w].astype(np.float32)
+        ok = (sp[:, :, 3] == 255) & (sm0[:, :, 3] > 250) & (np.abs(sm0[:, :, :3] - sp[:, :, :3]).max(-1) < 6)
+        q = np.where(ok[:, :, None], sp[:, :, [2, 1, 0]], q)
     big = np.repeat(np.repeat(q, p, axis=0), p, axis=1)
     alb = np.repeat(np.repeat(al, p, axis=0), p, axis=1)
     out = np.empty((H, W, 4), np.uint8)
@@ -2278,7 +2310,7 @@ def _dibuja_escena(F, e, t):
     if RETRO["on"]:
         tq = math.floor(t * RETRO["fps"] + 1e-6) / RETRO["fps"]
         tq = max(tq, e["ini"])
-        ov = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); _NITIDO[0] = (F.c, cairo.Context(ov))
+        ov = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); _NITIDO[0] = (F.c, cairo.Context(ov)); _SPR_BUF[0] = None
         z, dx = _cam_auto(e, tq); cx, cy = CAMARA["centro"]
         if z != 1.0 or dx: F.save(); [ (c.translate(cx + dx, cy), c.scale(z, z), c.translate(-cx, -cy)) for c in F.both() ]
         try: _ESCENAS[e["id"]](F, tq, tq - e["ini"], e)
@@ -2827,7 +2859,7 @@ from contextlib import contextmanager
 #    Para apagarla en un guion: motor.CAMARA["on"] = False   (o bajar CAMARA["empuje"]; 0.09 = 9 %)
 CAMARA = {"on": True, "empuje": 0.09, "deriva": 0.6, "centro": (540, 760)}
 def _cam_auto(e, t):
-    if not CAMARA["on"]: return 1.0, 0.0
+    if not CAMARA["on"] or RETRO["on"]: return 1.0, 0.0   # en RETRO no: un zoom continuo hace que los píxeles "bailen"
     i = next((n for n, ee in enumerate(ESC) if ee is e), None)
     if i is None: return 1.0, 0.0
     t0 = e["ini"]
@@ -3125,3 +3157,78 @@ def _an_abeja(c, t, base, luz, osc, linea, panza, iris, cara, parp, mira, nada, 
     _an_ojos(c, 0.2, -0.45, 0.12, mira, parp, iris, cara)
     _an_boca_frente(c, -0.22, 0.08, cara, iris)
     _an_mejillas(c, 0.33, -0.3, 0.07, cara)
+
+
+# ---------- 14 dic 2026 (tarde, pedido de Dany): personas en RETRO como SPRITES de juego ----------
+# Antes, en las escenas RETRO la persona se dibujaba lisa y luego TODA la escena se pasaba a píxeles: cada vez que el
+# personaje se movía (o la cámara hacía zoom) los bordes caían en otros bloques y los píxeles cambiaban de color de un
+# cuadro a otro, los brazos y la cara se mezclaban ("se ve como dibujo amateur"). Ahora, en una escena RETRO, persona():
+#   · se dibuja en su propia cuadrícula de sprite (1 píxel del sprite = 8 px de pantalla, la misma rejilla del modo RETRO),
+#     con su punto de apoyo pegado a la rejilla: al moverse avanza píxel entero, como en un juego;
+#   · usa una PALETA FIJA por personaje (sacada una vez de sus colores, ~12 tonos planos + contorno): el mismo píxel no
+#     cambia de color de un cuadro a otro;
+#   · contorno de 1 píxel oscuro alrededor de la silueta; ojos grandes y nítidos (modo píxel de los ojos);
+#   · animación a cuadros como en un juego: dibujos a 8 por segundo, sin "respiración", y los zooms del guion cambian su
+#     tamaño en escalones (no en continuo);
+#   · la sombra en el suelo se dibuja aparte.
+# Nada que cambiar en los guiones. Para volver a lo anterior: motor.RETRO["sprite"] = False
+_SPRITE = [False]
+_SPRITE_PAL = {}
+_SPR_BUF = [None]
+class _FS:
+    def __init__(s, c): s.c = c; s.g = c
+def _persona_sprite(F, oficio, x, y, tam, col, cara, gesto, t, lt, k, a, piel, pelo, mira, camina, salto, prop):
+    n = _retro_px(); c = F.c
+    fps = 8.0
+    tq = math.floor(t * fps + 1e-6) / fps
+    lq = None if lt is None else math.floor(lt * fps + 1e-6) / fps
+    s_ = tam / 100.0
+    _ob_sombra(c, x, y + 2 * s_, 30 * s_ * k, 6 * s_ * k, a)                       # sombra aparte (vector)
+    m0 = c.get_matrix()
+    dx, dy = m0.transform_point(x, y)
+    ax_, ay_ = round(dx / n) * n, round(dy / n) * n                               # apoyo pegado a la rejilla
+    q = 0.05
+    sx_ = max(q, round(m0.xx / q) * q) if m0.xx > 0 else min(-q, round(m0.xx / q) * q)
+    sy_ = max(q, round(m0.yy / q) * q)
+    kq = max(0.05, round(k / 0.1) * 0.1) if k < 0.999 else 1.0                  # la entrada también va en escalones
+    sw_, sh_ = W // n + 4, H // n + 4
+    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, sw_, sh_); cc = cairo.Context(surf)
+    cc.scale(1 / n, 1 / n); cc.translate(ax_, ay_); cc.transform(cairo.Matrix(sx_, 0, 0, sy_, 0, 0)); cc.translate(-x, -y)
+    _SPRITE[0] = True; px0 = _PIXEL[0]; _PIXEL[0] = True
+    try:
+        persona(_FS(cc), oficio, x, y, tam, col, cara, gesto, tq, lq, kq, 1.0, piel, pelo, mira, camina, salto, prop)
+    finally:
+        _SPRITE[0] = False; _PIXEL[0] = px0
+    surf.flush()
+    d = np.ndarray((sh_, surf.get_stride() // 4, 4), np.uint8, surf.get_data())
+    al = d[:, :, 3].astype(np.float32); op = al >= 128
+    if not op.any(): return
+    rgb = d[:, :, :3].astype(np.float32) * 255 / np.maximum(al, 1)[:, :, None]     # BGR sin alfa premultiplicado
+    clave = (oficio, str(col), piel, pelo)
+    pal = _SPRITE_PAL.get(clave)
+    if pal is None:                                                               # paleta fija del personaje (una vez)
+        # colores dominantes (los que ocupan ≥ 3 píxeles), sin juntar tonos distintos (amarillo del casco ≠ piel)
+        pix = rgb[op].clip(0, 255)
+        b_ = (pix // 16).astype(np.int32); key = b_[:, 0] * 256 + b_[:, 1] * 16 + b_[:, 2]
+        uk, inv, cnt = np.unique(key, return_inverse=True, return_counts=True)
+        cand = [(cnt[i], pix[inv == i].mean(0)) for i in np.argsort(-cnt) if cnt[i] >= 3]
+        sel = []
+        for _, cc_ in cand:
+            if all(np.sqrt((((cc_ - o) ** 2) * np.array([0.2, 0.45, 0.35])).sum()) > 16 for o in sel): sel.append(cc_)
+            if len(sel) >= 18: break
+        pal = np.array(sel, np.float32)
+        _SPRITE_PAL[clave] = pal
+    wts = np.array([0.2, 0.45, 0.35], np.float32)                                 # (BGR) pesos de luminancia
+    idx = (((rgb[:, :, None, :] - pal[None, None, :, :]) ** 2) * wts).sum(-1).argmin(-1)
+    out = np.zeros_like(d)
+    qq = pal[idx]
+    out[op, :3] = qq[op].clip(0, 255).astype(np.uint8); out[op, 3] = 255
+    borde = (~op) & (np.roll(op, 1, 0) | np.roll(op, -1, 0) | np.roll(op, 1, 1) | np.roll(op, -1, 1))
+    ink = pal[np.argmin((pal * np.array([0.11, 0.59, 0.3], np.float32)).sum(-1))] * 0.6   # contorno: el tono más oscuro
+    out[borde, 0], out[borde, 1], out[borde, 2], out[borde, 3] = int(ink[0]), int(ink[1]), int(ink[2]), 255
+    d[:] = out; surf.mark_dirty()
+    if a >= 0.999:                                                                # el paso RETRO respeta estos colores
+        if _SPR_BUF[0] is None: _SPR_BUF[0] = np.zeros((sh_, sw_, 4), np.uint8)
+        m_ = out[:, :sw_, 3] == 255; _SPR_BUF[0][m_] = out[:, :sw_][m_]
+    c.save(); c.identity_matrix(); c.scale(n, n); c.set_source_surface(surf, 0, 0)
+    c.get_source().set_filter(cairo.FILTER_NEAREST); c.paint_with_alpha(a); c.restore()

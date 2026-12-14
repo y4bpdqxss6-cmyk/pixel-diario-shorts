@@ -226,6 +226,12 @@ Referencia actual (Tetris espacio, 12-05, motor de hoy): degradados, brillos y m
 - **Prueba:** muestrario y guion de prueba (la bota cae, los pinchos se doblan y vuelven, "SIN DAÑO").
 - **Intento dentro de la prueba:** la primera planta tenía los pelitos sueltos flotando sobre la cabeza y se leía como una bola con boca: ahora los pelitos salen del borde de cada lóbulo y la boca abre más, como una atrapamoscas.
 
+### 2026-12-14 (tarde) — personas en RETRO como sprites de juego de verdad ✅ guardado
+- **Qué:** en las escenas RETRO, `persona()` ya no se dibuja lisa para luego pixelarse con todo lo demás: se dibuja en su propia cuadrícula de sprite (la misma rejilla de 8 px), con **paleta fija por personaje** (colores dominantes, sin juntar tonos distintos: el casco amarillo ya no se mezcla con la piel), **contorno de 1 píxel**, **cara de sprite** (ojos de 1-2 píxeles con brillo, boca y ceja en bloques), **anclada a la rejilla** (se mueve por píxeles enteros), **animación por cuadros** (8 dibujos/s, caminar en ciclo de 4 cuadros, sin respiración) y los zooms del guion le cambian el tamaño en escalones. El paso RETRO respeta los colores del sprite (sin tramado ni recolor encima). La cámara viva se apaga en escenas RETRO. Para volver a lo de antes: `motor.RETRO["sprite"] = False`.
+- **Por qué:** pedido de Dany (14 dic, con captura de Mario 3 Parte 1, s 10): "hay píxeles que se ven mal cuando el personaje se mueve, no tiene secuencia normal de un juego, algunos colores de píxeles cambian como un dibujo amateur". Causa: cada cuadro el contorno liso caía en otros bloques de 8 px y el promedio daba otro color; el tramado del modo RETRO salpicaba la cara y el casco; con el gesto "piensa" la mano y la cara se mezclaban en una mancha que parecía otra cara. Regla nueva en la guía (regla 4, "regla de Dany; no quitar").
+- **Prueba:** `sprite-antes-despues.jpg` (s 10 y 25 de Mario 3 Parte 1) y cuadros seguidos de la escena donde cae y camina: los píxeles del personaje ya no cambian de color entre cuadros.
+- **Intentos dentro de la prueba:** (1) la primera paleta (median cut de 13 colores) juntaba el amarillo del casco con la piel: ahora elige colores dominantes sin juntar tonos distintos; (2) el tramado del modo RETRO seguía punteando la cara: ahora el paso RETRO deja intactos los bloques del sprite; (3) los ojos "concentrado" de 1 píxel parecían cerrados: ahora ojos abiertos con ceja baja.
+
 ## Referencias que manda Dany
 
 ### 2026-12-05 · @CeseLabs, "por esto te acorralan los fantasmas de pacman" (~2 mil likes)
