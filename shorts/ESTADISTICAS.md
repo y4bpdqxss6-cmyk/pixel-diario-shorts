@@ -557,3 +557,39 @@ Más subs: Creeper iba a ser un cerdo (6; 97 % vista media), Pac-Man (3; 84 %), 
 **Cambios aplicados:** GUIA-GANCHOS "Aprendizajes de mis propios videos": regla 7 ampliada con 13 curvas (suma "consola" y "objeto solo en escenario vacío"; Mario 64 como ejemplo); reglas 1–6 con números nuevos; prueba de series con su punto de partida. Calidad: vuelve "algo grande cambia en el gancho antes del s 2" (Mario ladrillos, Zelda Kioto); entra "nada borroso / la etiqueta no repite el subtítulo"; se juntan "transiciones" y "escenas lavadas" (corregido en los 3 nuevos; pasa a "mantenlo" si sigue 2 días); "nombres difíciles" y "sellos que tapan" en un punto. INSTRUCCIONES "Aprendizajes de estadísticas": números nuevos, regla 7 avisa de la baja de suscriptores, regla 3 anota la salida tardía del 12 dic. Horas de las tareas sin cambios.
 
 **Próxima revisión:** Zelda Ocarina, ballena y Minecraft gripe entran a contar (8.º título con cifra; primer Short de prueba corta); curvas de Minecraft gripe (¿cae en el s 6–9 con el creador?) y Mario ladrillos (¿el bloque que se rompe evita la caída?); primeras partes de serie (14 dic).
+
+## 2026-12-14 — Revisión automática (YouTube Analytics vía Zapier)
+
+**Fuentes:** YouTube Analytics API (`youtube_make_api_get_request`) por video (14 nov–13 dic; llega hasta el **12 dic**), por día (hasta el 12 dic), fuentes de tráfico, suscriptores por tipo de contenido y **3 curvas de retención nuevas** (16 en total); Data API para vistas y likes actuales (14 dic, ~18:45 ET). Medidor de ritmo sobre los 61 .mp4. Tablas: `shorts/METRICAS-POR-VIDEO.md`; calidad: `shorts/CALIDAD.md`.
+
+**Canal:**
+- Últimos 7 días con datos (6–12 dic): **20,020 vistas · 226 likes · 10 subs ganados · 2 perdidos** vs 29 nov–5 dic: **18,579 vistas · 238 likes · 15 ganados · 7 perdidos** → **+8 % vistas, −5 % likes, −33 % subs ganados** (neto +8 vs +8: igual). Días: 3,968 (6 dic) → 2,944 → 2,420 → 2,572 → 2,678 → 2,559 → **2,879 (12 dic, 3 subs)**.
+- **% que se queda:** 48.4 % en 6–12 dic vs 45.2 % la semana anterior; 45 % en 30 días (29,638 de 66,311).
+- **Suscriptores:** 30 días 50 ganados y 15 perdidos (neto +35). 6–12 dic: **0.50 por cada 1,000 vistas** (0.81 la semana anterior). Punto de partida para la prueba de series.
+- **De dónde llegan (30 días):** feed de Shorts 95 % (62,714), búsqueda 3 % (2,218), página del canal 728, otras 418, notificaciones 100, suscripciones 96.
+
+**Rankings (73 Shorts con 48 h+):**
+- Vistas: **Mario 3 3,436** · **Pac-Man 256 2,911** · **Mario reloj 2,193** · GTA policías 1,727 · Mario bigote 1,684. Peores: Pokémon ataque al revés 132 · Assassin's Creed 291 · Metal Gear 452 · TLOU 487 · Los Sims 504.
+- Likes: Cleopatra 44 · RE4 41 · Mario reloj 37 · BioShock 34 · Mario 3 28. Por cada 100 vistas: Cleopatra 3.7 · RE4 2.8 · BioShock 2.7. Peores: **Pokémon ballena 0.5** · Zelda nombre 0.6 · Pokémon número 1 0.7.
+- % visto: Space Invaders 128 % · BioShock 109 % · Creeper 97 % · Pac-Man fantasmas 84 % · Mario 64 84 %. Peores: Zelda nombre 35 % · bug con alas 39 % · Doom traición 43 % · Tetris creador 43 % · Los Sims 44 %.
+- % que se queda: 23 personas 59 % · Mario cuaderno 58 % · Fortnite zombis / GTA policías / Doom traición 55 % (ballena 53 %). Peores: Zelda nombre 23 % · Assassin's Creed 24 % · Metal Gear 25 % · WoW 28 % · Metroid 28 %.
+- Subs: Creeper 6 · Pac-Man fantasmas 3 · Eggman 3 · Minecraft biblioteca 3.
+- Entran a contar: **Pokémon ballena** (1,535 · 53 % se queda · 56 % visto · 0 subs · 0.5 likes por cada 100) y Zelda Ocarina (1,082 · 46 % · 58 % · 0 subs).
+- Muy nuevos: Minecraft gripe 1,197 en ~45 h (65 % visto prov., **2 subs**) · Mario ladrillos 1,010 en ~31 h · Zelda Kioto 844 en ~26 h · **Mario 3 Parte 1 1,014 en ~7 h** · **Mario 3 Parte 2 683 en ~2 h**.
+
+**Hallazgos:**
+1. **Regla 7 confirmada con 16 curvas y ampliada con "Se llama…".** Ballena cae −0.42 en el s 4–8 en "Se llama Wailord" + ficha (la báscula del gancho se va); Pokémon ataque ya caía −0.51 en "Se llama Foco Energía". Minecraft gripe cae −0.38 en el s 6–10 en "Daniel Rosenfeld, el compositor", como se anticipó ayer. Zelda Ocarina queda en −0.47 y 58 %. Los 8 con contexto: −0.44 y 48 % visto; los 5 que siguen con el objeto: −0.20 y 86 %.
+2. Se confirman las reglas por decimotercera vez: franquicia conocida 1,315 vistas vs nicho 688 (−48 %) y 45 % vs 31 % se queda; 70 %+ visto → 1.73 subs vs 0.76 (11 vs 62); "iba a ser otra cosa" 1.40 subs (+56 % vs canal); "error que se volvió genial" 0.14; nombres/creadores 41 % visto; "secreto de diseño" 1.27 subs (+53 % vs resto) y "el juego te engaña" 0.65 (−34 %).
+3. **Ballena: mucho se queda (53 %) pero casi nadie da like (0.5 por cada 100, el peor del canal) y 0 subs.** Un caso: se mira, no regla.
+4. **Prueba de títulos con cifra: 8 vs 65 → 1,157 vs 1,192 vistas (−3 %), 59 % vs 60 % visto, 0.75 vs 0.92 subs (−18 %), 47 % vs 43 % se queda. Sin diferencia clara.**
+5. **Prueba de ritmo:** PASA 62.3 % vs NO PASA 56.6 % (5.7 pts, 25 vs 31). Mismo motor: 61.5 % (14) vs 55.9 % (13). 10+ cambios 62.1 % vs 0–5 55.2 % (6.9 pts). No llega a 10. Los que PASAN traen menos subs (0.56 vs 1.13), pero son los más recientes y la baja de subs es de todo el canal. Los 19 últimos PASAN; las dos partes al 1.er render.
+6. **Prueba de series: empezó hoy.** Mario 3 Parte 1 (11:28) 1,014 vistas en ~7 h (Mario ladrillos tenía 985 a esa edad) y Parte 2 (16:29) 683 en ~2 h con 18 likes (2.6 por cada 100). Sin Analytics hasta el 16 dic; 0 partes con 48 h. Comentarios: desde el 19 dic.
+7. Hora (mañana 1,248 vs tarde 1,138 vistas; 62 % vs 58 %) y duración: sin diferencia. Sin cambio en las tareas.
+8. **Calidad:** los 6 nuevos congelan el gancho del s ~1.5 al s 3.5 (el medidor no lo ve); ballena pierde la báscula en el s 4–8 y tiene golpe de luz, resto del "398 KG" y remate "COMO UN GLOBO" diminuto; Zelda Kioto casi sin juego (edificio "AQUÍ VIVE NINTENDO") y el arranque más flojo (844 en ~26 h); Parte 2 con subtítulo encima del enemigo y la bota; Parte 1 con el héroe semitransparente. Bien: chip "PARTE N/2" visible y la bota de la Parte 2 en pantalla del s 0 al s 8.
+9. **Proceso:** el 13 y 14 dic los 4 Shorts salieron a la hora de la regla 17 (11:28–11:37 y 16:29–16:34) por Zapier; las 4 notas traen medidor, "Prueba corta", "Video largo", "Video relacionado" y la línea de serie.
+
+**¿Mejoró lo del 13 dic?** En producción, sí: las dos partes de Mario 3 cumplen la regla 7 (sin contexto en el s 3–8) y muestran el juego casi todo el video; Mario ladrillos también. Zelda Kioto cumplió la regla 7 en la voz pero no "muestra el juego", y es el arranque más flojo. En números todavía no se puede saber (ninguno de los que aplicaron la regla tiene datos de Analytics), pero la Parte 2 arranca rápido (683 en ~2 h). La curva de Minecraft gripe confirmó la predicción del 13 dic (caída en el creador).
+
+**Cambios aplicados:** GUIA-GANCHOS "Aprendizajes de mis propios videos": regla 7 ampliada con "Se llama…" y "el objeto del gancho sigue del mismo tamaño" (16 curvas); reglas 1–6 con números nuevos; pruebas con la primera serie. Calidad: punto 1 suma "Se llama… con ficha" (ballena) y pone la Parte 2 como ejemplo; punto 2 ahora pide un segundo cambio cerca del s 3 (los 6 nuevos se congelan); punto 3 suma "nada semitransparente que parezca error"; punto 4 suma "nunca edificios de la empresa"; punto 5 con los problemas de ballena; punto 6 suma "el subtítulo no tapa el objeto". "Mantenlo" suma el chip de la serie. INSTRUCCIONES "Aprendizajes de estadísticas": números nuevos; regla 4 anota la excepción de la serie; regla 7 fija 0.50 subs por cada 1,000 como base; regla 10 pide la línea de serie. Horas de las tareas sin cambios.
+
+**Próxima revisión:** Minecraft gripe entra a contar (primer Short de prueba corta: ¿65 % visto y 2 subs se sostienen?); curvas de Mario ladrillos (¿el bloque que se rompe evita la caída?) y Zelda Kioto; primeros datos de Analytics de la serie (16 dic).

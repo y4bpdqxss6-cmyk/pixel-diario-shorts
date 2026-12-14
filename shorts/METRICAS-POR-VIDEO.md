@@ -1,39 +1,39 @@
 # Métricas por video — Pixel Diario
 
-Actualizado: **2026-12-13** (~19:00 ET) por el analista automático.
+Actualizado: **2026-12-14** (~19:00 ET) por el analista automático.
 
-Fuentes: YouTube Analytics API vía Zapier (`youtube_make_api_get_request`; por video 13 nov – 12 dic, los datos llegan hasta el **11 dic**) para % visto, segundos vistos, **% que se queda** (engagedViews ÷ views), suscriptores y compartidos; curvas de retención (`audienceWatchRatio` por `elapsedVideoTimeRatio`) de 5 Shorts más hoy (13 en total); YouTube Data API (13 dic, ~18:45 ET) para vistas y likes actuales de los 50 Shorts más recientes. Los Shorts publicados antes del 18 nov conservan los números de revisiones anteriores. Categoría/fórmula/truco salen de `shorts/notas/`; *(d)* = deducido del título. Ritmo = `bash shorts/medir_ritmo.sh` sobre el .mp4 de `shorts/` (— = no hay .mp4; medidos hoy los 59). Hora de publicación en hora de Nueva York (ET).
+Fuentes: YouTube Analytics API vía Zapier (`youtube_make_api_get_request`; por video 14 nov – 13 dic, los datos llegan hasta el **12 dic**) para % visto, segundos vistos, **% que se queda** (engagedViews ÷ views), suscriptores y compartidos; curvas de retención (`audienceWatchRatio` por `elapsedVideoTimeRatio`) de 3 Shorts más hoy (16 en total); YouTube Data API (14 dic, ~18:45 ET) para vistas y likes actuales de los 50 Shorts más recientes. Los Shorts publicados antes del 19 nov conservan los números de revisiones anteriores. Categoría/fórmula/truco salen de `shorts/notas/`; *(d)* = deducido del título. Ritmo = `bash shorts/medir_ritmo.sh` sobre el .mp4 de `shorts/` (— = no hay .mp4; medidos hoy los 61: 30 PASAN, 31 NO PASAN; los 19 últimos PASAN). Hora de publicación en hora de Nueva York (ET).
 
-- **muy nuevo** = menos de 48 h publicado: no cuenta para conclusiones. Zelda Ocarina (20:58 del 11 dic) tiene ~46 h: sus números de Analytics son provisionales.
-- "Cifra" = el título lleva una cantidad ("3,000 vueltas", "300 bytes", "70 estrellas", "398 kilos"); el número de una saga (Mario 3, Mario 64) o un "número 1" no cuenta.
+- **muy nuevo** = menos de 48 h publicado: no cuenta para conclusiones. Minecraft gripe (21:55 del 12 dic) tiene ~45 h: sus números de Analytics son provisionales.
+- "Cifra" = el título lleva una cantidad ("3,000 vueltas", "300 bytes", "70 estrellas", "398 kilos", "1 nivel"); el número de una saga (Mario 3, Mario 64) o un "número 1" no cuenta.
 - "Caída más fuerte" = el tramo (después del s 3) donde más baja la curva de retención y cuánto baja (en veces la audiencia inicial). * = muestra chica (37 personas).
-- Series de 2 partes: empiezan el 14 dic; todavía ninguna. Shorts que responden comentarios: desde el 19 dic.
+- **Series de 2 partes:** la primera salió hoy 14 dic (Mario 3: Parte 1 a las 11:28, Parte 2 a las 16:29); todavía sin datos de Analytics. Shorts que responden comentarios: desde el 19 dic.
 
-**Canal (últimos 30 días, 13 nov – 12 dic):** 65,196 vistas de Shorts, **45 % se queda** (29,043 vistas con interés), **48 suscriptores ganados y 16 perdidos** (neto +32). Últimos 7 días (6–12 dic): 17,169 vistas, 48 % se queda, **7 ganados y 2 perdidos**.
-**De dónde llegan las vistas (30 días):** feed de Shorts 61,703 (95 %) · búsqueda de YouTube 2,145 (3 %) · página del canal 707 · otras páginas de YouTube 419 · suscripciones 97 · notificaciones 97 · externas 5.
+**Canal (últimos 30 días, 14 nov – 13 dic; datos hasta el 12 dic):** 66,311 vistas de Shorts, **45 % se queda** (29,638 vistas con interés), **50 suscriptores ganados y 15 perdidos** (neto +35). Últimos 7 días con datos (6–12 dic): 20,020 vistas, 48 % se queda, **10 ganados y 2 perdidos** (0.50 por cada 1,000 vistas).
+**De dónde llegan las vistas (30 días):** feed de Shorts 62,714 (95 %) · búsqueda de YouTube 2,218 (3 %) · página del canal 728 · otras páginas de YouTube 418 · notificaciones 100 · suscripciones 96 · externas 5.
 
-## Rankings (71 Shorts con 48 h o más, sin la webcam)
+## Rankings (73 Shorts con 48 h o más, sin la webcam)
 
-**Top 5 por vistas:** Super Mario Bros. 3 nunca pasó de verdad 🎭 **3,436** · Pac-Man tiene un nivel que no se puede pasar 👾 **2,911** · Super Mario Bros. no cuenta segundos ⏱️ **2,161** · GTA existe gracias a policías locos 🚓 **1,727** · Mario tiene bigote por culpa de los píxeles 🎮 **1,684**  
-**5 peores:** Pokémon Rojo tiene un ataque al revés 🔄 **130** · Assassin's Creed **291** · Metal Gear Solid **452** · The Last of Us **487** · Los Sims **504**
+**Top 5 por vistas:** Super Mario Bros. 3 nunca pasó de verdad 🎭 **3,436** · Pac-Man tiene un nivel que no se puede pasar 👾 **2,911** · Super Mario Bros. no cuenta segundos ⏱️ **2,193** · GTA existe gracias a policías locos 🚓 **1,727** · Mario tiene bigote por culpa de los píxeles 🎮 **1,684**  
+**5 peores:** Pokémon Rojo tiene un ataque al revés 🔄 **132** · Assassin's Creed **291** · Metal Gear Solid **452** · The Last of Us **487** · Los Sims **504**
 
-**Top 5 por likes (total):** Cleopatra **44** · Resident Evil 4 **41** · **Super Mario Bros. no cuenta segundos 37** · BioShock **34** · Super Mario Bros. 3 **28** (empata Left 4 Dead vigila)  
-**5 peores:** Pokémon ataque al revés **1** · Assassin's Creed **5** · The Last of Us **5** · Zelda nombre **5** · Max Payne **6**
+**Top 5 por likes (total):** Cleopatra **44** · Resident Evil 4 **41** · Super Mario Bros. no cuenta segundos **37** · BioShock **34** · Super Mario Bros. 3 **28** (empata Left 4 Dead vigila)  
+**5 peores:** Pokémon ataque al revés **1** · Assassin's Creed **5** · The Last of Us **5** · Zelda nombre **5** · Max Payne / Los Sims **6**
 
 **Top 5 por likes por cada 100 vistas:** Cleopatra **3.7** · Resident Evil 4 **2.8** · BioShock **2.7** · Street Fighter II **2.5** · Space Invaders **2.4**  
-**5 peores:** Zelda nombre **0.6** · Pokémon número 1 **0.7** · Mario 3 **0.8** · Pokémon Go pasos **0.8** · Pac-Man 256 **0.9**
+**5 peores:** **Pokémon ballena 0.5** (entra hoy) · Zelda nombre **0.6** · Pokémon número 1 **0.7** · Pokémon Go pasos **0.8** · Pokémon ataque al revés **0.8**
 
-**Top 5 por % visto:** Tú hacías más rápidos a los marcianos 👾 **128 %** · BioShock **109 %** · Creeper **97 %** · Los fantasmas de Pac-Man **84 %** · **Mario 64 pide 70 estrellas y se pasa con 0 ⭐ 84 %** (entra hoy)  
-**5 peores:** Zelda nombre **35 %** · bug con alas **39 %** · Tetris creador **43 %** · Doom traición **43 %** · Los Sims **44 %**
+**Top 5 por % visto:** Tú hacías más rápidos a los marcianos 👾 **128 %** · BioShock **109 %** · Creeper **97 %** · Los fantasmas de Pac-Man **84 %** · Mario 64 pide 70 estrellas ⭐ **84 %**  
+**5 peores:** Zelda nombre **35 %** · bug con alas **39 %** · Doom traición **43 %** · Tetris creador **43 %** · Los Sims **44 %**
 
-**Top 5 por % que se queda:** Con 23 personas ya se repite un cumpleaños 🎂 **59 %** · Mario nació en una hoja de cuaderno 📝 **58 %** · Fortnite iba a ser un juego de zombis 🧟 **55 %** · GTA existe gracias a policías locos 🚓 **55 %** · Doom tiene monstruos que se traicionan 👹 **55 %**  
+**Top 5 por % que se queda:** Con 23 personas ya se repite un cumpleaños 🎂 **59 %** · Mario nació en una hoja de cuaderno 📝 **58 %** · Fortnite iba a ser un juego de zombis 🧟 **55 %** · GTA existe gracias a policías locos 🚓 **55 %** · Doom tiene monstruos que se traicionan 👹 **55 %** (sigue: **Pokémon ballena 53 %**, entra hoy)  
 **5 peores:** Zelda se llama así por la esposa de un autor 📚 **23 %** · Assassin's Creed **24 %** · Metal Gear Solid **25 %** · World of Warcraft **28 %** · Metroid **28 %**
 
-**Más suscriptores:** Creeper 6 · Pac-Man fantasmas 3 · Eggman 3 · Minecraft biblioteca 3 (con 1 perdido) · varios con 2. Ninguno de los 9 Shorts del 6–11 dic pasó de 2.
+**Más suscriptores:** Creeper 6 · Pac-Man fantasmas 3 · Eggman 3 · Minecraft biblioteca 3 (con 1 perdido) · varios con 2. Ninguno de los 11 Shorts del 6–12 dic con 48 h+ pasó de 2.
 
-**Entran a contar hoy:** Mario 64 pide 70 estrellas ⭐ (1,222 · 45 % se queda · **84 % visto** · 0 subs · 15 likes) y Pokémon Rojo ataque al revés 🔄 (130 · 46 % · 46 % · 0 subs: salió como 2.º Short en 4 h el 11 dic y casi no lo empujó el feed).
+**Entran a contar hoy:** Pokémon tiene una ballena que pesa 398 kilos 🐋 (1,535 · **53 % se queda** · 56 % visto · 0 subs · 8 likes, 0.5 por cada 100: el más bajo del canal) y Zelda Ocarina iba a ser en primera persona 👁️ (1,082 · 46 % · 58 % · 0 subs · 15 likes).
 
-**Muy nuevos (no cuentan):** Zelda Ocarina 1,076 en ~46 h (58 % visto provisional, 46 % se queda) · **Pokémon ballena 1,487 en ~34 h** · Minecraft zombis con gripe 1,137 en ~21 h (salió 21:55) · Super Mario Bros. gente hecha ladrillo 985 en ~7 h · Zelda Breath of the Wild Kioto 273 en ~2 h.
+**Muy nuevos (no cuentan):** Minecraft zombis con gripe 1,197 en ~45 h (65 % visto provisional, 55 % se queda, **2 subs**) · Super Mario Bros. gente hecha ladrillo 1,010 en ~31 h · Zelda Breath of the Wild Kioto 844 en ~26 h · **Mario 3 Parte 1: 1,014 en ~7 h** · **Mario 3 Parte 2: 683 en ~2 h** (18 likes).
 
 ## Tabla (ordenada por % visto; los muy nuevos al final)
 
@@ -43,10 +43,10 @@ Fuentes: YouTube Analytics API vía Zapier (`youtube_make_api_get_request`; por 
 | 11-09 21:20 | BioShock nunca te pega el primer tiro 🎯 | Secretos de desarrollo *(d)* | el juego te engaña *(d)* | enemigos fallan el primer disparo | no | no | 36 s | — | — | — | 1,281 | — | 34 | 2.7 | 109 % | 39 s | — | 2 | 0 |
 | 11-08 21:14 | El Creeper de Minecraft iba a ser un cerdo 🐷 | Historia u origen *(d)* | iba a ser otra cosa *(d)* | Creeper fue un cerdo mal modelado | no | no | 45 s | — | — | — | 1,224 | — | 23 | 1.9 | 97 % | 43 s | — | 6 | 0 |
 | 11-14 10:07 | Los fantasmas de Pac-Man NO te persiguen igual | Secretos de desarrollo *(d)* | secreto de diseño *(d)* | cada fantasma tiene su IA | no | no | 38 s | 12 | 4.2 s | NO PASA | 1,212 | 40 % | 14 | 1.2 | 84 % | 31 s | s 24–29 (−0.18) | 3 | 0 |
-| 12-11 11:56 | Mario 64 pide 70 estrellas y se pasa con 0 ⭐ | Comunidad y cultura | número que no cuadra | el salto largo hacia atrás atraviesa la escalera de las 70 estrellas | no | sí | 39 s | 18 | 4.8 s | PASA | 1,222 | 45 % | 15 | 1.2 | 84 % | 32 s | s 5–7 (−0.22) | 0 | 0 |
+| 12-11 11:56 | Mario 64 pide 70 estrellas y se pasa con 0 ⭐ | Comunidad y cultura | número que no cuadra | el salto largo hacia atrás atraviesa la escalera de las 70 estrellas | no | sí | 39 s | 18 | 4.8 s | PASA | 1,236 | 45 % | 15 | 1.2 | 84 % | 32 s | s 5–7 (−0.22) | 0 | 0 |
 | 12-04 16:06 | Pac-Man tiene un nivel que no se puede pasar 👾 | Récords y números | número que no cuadra | contador de 255 rompe el nivel 256 | no | no | 40 s | 12 | 6.9 s | NO PASA | 2,911 | 45 % | 25 | 0.9 | 81 % | 32 s | s 4–6 (−0.14) | 2 | 1 |
 | 11-22 12:05 | Donkey Kong iba a ser un juego de Popeye 🥫 | Historia u origen | iba a ser otra cosa | perdieron la licencia de Popeye | no | no | 33 s | 7 | 6.1 s | NO PASA | 1,033 | 38 % | 14 | 1.4 | 74 % | 24 s | — | 1 | 0 |
-| 12-10 10:09 | Super Mario Bros. no cuenta segundos ⏱️ | Récords y números | número que no cuadra | el reloj no mide segundos: cada número dura 0.4 s | no | no | 35 s | 16 | 4.9 s | PASA | 2,161 | 49 % | 37 | 1.7 | 72 % | 25 s | s 4–6 (−0.15) | 1 | 0 |
+| 12-10 10:09 | Super Mario Bros. no cuenta segundos ⏱️ | Récords y números | número que no cuadra | el reloj no mide segundos: cada número dura 0.4 s | no | no | 35 s | 16 | 4.9 s | PASA | 2,193 | 49 % | 37 | 1.7 | 73 % | 25 s | s 4–6 (−0.15) | 2 | 0 |
 | 11-18 10:11 | Mario tiene arbustos en el cielo ☁️ | Secretos de desarrollo | secreto de diseño | nubes y arbustos son el mismo sprite | no | no | 34 s | 10 | 7.5 s | NO PASA | 1,561 | 50 % | 17 | 1.1 | 71 % | 24 s | — | 1 | 0 |
 | 12-08 10:09 | Super Mario Bros. te da clases sin avisar 🍄 | Secretos de desarrollo | secreto de diseño | el nivel 1-1 es un tutorial escondido (bloques que te tiran el hongo) | no | no | 35 s | 12 | 4.5 s | PASA | 1,172 | 38 % | 12 | 1.0 | 70 % | 24 s | — | 2 | 0 |
 | 12-06 16:04 | Nintendo te pasaba el nivel por teléfono 📞 | Historia u origen | objeto con historia | línea de ayuda con consejeros y carpetas de mapas | no | no | 36 s | 10 | 5.2 s | PASA | 1,600 | 43 % | 16 | 1.0 | 70 % | 25 s | — | 0 | 0 |
@@ -76,14 +76,16 @@ Fuentes: YouTube Analytics API vía Zapier (`youtube_make_api_get_request`; por 
 | 11-21 16:03 | Silent Hill da miedo por una consola débil 🌫️ | Secretos de desarrollo | secreto de diseño | niebla para ocultar límites | no | no | 34 s | 8 | 5.6 s | NO PASA | 1,020 | 36 % | 23 | 2.3 | 59 % | 19 s | — | 2 | 0 |
 | 12-01 16:05 | Zelda aprendió a pelear viendo ninjas 🥷 | Secretos de desarrollo | iba a ser otra cosa | fijar enemigo nació de un show de ninjas | no | no | 31 s | 3 | 10.6 s | NO PASA | 1,175 | 35 % | 17 | 1.4 | 59 % | 18 s | — | 0 | 0 |
 | 12-07 11:17 | Pokémon tiene un color que casi nunca sale ✨ | Récords y números | número que no cuadra | shiny 1 de 8,192; Gyarados rojo forzado | no | no | 35 s | 13 | 4.9 s | PASA | 1,518 | 48 % | 20 | 1.3 | 59 % | 20 s | — | 2 | 0 |
-| 11-29 12:01 | Metroid te escondió quién era su héroe 🚀 | Historia u origen *(d)* | el juego te engaña *(d)* | la heroína se revela al final | no | no | 32 s | — | — | — | 822 | 28 % | 11 | 1.3 | 58 % | 18 s | — | 0 | 0 |
+| 11-29 12:01 | Metroid te escondió quién era su héroe 🚀 | Historia u origen *(d)* | el juego te engaña *(d)* | la heroína se revela al final | no | no | 32 s | — | — | — | 823 | 28 % | 11 | 1.3 | 58 % | 18 s | — | 0 | 0 |
 | 12-05 10:09 | Tetris dio 3,000 vueltas a la Tierra 🚀 | Récords y números | número que no cuadra | un cartucho dio miles de vueltas en órbita | no | sí | 37 s | 5 | 10.5 s | NO PASA | 1,127 | 45 % | 22 | 2.0 | 58 % | 21 s | — | 1 | 0 |
 | 11-29 12:25 | Minecraft borra a alguien que nunca existió 👻 | Comunidad y cultura | el juego te engaña | borran en cada parche a Herobrine, que no existe | no | no | 37 s | 0 | 36.9 s | NO PASA | 1,441 | 51 % | 20 | 1.4 | 58 % | 21 s | — | 1 | 0 |
+| 12-11 20:58 | Zelda Ocarina iba a ser en primera persona 👁️ | Historia u origen | iba a ser otra cosa | el héroe no iba a salir en pantalla: todo por sus ojos | no | no | 34 s | 16 | 3.6 s | PASA | 1,082 | 46 % | 15 | 1.4 | 58 % | 19 s | s 4–8 (−0.47) | 0 | 0 |
 | 11-16 16:03 | Este Game Boy sobrevivió a una guerra 🔥 | Historia u origen | objeto con historia | Game Boy quemado en el Golfo sigue prendiendo | no | no | 35 s | 11 | 4.6 s | NO PASA | 959 | 33 % | 13 | 1.4 | 57 % | 19 s | — | 0 | 0 |
 | 11-09 09:09 | November 9, 2026 | — *(d)* | (sin dato) *(d)* | (título con fecha) | no | no | 40 s | — | — | — | 1,217 | — | 16 | 1.3 | 57 % | 22 s | — | 2 | 1 |
 | 11-08 13:59 | Mario tiene bigote por culpa de los píxeles 🎮 | Secretos de desarrollo *(d)* | secreto de diseño *(d)* | bigote por falta de píxeles | no | no | 45 s | — | — | — | 1,684 | — | 18 | 1.1 | 57 % | 25 s | — | 0 | 0 |
 | 12-09 16:03 | Pokémon Go sumó 144 mil millones de pasos 👟 | Conexión con el mundo real | número que no cuadra | Pokémon Go hizo caminar a un país: miles de millones de pasos extra medidos con pulseras | no | sí | 37 s | 13 | 5.2 s | PASA | 1,067 | 50 % | 9 | 0.8 | 56 % | 21 s | — | 0 | 0 |
-| 12-10 16:05 | Bowser iba a ser un buey 🐂 | Historia u origen | iba a ser otra cosa | el villano se dibujó primero como un buey de una película | no | no | 38 s | 17 | 4.3 s | PASA | 1,035 | 47 % | 12 | 1.2 | 56 % | 21 s | s 4–8 (−0.42) | 0 | 0 |
+| 12-10 16:05 | Bowser iba a ser un buey 🐂 | Historia u origen | iba a ser otra cosa | el villano se dibujó primero como un buey de una película | no | no | 38 s | 17 | 4.3 s | PASA | 1,037 | 47 % | 12 | 1.2 | 56 % | 21 s | s 4–8 (−0.42) | 0 | 0 |
+| 12-12 08:33 | Pokémon tiene una ballena que pesa 398 kilos 🐋 | Comparaciones | número que no cuadra | más larga que un autobús y pesa como 5 personas: estaría hueca | no | sí | 34 s | 15 | 5.1 s | PASA | 1,535 | 53 % | 8 | 0.5 | 56 % | 18 s | s 4–8 (−0.42) | 0 | 0 |
 | 11-19 16:04 | Metal Gear Solid espiaba tus partidas 💾 | Secretos de desarrollo | el juego te engaña | Psycho Mantis lee tu tarjeta | no | no | 33 s | 7 | 4.8 s | PASA | 452 | 25 % | 8 | 1.8 | 55 % | 18 s | — | 0 | 0 |
 | 11-16 16:31 | Crash Bandicoot 2 te ayuda si mueres 🧡 | Secretos de desarrollo | el juego te engaña | más fácil cada vez que mueres | no | no | 33 s | 10 | 5.1 s | PASA | 1,138 | 45 % | 16 | 1.4 | 54 % | 17 s | — | 2 | 0 |
 | 11-22 21:04 | Max Payne te ayuda si juegas mal 🎯 | Secretos de desarrollo | el juego te engaña | dificultad baja si juegas mal | no | no | 33 s | 10 | 7.3 s | NO PASA | 702 | 40 % | 6 | 0.9 | 54 % | 17 s | — | 0 | 0 |
@@ -93,17 +95,17 @@ Fuentes: YouTube Analytics API vía Zapier (`youtube_make_api_get_request`; por 
 | 12-01 10:12 | Pong se descompuso por ganar DEMASIADO 🪙 | Historia u origen | error que se volvió genial | la máquina 'rota' estaba llena de monedas | no | no | 33 s | 6 | 10.2 s | NO PASA | 1,074 | 43 % | 18 | 1.7 | 51 % | 16 s | — | 0 | 0 |
 | 11-21 10:07 | GTA existe gracias a policías locos 🚓 | Secretos de desarrollo | error que se volvió genial | bug de policías agresivos creó el juego | no | no | 38 s | 9 | 5.8 s | NO PASA | 1,727 | 55 % | 21 | 1.2 | 51 % | 19 s | — | 0 | 0 |
 | 11-10 09:06 | November 10, 2026 | — *(d)* | (sin dato) *(d)* | (título con fecha) | no | no | 40 s | — | — | — | 1,017 | — | 23 | 2.3 | 51 % | 20 s | — | 1 | 0 |
-| 11-26 12:54 | Fortnite te pone bots si juegas mal 🤖 | Secretos de desarrollo | el juego te engaña | bots si juegas mal | no | no | 34 s | 10 | 5.3 s | NO PASA | 1,030 | 38 % | 9 | 0.9 | 50 % | 17 s | — | 1 | 0 |
-| 12-05 16:02 | Minecraft esconde una biblioteca prohibida 📚 | Conexión con el mundo real | objeto con historia | biblioteca en Minecraft para leer noticias censuradas | no | no | 37 s | 4 | 12.2 s | NO PASA | 1,208 | 47 % | 17 | 1.4 | 50 % | 18 s | — | 3 | 0 |
+| 11-26 12:54 | Fortnite te pone bots si juegas mal 🤖 | Secretos de desarrollo | el juego te engaña | bots si juegas mal | no | no | 34 s | 10 | 5.3 s | NO PASA | 1,030 | 37 % | 9 | 0.9 | 50 % | 17 s | — | 1 | 0 |
+| 12-05 16:02 | Minecraft esconde una biblioteca prohibida 📚 | Conexión con el mundo real | objeto con historia | biblioteca en Minecraft para leer noticias censuradas | no | no | 37 s | 4 | 12.2 s | NO PASA | 1,211 | 47 % | 17 | 1.4 | 50 % | 18 s | — | 3 | 0 |
 | 11-08 15:55 | Oxford es más vieja que el Imperio azteca 🏛️ | Comparaciones *(d)* | comparación de tiempo imposible *(d)* | Oxford antes que Tenochtitlan | no | no | 42 s | — | — | — | 1,209 | — | 22 | 1.8 | 50 % | 21 s | — | 1 | 0 |
 | 12-03 16:04 | Atari tuvo un secreto que ni Atari conocía 🥚 | Historia u origen | objeto con historia | programador escondió su nombre: primer huevo de pascua | no | no | 40 s | 4 | 15.9 s | NO PASA | 1,015 | 40 % | 12 | 1.2 | 50 % | 19 s | — | 2 | 0 |
 | 11-22 21:11 | Mario Wii termina el nivel por ti 🍄 | Secretos de desarrollo | el juego te engaña | Super Guía juega por ti | no | no | 34 s | 8 | 6.2 s | NO PASA | 1,062 | 48 % | 15 | 1.4 | 50 % | 16 s | — | 1 | 0 |
 | 11-17 10:10 | Kirby iba a ser un dibujo temporal 🌸 | Historia u origen | iba a ser otra cosa | Kirby era un placeholder | no | no | 35 s | 8 | 5.7 s | NO PASA | 1,124 | 46 % | 13 | 1.2 | 48 % | 16 s | — | 2 | 1 |
 | 12-03 10:10 | Pokémon Rojo se pasó con un millón de manos 🎮 | Comunidad y cultura | número que no cuadra | el chat entero jugó a la vez | no | sí | 40 s | 3 | 25.5 s | NO PASA | 1,117 | 47 % | 14 | 1.3 | 47 % | 18 s | — | 1 | 0 |
 | 12-02 16:05 | Mario nació en una hoja de cuaderno 📝 | Secretos de desarrollo | secreto de diseño | niveles dibujados en papel cuadriculado | no | no | 35 s | 2 | 21.2 s | NO PASA | 1,599 | 58 % | 19 | 1.2 | 47 % | 16 s | s 4–7 (−0.40) | 2 | 0 |
+| 12-11 16:14 | Pokémon Rojo tiene un ataque al revés 🔄 | Secretos de desarrollo | lo has hecho mal toda la vida | Foco Energía divide tus críticos entre 4 en vez de multiplicarlos | no | no | 34 s | 17 | 3.1 s | PASA | 132 | 45 % | 1 | 0.8 | 47 % | 16 s | s 4–7 (−0.51)* | 0 | 0 |
 | 11-15 16:04 | Lara Croft iba a ser un hombre 🏺 | Historia u origen | iba a ser otra cosa | protagonista iba a ser hombre | no | no | 35 s | 10 | 4.1 s | PASA | 1,036 | 35 % | 24 | 2.3 | 46 % | 16 s | — | 1 | 0 |
 | 12-07 16:03 | Minecraft corre dentro de Minecraft 🧱 | Comunidad y cultura | objeto con historia | computadora de redstone que corre Minecraft | no | no | 40 s | 14 | 5.4 s | PASA | 1,015 | 49 % | 9 | 0.9 | 46 % | 18 s | — | 0 | 0 |
-| 12-11 16:14 | Pokémon Rojo tiene un ataque al revés 🔄 | Secretos de desarrollo | lo has hecho mal toda la vida | Foco Energía divide tus críticos entre 4 en vez de multiplicarlos | no | no | 34 s | 17 | 3.1 s | PASA | 130 | 46 % | 1 | 0.8 | 46 % | 15 s | s 4–7 (−0.51)* | 0 | 0 |
 | 11-13 16:02 | Con 23 personas ya se repite un cumpleaños 🎂 | Récords y números *(d)* | número que no cuadra *(d)* | paradoja del cumpleaños | no | sí | 39 s | 10 | 5.9 s | NO PASA | 1,039 | 59 % | 10 | 1.0 | 45 % | 17 s | — | 1 | 0 |
 | 11-23 14:46 | Los Sims nacieron de una casa quemada 🔥 | Historia u origen | secreto de diseño | Will Wright perdió su casa en un incendio | no | no | 36 s | 9 | 6.6 s | NO PASA | 504 | 31 % | 6 | 1.2 | 44 % | 15 s | — | 1 | 0 |
 | 11-15 10:08 | Tetris no le pagó nada a su creador 🧱 | Historia u origen | número que no cuadra | 0 dólares: era del Estado soviético | no | no | 36 s | 10 | 4.6 s | PASA | 954 | 35 % | 13 | 1.4 | 43 % | 15 s | s 4–8 (−0.60) | 1 | 0 |
@@ -111,10 +113,10 @@ Fuentes: YouTube Analytics API vía Zapier (`youtube_make_api_get_request`; por 
 | 11-06 15:37 | El bug más famoso de la historia tenía alas | Historia u origen *(d)* | objeto con historia *(d)* | polilla en la computadora | no | no | 45 s | — | — | — | 1,147 | — | 27 | 2.4 | 39 % | 17 s | — | 1 | 2 |
 | 11-09 15:41 | La primera webcam del mundo vigilaba una cafetera ☕️ | Historia u origen *(d)* | objeto con historia *(d)* | webcam de Cambridge | no | no | 48 s | — | — | — | 17 | — | 1 | 5.9 | 36 % | 17 s | — | 0 | 0 |
 | 11-24 10:16 | Zelda se llama así por la esposa de un autor 📚 | Historia u origen | secreto de diseño | nombre por Zelda Fitzgerald | no | no | 38 s | 10 | 4.9 s | NO PASA | 817 | 23 % | 5 | 0.6 | 35 % | 13 s | s 4–6 (−0.46) | 0 | 0 |
-| 12-11 20:58 | Zelda Ocarina iba a ser en primera persona 👁️ **(muy nuevo)** | Historia u origen | iba a ser otra cosa | el héroe no iba a salir en pantalla: todo por sus ojos | no | no | 34 s | 16 | 3.6 s | PASA | 1,076 | 46 % | 15 | 1.4 | 58 % (prov.) | 19 s | s 4–7 (−0.44) | 0 | 0 |
-| 12-12 08:33 | Pokémon tiene una ballena que pesa 398 kilos 🐋 **(muy nuevo)** | Comparaciones | número que no cuadra | más larga que un autobús y pesa como 5 personas: estaría hueca | no | sí | 34 s | 15 | 5.1 s | PASA | 1,487 | — | 8 | 0.5 | — | — | — | — | — |
-| 12-12 21:55 | Los zombis de Minecraft suenan así por la gripe 🤒 **(muy nuevo)** | Secretos de desarrollo | secreto de diseño | los quejidos los grabó el compositor haciendo gárgaras con gripe; arañas = manguera | no | no | 30 s | 13 | 4.2 s | PASA | 1,137 | — | 19 | 1.7 | — | — | — | — | — |
-| 12-13 11:37 | Super Mario Bros. tiene gente hecha ladrillo 🧱 **(muy nuevo)** | Historia u origen | secreto de diseño | según el manual, los habitantes fueron convertidos en ladrillos, piedras y plantas | no | no | 35 s | 11 | 4.2 s | PASA | 985 | — | 8 | 0.8 | — | — | — | — | — |
-| 12-13 16:34 | Zelda Breath of the Wild nació sobre Kioto 🗺️ **(muy nuevo)** | Conexión con el mundo real | secreto de diseño | el mundo se midió poniendo encima el mapa de Kioto | no | no | 31 s | 9 | 5.4 s | PASA | 273 | — | 3 | 1.1 | — | — | — | — | — |
+| 12-12 21:55 | Los zombis de Minecraft suenan así por la gripe 🤒 **(muy nuevo)** | Secretos de desarrollo | secreto de diseño | los quejidos los grabó el compositor haciendo gárgaras con gripe; arañas = manguera | no | no | 30 s | 13 | 4.2 s | PASA | 1,197 | 55 % | 19 | 1.6 | 65 % (prov.) | 19 s | s 6–10 (−0.38) | 2 | 0 |
+| 12-13 11:37 | Super Mario Bros. tiene gente hecha ladrillo 🧱 **(muy nuevo)** | Historia u origen | secreto de diseño | según el manual, los habitantes fueron convertidos en ladrillos, piedras y plantas | no | no | 35 s | 11 | 4.2 s | PASA | 1,010 | — | 9 | 0.9 | — | — | — | — | — |
+| 12-13 16:34 | Zelda Breath of the Wild nació sobre Kioto 🗺️ **(muy nuevo)** | Conexión con el mundo real | secreto de diseño | el mundo se midió poniendo encima el mapa de Kioto | no | no | 31 s | 9 | 5.4 s | PASA | 844 | — | 8 | 0.9 | — | — | — | — | — |
+| 12-14 11:28 | Mario 3 te deja salir del escenario 🎭 (Parte 1) **(muy nuevo)** | Secretos de desarrollo | secreto de diseño | agacharte en el bloque blanco te deja caer detrás del decorado; casa secreta con silbato | parte 1 | no | 27 s | 15 | 4.2 s | PASA | 1,014 | — | 17 | 1.7 | — | — | — | — | — |
+| 12-14 16:29 | Mario 3 tiene un zapato de 1 nivel 👟 (Parte 2) **(muy nuevo)** | Récords y números | número que no cuadra | la bota que pisa pinchos solo existe en un nivel y se pierde en la meta | parte 2 | sí | 27 s | 16 | 3.6 s | PASA | 683 | — | 18 | 2.6 | — | — | — | — | — |
 
-Promedio del canal (71 Shorts con 48 h+, sin la webcam): **60 % visto**, **~1,184 vistas**, **43 % se queda** (57 con dato), **1.51 likes por cada 100 vistas**, **0.92 suscriptores** por Short.
+Promedio del canal (73 Shorts con 48 h+, sin la webcam): **60 % visto**, **~1,188 vistas**, **43 % se queda** (59 con dato), **1.50 likes por cada 100 vistas**, **0.90 suscriptores** por Short.
