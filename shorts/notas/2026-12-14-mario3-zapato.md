@@ -31,3 +31,5 @@ Video largo:
 - **Grupo:** Nintendo / NES
 
 Video relacionado (para Dany): Mario 3 te deja salir del escenario 🎭 (Parte 1) (https://www.youtube.com/watch?v=0MRSz3Hxipo). Cambiar el de la Parte 1 para que apunte a esta Parte 2.
+
+Subido con Zapier (youtube_upload_video) el 2026-12-14 15:29 CST (21:29 UTC, 16:29 America/New_York): ID `QuJ7z3tMXaE` · https://www.youtube.com/watch?v=QuJ7z3tMXaE (público, Educación). Metricool no se usó.
