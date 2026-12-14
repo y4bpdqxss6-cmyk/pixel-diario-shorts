@@ -922,7 +922,8 @@ def _ob_brillo_pasa(c, caja, t, periodo=2.6, fase=0.0, al=0.42):
     c.restore()
 
 def _ob_inicio(F, x, y, s, k, a, alto=0.0):
-    c = F.c; c.save(); c.translate(x, y - alto); c.scale(s * k, s * k); c.push_group(); return c
+    sx, sy, rot = _entrada(k)   # entrada con rebote mientras k < 1 (14 dic); con k = 1, igual que antes
+    c = F.c; c.save(); c.translate(x, y - alto); c.rotate(rot); c.scale(s * sx, s * sy); c.push_group(); return c
 
 def _ob_fin(c, a):
     c.pop_group_to_source(); c.paint_with_alpha(a); c.restore()
@@ -1172,7 +1173,8 @@ def trofeo(F, x, y, tam=420, col="oro", t=0.0, k=1.0, a=1.0, flota=0.0):
 # voltea=True: mira a la derecha (por defecto mira a la izquierda). (x, y_suelo): punto del suelo bajo el animal.
 # Mismo acabado que criatura() y los objetos: contorno del mismo tono, degradado con luz arriba-izquierda, panza clara,
 # luz de borde, brillo, sombra en el suelo, ojo grande con reflejos que parpadea y mira.
-ANIMAL_COLORES = {"ballena": hx("3F7BF0"), "pez": hx("FF8A3D"), "tortuga": hx("3FCF7A")}
+ANIMAL_COLORES = {"ballena": hx("3F7BF0"), "pez": hx("FF8A3D"), "tortuga": hx("3FCF7A"),
+                  "serpiente": hx("5CC44A"), "dragon": hx("2FB8A0"), "abeja": hx("FFC23A")}
 
 def _an_ceja_boca(c, ex, ey, r, cara, iris, mx, my, mw, lado=-1):
     c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_source_rgba(*iris, 1); c.set_line_width(r * 0.32)
@@ -1211,7 +1213,7 @@ def animal(F, x, y, tipo="ballena", tam=760, col=None, cara="feliz", t=0.0, k=1.
     x = x + ({"ballena": -0.24, "pez": -0.08, "tortuga": 0.08}.get(tipo, 0) * s * k) * (-1 if voltea else 1)
     flot = nada * (0.05 * math.sin(t * 1.9 + fase))
     alto_c = {"ballena": 0.62, "pez": 0.75, "tortuga": 0.56}.get(tipo, 1.0)
-    if tipo in ("pajaro", "gato", "perro", "rana"): flot = 0.0 if tipo != "pajaro" else flot
+    if tipo in ("pajaro", "gato", "perro", "rana", "serpiente", "dragon", "abeja"): flot = 0.0 if tipo not in ("pajaro", "abeja", "dragon") else flot
     c = F.c
     # sombra en el suelo (se achica cuando sube)
     c.save(); _ob_sombra(c, x, y, s * 0.85 * k * (1 - flot), s * 0.09 * k, a * 0.9); c.restore()
@@ -1231,6 +1233,9 @@ def animal(F, x, y, tipo="ballena", tam=760, col=None, cara="feliz", t=0.0, k=1.
         if tipo == "tortuga": cap = _mezcla(_ob_col("naranja"), (0.55, 0.3, 0.1), 0.35); pal += [cap, _ob_tonos(cap)[0], _ob_tonos(cap)[2], _mezcla(base, (1, 1, 0.6), 0.25)]
         if tipo == "pajaro": pal += [_ob_col("naranja"), _mezcla(base, (0.6, 0.3, 0), 0.25)]
         if tipo in ("gato", "perro"): pal += [_ob_col("negro")]
+        if tipo == "serpiente": pal += [(0.9, 0.15, 0.3)]
+        if tipo == "dragon": pal += [hx("FFF0C8")[:3], _mezcla(base, (0.35, 0.1, 0.5), 0.35), _mezcla(base, (1, 0.6, 0.3), 0.45)]
+        if tipo == "abeja": pal += [hx("2E2440")[:3], (0.85, 0.95, 1)]
         pal = np.array([[v * 255 for v in col_[:3]] for col_ in pal], np.float32)   # paleta corta de colores del animal (RGB)
         bgr = rgb[:, :, ::-1]
         idx = ((bgr[:, :, None, :] - pal[None, None, :, :]) ** 2).sum(-1).argmin(-1)
@@ -1253,6 +1258,9 @@ def _an_dibuja(c, tipo, t, base, luz, osc, linea, panza, iris, cara, parp, mira,
     if tipo == "pez": _an_pez(c, t, base, luz, osc, linea, panza, iris, cara, parp, mira, nada, fase)
     elif tipo == "pajaro": _an_pajaro(c, t, base, luz, osc, linea, panza, iris, cara, parp, mira, nada, fase)
     elif tipo in ("gato", "perro"): _an_gato_perro(c, t, base, luz, osc, linea, panza, iris, cara, parp, mira, nada, fase, tipo == "perro")
+    elif tipo == "serpiente": _an_serpiente(c, t, base, luz, osc, linea, panza, iris, cara, parp, mira, nada, fase)
+    elif tipo == "dragon": _an_dragon(c, t, base, luz, osc, linea, panza, iris, cara, parp, mira, nada, fase)
+    elif tipo == "abeja": _an_abeja(c, t, base, luz, osc, linea, panza, iris, cara, parp, mira, nada, fase)
     elif tipo == "rana": _an_rana(c, t, base, luz, osc, linea, panza, iris, cara, parp, mira, nada, fase)
     elif tipo == "tortuga": _an_tortuga(c, t, base, luz, osc, linea, panza, iris, cara, parp, mira, nada, fase)
     else: _an_ballena(c, t, base, luz, osc, linea, panza, iris, cara, parp, mira, nada, chorro, fase)
@@ -2271,12 +2279,20 @@ def _dibuja_escena(F, e, t):
         tq = math.floor(t * RETRO["fps"] + 1e-6) / RETRO["fps"]
         tq = max(tq, e["ini"])
         ov = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); _NITIDO[0] = (F.c, cairo.Context(ov))
+        z, dx = _cam_auto(e, tq); cx, cy = CAMARA["centro"]
+        if z != 1.0 or dx: F.save(); [ (c.translate(cx + dx, cy), c.scale(z, z), c.translate(-cx, -cy)) for c in F.both() ]
         try: _ESCENAS[e["id"]](F, tq, tq - e["ini"], e)
-        finally: _NITIDO[0] = None
+        finally:
+            _NITIDO[0] = None
+            if z != 1.0 or dx: F.restore()
         _retro(F, e)
         F.c.save(); F.c.identity_matrix(); F.c.set_source_surface(ov, 0, 0); F.c.paint(); F.c.restore()
     else:
-        _ESCENAS[e["id"]](F, t, t - e["ini"], e)
+        z, dx = _cam_auto(e, t); cx, cy = CAMARA["centro"]   # cámara viva (14 dic)
+        if z != 1.0 or dx: F.save(); [ (c.translate(cx + dx, cy), c.scale(z, z), c.translate(-cx, -cy)) for c in F.both() ]
+        try: _ESCENAS[e["id"]](F, t, t - e["ini"], e)
+        finally:
+            if z != 1.0 or dx: F.restore()
 
 # ---------- objetos para los próximos Shorts (13 dic 2026, director de arte; guion de la cola: Zelda y Kioto) ----------
 #   reloj_arena(F, x, y_suelo, tam=320, t=0.0, avance=None, k=1.0, a=1.0, col="madera")   avance 0→1 = arena que ya cayó
@@ -2797,3 +2813,315 @@ def producir(escenas, sfx=lambda: [], modo="misterio", salida="short.mp4"):
     # hoja de verificación sacada del video final
     _hoja([0.0] + [e["ini"] + (e["fin"] - e["ini"]) * 0.7 for e in ESC], "hoja_final.jpg")
     print(f"listo: {os.path.abspath(salida)} ({total:.1f} s)")
+
+# =====================================================================================================================
+# ---------- 14 dic 2026 (director de arte): cámara viva, cámara con revelación, entradas animadas, ----------
+# ---------- serpiente / dragón / abeja en animal(), y objetos para Mario 3 Parte 2 (bota, pinchos, planta) ----------
+# =====================================================================================================================
+from contextlib import contextmanager
+
+# 1) CÁMARA VIVA (automática; PRIORIDAD de Dany "casi no hay movimiento de cámara"): cada escena se mueve sola, con un
+#    empuje lento hacia adentro o alejándose (alterna de escena a escena) y una deriva lateral leve, como una cámara de
+#    documental. La mascota, el gancho, el logo y los subtítulos NO se mueven (se dibujan aparte). No toca el cuadro 0 ni
+#    el gancho (entra 0.3 s después); la última escena termina en zoom 1 para que el bucle regrese limpio al cuadro 0.
+#    Para apagarla en un guion: motor.CAMARA["on"] = False   (o bajar CAMARA["empuje"]; 0.09 = 9 %)
+CAMARA = {"on": True, "empuje": 0.09, "deriva": 0.6, "centro": (540, 760)}
+def _cam_auto(e, t):
+    if not CAMARA["on"]: return 1.0, 0.0
+    i = next((n for n, ee in enumerate(ESC) if ee is e), None)
+    if i is None: return 1.0, 0.0
+    t0 = e["ini"]
+    if i == 0 and GANCHO["on"]: t0 = max(t0, _gancho_fin() + 0.3)
+    dur = e["fin"] - t0
+    if dur < 0.5 or t <= t0: u = 0.0
+    else: x = min(1.0, (t - t0) / dur); u = 0.5 * x + 0.5 * eio(x)
+    adentro = (i % 2 == 0) and i != len(ESC) - 1
+    if i == 0 and t <= t0: return 1.0, 0.0
+    z = 1 + CAMARA["empuje"] * (u if adentro else 1 - u)
+    lado = 1 if (i // 2) % 2 == 0 else -1
+    return z, (z - 1) * 540 * CAMARA["deriva"] * lado * (2 * u - 1)
+
+# 2) CÁMARA CON REVELACIÓN (una línea en el guion; para el giro después del s 20, como la referencia @CuriosidexPok):
+#       with camara(F, lt, desde=2.4, hasta=1.0, centro=(540, 900), t0=0.0, dur=1.3):
+#           ... dibujar la escena completa ...
+#    Empieza muy cerca de 'centro' (zoom 'desde') y se aleja hasta ver toda la escena: revela DÓNDE estaba el objeto.
+#    Al revés (desde=1.0, hasta=2.2) acerca la cámara a un detalle. Nunca muestra fuera del cuadro (zoom mínimo 1).
+@contextmanager
+def camara(F, lt, desde=2.4, hasta=1.0, centro=(540, 900), t0=0.0, dur=1.3):
+    u = eio((lt - t0) / max(1e-3, dur)); u = 0.35 * u + 0.65 * ease((lt - t0) / max(1e-3, dur))
+    z = max(1.0, lerp(desde, hasta, u))
+    f = (z - 1) / max(1e-3, max(desde, hasta) - 1)
+    cx, cy = lerp(W / 2, centro[0], f), lerp(H / 2, centro[1], f)
+    hw, hh = W / 2 / z, H / 2 / z
+    cx, cy = min(max(cx, hw), W - hw), min(max(cy, hh), H - hh)
+    F.save(); F.cam(zoom=z, cx=cx, cy=cy)
+    try: yield z
+    finally: F.restore()
+
+# 3) ENTRADAS ANIMADAS (automáticas en todos los objetos del motor que usan k: cartucho, consola, cofre, trofeo,
+#    reloj_arena, templo, bota, planta_dientes): mientras k sube de 0 a 1 el objeto entra con rebote (se pasa ~12 % y
+#    regresa), se estira y se aplasta y gira un poco. Con k = 1 queda idéntico a antes.
+#    Para cualquier dibujo hecho a mano en el guion:
+#       with aparece(F, lt, x, y, t0=0.0, dur=0.5, modo="rebote"):   # modo: "rebote" | "cae" | "gira" | "desliza"
+#           ... dibujar el objeto alrededor de (x, y) ...
+#    entra(lt, t0=0.0, dur=0.45) da el k (0→1) listo para pasar a los objetos del motor.
+ENTRADA = {"on": True, "rebote": 0.7, "estira": 0.16, "gira": 0.22}
+def _entrada(k):
+    if not ENTRADA["on"] or k >= 0.999: return k, k, 0.0
+    g = k * (1 + ENTRADA["rebote"] * math.sin(math.pi * k) * k)
+    sq = ENTRADA["estira"] * math.sin(2 * math.pi * k)
+    return g * (1 - sq), g * (1 + sq), -ENTRADA["gira"] * (1 - k) ** 2
+
+def entra(lt, t0=0.0, dur=0.45): return ease((lt - t0) / max(1e-3, dur))
+
+@contextmanager
+def aparece(F, lt, x, y, t0=0.0, dur=0.5, modo="rebote"):
+    u = (lt - t0) / max(1e-3, dur)
+    F.save()
+    for c in F.both():
+        c.translate(x, y)
+        if u < 1:
+            if modo == "cae":
+                dy, ax, ay = cae(lt, t0, alto=700, rebote=0.3, dur=dur * 0.7); c.translate(0, -dy); c.scale(ax, ay)
+            elif modo == "gira":
+                k = ease(u); c.rotate(-2 * math.pi * (1 - k)); c.scale(max(0.01, k), max(0.01, k))
+            elif modo == "desliza":
+                k = back(u); c.translate((1 - k) * 900, 0); c.rotate(0.25 * (1 - min(1, k)))
+            else:
+                sx, sy, rot = _entrada(ease(u)); c.rotate(rot); c.scale(max(0.01, sx), max(0.01, sy))
+        c.translate(-x, -y)
+    try: yield
+    finally: F.restore()
+
+# 4) OBJETOS PARA MARIO 3 PARTE 2 (paso 2d; todos genéricos, nada del diseño del juego):
+#   bota(F, x, y_suelo, tam=420, col="lima", t=0.0, k=1.0, a=1.0, salto=None, voltea=False)
+#       bota de lluvia de hule (caña, puntera redonda, suela clara con dibujo); salto=lt → brinca en su lugar con
+#       aplaste al caer (física de cae()). Sin hebilla ni forma del zapato del juego.
+#   pinchos(F, x0, x1, y_suelo, alto=110, col="plata", t=0.0, k=1.0, a=1.0, doblados=0.0, centro=None)
+#       fila de pinchos de metal sobre una base; doblados 0→1 dobla las puntas alrededor de 'centro' (x).
+#   planta_dientes(F, x, y_suelo, tam=460, col="menta", t=0.0, k=1.0, a=1.0, abre=None, voltea=False)
+#       planta carnívora inspirada en la atrapamoscas real (dos lóbulos con dientes y pelitos, tallo y hojas);
+#       abre=None → abre y cierra sola; 0..1 = fija. Sin tubo, sin manchas, sin cabeza redonda de juego.
+def bota(F, x, y, tam=420, col="lima", t=0.0, k=1.0, a=1.0, salto=None, voltea=False):
+    if k <= 0.01 or a <= 0.01: return
+    base = _ob_col(col, "lima"); s = tam / 2
+    dy, ax_, ay_ = 0.0, 1.0, 1.0
+    if salto is not None:
+        p = (salto % 0.9) / 0.9; h = tam * 0.45
+        if p < 0.78: q = p / 0.78; dy = 4 * h * q * (1 - q); ax_, ay_ = 1 - 0.06 * (1 - abs(2 * q - 1)), 1 + 0.08 * (1 - abs(2 * q - 1))
+        else: q = (p - 0.78) / 0.22; sq = math.sin(math.pi * q); ax_, ay_ = 1 + 0.16 * sq, 1 - 0.14 * sq
+    c = F.c; sh = max(0.3, 1 - dy / (tam * 0.9))
+    _ob_sombra(c, x + s * 0.15, y, s * 0.95 * k * sh, s * 0.12 * k * sh, a * sh)
+    sx, sy, rot = _entrada(k)
+    c.save(); c.translate(x, y - dy); c.rotate(rot); c.scale(s * sx * ax_ * (-1 if voltea else 1), s * sy * ay_); c.push_group()
+    def cuerpo(cc):
+        cc.move_to(-0.56, -1.62); cc.line_to(0.2, -1.62); cc.curve_to(0.22, -1.2, 0.24, -0.95, 0.34, -0.8)
+        cc.curve_to(0.6, -0.78, 0.98, -0.62, 1.0, -0.3); cc.curve_to(1.01, -0.16, 0.92, -0.1, 0.8, -0.1)
+        cc.line_to(-0.56, -0.1); cc.curve_to(-0.68, -0.1, -0.68, -0.32, -0.64, -0.6); cc.close_path()
+    _pieza(c, cuerpo, base, (-0.68, -1.62, 1.01, -0.1), lw=0.05)
+    luz, osc, linea = _ob_tonos(base)
+    c.save(); c.new_path(); cuerpo(c); c.clip()
+    _pe_elipse(0.72, -0.42, 0.34, 0.26)(c); c.set_source_rgba(*_mezcla(base, (1, 1, 0.85), 0.45), 0.55); c.fill()   # puntera
+    c.rectangle(-0.7, -1.05, 1.2, 0.14); c.set_source_rgba(*osc, 0.55); c.fill()                                    # franja
+    c.rectangle(-0.7, -1.05, 1.2, 0.035); c.set_source_rgba(*luz, 0.6); c.fill()
+    _ob_brillo_pasa(c, (-0.68, -1.62, 1.0, -0.1), t, periodo=3.1)
+    c.restore()
+    _pieza(c, lambda cc: rrect(cc, -0.66, -1.8, 0.94, 0.24, 0.1), _mezcla(base, (1, 1, 1), 0.35), (-0.66, -1.8, 0.28, -1.56), lw=0.045, brillo=False)
+    suela = hx("F4EEDC")
+    _pieza(c, lambda cc: rrect(cc, -0.66, -0.2, 1.72, 0.2, 0.08), suela, (-0.66, -0.2, 1.06, 0.0), lw=0.04, brillo=False)
+    c.set_source_rgba(*_ob_tonos(suela[:3])[2], 0.6)
+    for i in range(9): c.rectangle(-0.58 + i * 0.18, -0.06, 0.09, 0.05); c.fill()
+    c.pop_group_to_source(); c.paint_with_alpha(a); c.restore()
+
+def pinchos(F, x0, x1, y, alto=110, col="plata", t=0.0, k=1.0, a=1.0, doblados=0.0, centro=None):
+    if k <= 0.01 or a <= 0.01: return
+    base = _ob_col(col, "plata"); luz, osc, linea = _ob_tonos(base)
+    c = F.c; c.save(); c.push_group()
+    ah = alto * k; w = alto * 0.62; n = max(2, int((x1 - x0) / w)); w = (x1 - x0) / n
+    cen = (x0 + x1) / 2 if centro is None else centro
+    _pieza(c, lambda cc: rrect(cc, x0 - 6, y - alto * 0.26, x1 - x0 + 12, alto * 0.26, 8), _mezcla(base, (0.2, 0.15, 0.35), 0.5),
+           (x0, y - alto * 0.26, x1, y), lw=3.5, brillo=False)
+    for i in range(n):
+        xi = x0 + (i + 0.5) * w
+        d = doblados * max(0.0, 1 - abs(xi - cen) / (alto * 2.2))
+        bend = d * w * 0.9 * (1 if xi >= cen else -1)
+        tip = (xi + bend, y - alto * 0.22 - (ah - alto * 0.22) * (1 - 0.55 * d))
+        def pico(cc, xi=xi, tip=tip):
+            cc.move_to(xi - w * 0.46, y - alto * 0.2); cc.curve_to(xi - w * 0.3, y - alto * 0.45, tip[0] - w * 0.08, tip[1] + alto * 0.2, *tip)
+            cc.curve_to(tip[0] + w * 0.08, tip[1] + alto * 0.2, xi + w * 0.3, y - alto * 0.45, xi + w * 0.46, y - alto * 0.2); cc.close_path()
+        _pieza(c, pico, base, (xi - w * 0.46, tip[1], xi + w * 0.46, y - alto * 0.2), lw=3.0, brillo=False)
+        c.move_to(xi - w * 0.2, y - alto * 0.28); c.line_to(tip[0] - 1.5, tip[1] + 8)
+        c.set_source_rgba(1, 1, 1, 0.75); c.set_line_width(4); c.set_line_cap(cairo.LINE_CAP_ROUND); c.stroke()
+        tb = (t * 0.8 + i * 0.37) % 2.2                       # destello que recorre las puntas
+        if tb < 0.25:
+            c.arc(tip[0], tip[1] + 6, 9 * (1 - abs(tb - 0.12) / 0.13), 0, 2 * math.pi); c.set_source_rgba(1, 1, 1, 0.9); c.fill()
+    c.pop_group_to_source(); c.paint_with_alpha(a); c.restore()
+
+def planta_dientes(F, x, y, tam=460, col="menta", t=0.0, k=1.0, a=1.0, abre=None, voltea=False):
+    if k <= 0.01 or a <= 0.01: return
+    base = _ob_col(col, "menta"); s = tam / 2
+    hoja = _mezcla(base, (0.1, 0.45, 0.2), 0.35); boca = hx("E83A5C")[:3]
+    if abre is None: abre = 0.55 + 0.45 * math.sin(t * 2.6) ** 3 if math.sin(t * 2.6) > 0 else 0.55 + 0.55 * math.sin(t * 2.6)
+    abre = max(0.0, min(1.0, abre)); ang = 0.1 + 0.95 * abre
+    sway = 0.07 * math.sin(t * 1.4)
+    c = F.c; _ob_sombra(c, x, y, s * 0.55 * k, s * 0.1 * k, a)
+    sx, sy, rot = _entrada(k)
+    c.save(); c.translate(x, y); c.rotate(rot); c.scale(s * sx * (-1 if voltea else 1), s * sy); c.push_group()
+    # tallo y hojas
+    c.move_to(0, 0); c.curve_to(-0.1, -0.5, 0.15 + sway, -0.9, sway * 2, -1.3)
+    c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_source_rgba(*_ob_tonos(hoja)[2], 1); c.set_line_width(0.2); c.stroke_preserve()
+    c.set_source_rgba(*hoja, 1); c.set_line_width(0.12); c.stroke()
+    for sd, yy in ((-1, -0.25), (1, -0.55)):
+        def lh(cc, sd=sd, yy=yy):
+            cc.move_to(0, yy); cc.curve_to(sd * 0.25, yy - 0.35, sd * 0.75, yy - 0.3, sd * 0.85, yy - 0.12)
+            cc.curve_to(sd * 0.6, yy + 0.05, sd * 0.25, yy + 0.08, 0, yy); cc.close_path()
+        _pieza(c, lh, hoja, (min(0, sd * 0.85), yy - 0.4, max(0, sd * 0.85), yy + 0.08), lw=0.035, brillo=False)
+        c.move_to(0, yy); c.curve_to(sd * 0.3, yy - 0.2, sd * 0.6, yy - 0.2, sd * 0.8, yy - 0.13)
+        c.set_source_rgba(*_ob_tonos(hoja)[0], 0.7); c.set_line_width(0.02); c.stroke()
+    # cabeza: dos lóbulos con bisagra en (bx, by)
+    bx, by = -0.2 + sway * 2, -1.45
+    c.save(); c.translate(bx, by)
+    c.move_to(0, 0); c.line_to(1.05 * math.cos(-ang / 2), 1.05 * math.sin(-ang / 2)); c.line_to(1.05 * math.cos(ang / 2), 1.05 * math.sin(ang / 2)); c.close_path()
+    c.set_source(rgrad(0.2, 0, 0, 1.1, [(0, (*_mezcla(boca, (0.2, 0, 0.05), 0.6), 1)), (1, (*boca, 1))])); c.fill()
+    for lado in (-1, 1):
+        c.save(); c.rotate(lado * ang / 2); c.scale(1, -lado)
+        P = ((0, 0), (0.1, -0.42), (0.8, -0.5), (1.12, -0.04))
+        def lob(cc):
+            cc.move_to(*P[0]); cc.curve_to(*P[1], *P[2], *P[3]); cc.curve_to(0.8, 0.0, 0.3, 0.03, 0.0, 0.02); cc.close_path()
+        _pieza(c, lob, base, (0, -0.42, 1.12, 0.03), lw=0.035, brillo=lado < 0)
+        c.set_source_rgba(*_ob_tonos(base)[2], 1); c.set_line_cap(cairo.LINE_CAP_ROUND)
+        for i in range(10):                                  # pelitos largos del borde (como la atrapamoscas real)
+            u = 0.22 + 0.74 * i / 9; m = 1 - u
+            bx_ = m**3 * P[0][0] + 3 * m * m * u * P[1][0] + 3 * m * u * u * P[2][0] + u**3 * P[3][0]
+            by_ = m**3 * P[0][1] + 3 * m * m * u * P[1][1] + 3 * m * u * u * P[2][1] + u**3 * P[3][1]
+            dx_ = 3 * m * m * (P[1][0] - P[0][0]) + 6 * m * u * (P[2][0] - P[1][0]) + 3 * u * u * (P[3][0] - P[2][0])
+            dy_ = 3 * m * m * (P[1][1] - P[0][1]) + 6 * m * u * (P[2][1] - P[1][1]) + 3 * u * u * (P[3][1] - P[2][1])
+            nn = math.hypot(dx_, dy_) or 1; nx_, ny_ = dy_ / nn, -dx_ / nn
+            c.move_to(bx_, by_); c.line_to(bx_ + nx_ * 0.17, by_ + ny_ * 0.17); c.set_line_width(0.04); c.stroke()
+        c.save(); c.new_path(); lob(c); c.clip(); _pe_elipse(0.55, 0.02, 0.55, 0.13)(c); c.set_source_rgba(*boca, 0.85); c.fill(); c.restore()
+        for i in range(6):                                   # dientes
+            tx = 0.2 + i * 0.16
+            c.move_to(tx - 0.05, 0.01); c.line_to(tx, 0.13); c.line_to(tx + 0.05, 0.01); c.close_path()
+            c.set_source_rgba(1, 0.98, 0.92, 1); c.fill_preserve(); c.set_source_rgba(0.3, 0.2, 0.3, 1); c.set_line_width(0.015); c.stroke()
+        c.restore()
+    c.restore()
+    c.pop_group_to_source(); c.paint_with_alpha(a); c.restore()
+
+# 5) ANIMALES NUEVOS en animal() (PRIORIDAD 1): "serpiente" (enroscada, de frente, lengua bífida que sale y entra),
+#    "dragon" (dragón genérico chibi: alas de murciélago que aletean, cuernos, panza de placas, humito por la nariz)
+#    y "abeja" (cuerpo con rayas, alas transparentes que vibran, antenas). Se usan igual que los demás:
+#       animal(F, x, y_suelo, tipo="dragon", tam=600, col=None, cara="feliz", t=t, k=k)   (pixel=6 para juegos retro)
+def _an_serpiente(c, t, base, luz, osc, linea, panza, iris, cara, parp, mira, nada, fase):
+    sw = 0.1 * math.sin(t * 1.7 + fase) * nada
+    for (cy, rx, ry) in ((0.74, 0.98, 0.26), (0.48, 0.8, 0.24), (0.24, 0.6, 0.2)):
+        _pieza(c, _elipse(0, cy, rx, ry), base, (-rx, cy - ry, rx, cy + ry), lw=0.035, brillo=False)
+        c.save(); c.new_path(); _elipse(0, cy, rx, ry)(c); c.clip()
+        _elipse(0, cy + ry * 0.75, rx * 0.95, ry * 0.45)(c); c.set_source_rgba(*panza, 0.9); c.fill()
+        for j in range(-3, 4):                               # rombos del lomo
+            dx = j * rx * 0.28; c.move_to(dx, cy - ry * 0.75); c.line_to(dx + 0.07, cy - ry * 0.35); c.line_to(dx, cy + ry * 0.05); c.line_to(dx - 0.07, cy - ry * 0.35); c.close_path()
+            c.set_source_rgba(*osc, 0.55); c.fill()
+        c.restore()
+    hx_ = sw
+    cuello = lambda cc: (cc.move_to(-0.2, 0.22), cc.curve_to(-0.22, -0.05, hx_ - 0.2, -0.2, hx_ - 0.18, -0.4), cc.line_to(hx_ + 0.18, -0.4),
+                         cc.curve_to(hx_ + 0.2, -0.2, 0.22, -0.05, 0.2, 0.22), cc.close_path())
+    _pieza(c, cuello, base, (-0.22, -0.4, 0.22, 0.22), lw=0.035, brillo=False)
+    c.save(); c.new_path(); cuello(c); c.clip()
+    for j in range(5): c.rectangle(-0.3 + hx_ * (1 - j / 5), 0.15 - j * 0.12, 0.6, 0.04); c.set_source_rgba(*panza, 0.8); c.fill()
+    c.restore()
+    lg = (t + fase) % 2.2                                    # lengua bífida
+    if lg < 0.5:
+        L = 0.3 * math.sin(math.pi * lg / 0.5); y0 = -0.36
+        c.set_source_rgba(0.9, 0.15, 0.3, 1); c.set_line_width(0.035); c.set_line_cap(cairo.LINE_CAP_ROUND)
+        c.move_to(hx_, y0); c.line_to(hx_, y0 + L); c.stroke()
+        c.move_to(hx_, y0 + L); c.line_to(hx_ - 0.06, y0 + L + 0.08); c.move_to(hx_, y0 + L); c.line_to(hx_ + 0.06, y0 + L + 0.08); c.stroke()
+    c.save(); c.translate(hx_, 0)
+    cab = lambda cc: (cc.move_to(-0.42, -0.58), cc.curve_to(-0.45, -0.88, -0.2, -0.98, 0, -0.98), cc.curve_to(0.2, -0.98, 0.45, -0.88, 0.42, -0.58),
+                      cc.curve_to(0.4, -0.38, 0.18, -0.3, 0, -0.3), cc.curve_to(-0.18, -0.3, -0.4, -0.38, -0.42, -0.58), cc.close_path())
+    _pieza(c, cab, base, (-0.45, -0.98, 0.45, -0.3), lw=0.035)
+    _an_ojos(c, 0.2, -0.68, 0.12, mira, parp, iris, cara)
+    for sd in (-1, 1): c.arc(sd * 0.07, -0.4, 0.018, 0, 6.3); c.set_source_rgba(*linea, 1); c.fill()
+    c.set_source_rgba(*linea, 1); c.set_line_width(0.025); c.set_line_cap(cairo.LINE_CAP_ROUND)
+    if cara == "sorpresa": _an_boca_frente(c, -0.38, 0.06, cara, iris)
+    else: c.move_to(-0.16, -0.36); c.curve_to(-0.06, -0.31 if cara in ("feliz", "contento") else -0.35, 0.06, -0.31 if cara in ("feliz", "contento") else -0.35, 0.16, -0.36); c.stroke()
+    _an_mejillas(c, 0.3, -0.5, 0.06, cara)
+    c.restore()
+
+def _an_dragon(c, t, base, luz, osc, linea, panza, iris, cara, parp, mira, nada, fase):
+    al = math.sin(t * 4.2 + fase) * nada
+    mem = _mezcla(base, (0.35, 0.1, 0.5), 0.35); cuerno = hx("FFF0C8")[:3]
+    for sd in (-1, 1):                                       # alas de murciélago (detrás)
+        def ala(cc, sd=sd):
+            cc.save(); cc.translate(sd * 0.35, -0.05); cc.rotate(sd * (0.15 + 0.3 * al)); cc.scale(sd, 1)
+            cc.move_to(0, 0); cc.curve_to(0.3, -0.55, 0.75, -0.85, 1.05, -0.75); cc.curve_to(0.98, -0.5, 1.0, -0.3, 1.02, -0.1)
+            cc.curve_to(0.88, -0.2, 0.8, -0.12, 0.75, 0.02); cc.curve_to(0.62, -0.06, 0.52, 0.0, 0.48, 0.12)
+            cc.curve_to(0.35, 0.05, 0.2, 0.1, 0.12, 0.22); cc.close_path(); cc.restore()
+        _pieza(c, ala, mem, (sd * 0.35 - 1.1, -0.95, sd * 0.35 + 1.1, 0.25), lw=0.03, brillo=False)
+        c.save(); c.translate(sd * 0.35, -0.05); c.rotate(sd * (0.15 + 0.3 * al)); c.scale(sd, 1)
+        c.set_source_rgba(*_ob_tonos(mem)[2], 0.8); c.set_line_width(0.03); c.set_line_cap(cairo.LINE_CAP_ROUND)
+        for (ex, ey) in ((1.0, -0.72), (0.75, 0.0), (0.48, 0.1)): c.move_to(0.05, -0.02); c.line_to(ex, ey); c.stroke()
+        c.restore()
+    def cola(cc):                                            # cola que se mueve, con punta de flecha genérica
+        cc.save(); cc.translate(0.4, 0.82); cc.rotate(-0.25 + 0.25 * math.sin(t * 2.2 + fase) * nada)
+        cc.move_to(0, -0.1); cc.curve_to(0.35, -0.05, 0.55, -0.25, 0.62, -0.5); cc.line_to(0.5, -0.5); cc.line_to(0.72, -0.78)
+        cc.line_to(0.82, -0.44); cc.line_to(0.7, -0.47); cc.curve_to(0.62, -0.1, 0.35, 0.08, 0, 0.08); cc.close_path(); cc.restore()
+    _pieza(c, cola, base, (0.4, 0.0, 1.25, 0.9), lw=0.03, brillo=False)
+    cuerpo = lambda cc: (cc.move_to(-0.5, 0.92), cc.curve_to(-0.68, 0.45, -0.45, 0.02, 0, 0.02), cc.curve_to(0.45, 0.02, 0.68, 0.45, 0.5, 0.92), cc.close_path())
+    _pieza(c, cuerpo, base, (-0.68, 0.02, 0.68, 0.92), lw=0.035, brillo=False)
+    c.save(); c.new_path(); cuerpo(c); c.clip()
+    _elipse(0, 0.6, 0.3, 0.42)(c); c.set_source_rgba(*panza, 1); c.fill()
+    c.set_source_rgba(*_mezcla(panza, (0.6, 0.4, 0.2), 0.35), 1); c.set_line_width(0.025)
+    for j in range(4): yy = 0.3 + j * 0.15; c.move_to(-0.26, yy); c.curve_to(-0.1, yy + 0.04, 0.1, yy + 0.04, 0.26, yy); c.stroke()
+    c.restore()
+    for sd in (-1, 1):
+        _pieza(c, _elipse(sd * 0.27, 0.92, 0.17, 0.09), _mezcla(base, panza, 0.35), (sd * 0.27 - 0.17, 0.83, sd * 0.27 + 0.17, 1.0), lw=0.025, brillo=False)
+        for g in (-1, 0, 1): c.arc(sd * 0.27 + g * 0.08, 0.98, 0.025, 0, 6.3); c.set_source_rgba(*cuerno, 1); c.fill()
+        _pieza(c, _elipse(sd * 0.42, 0.38, 0.1, 0.14), base, (sd * 0.42 - 0.1, 0.24, sd * 0.42 + 0.1, 0.52), lw=0.025, brillo=False)
+    for sd in (-1, 1):                                       # cuernos
+        def cu(cc, sd=sd):
+            cc.move_to(sd * 0.28, -0.82); cc.curve_to(sd * 0.36, -1.0, sd * 0.5, -1.12, sd * 0.62, -1.12)
+            cc.curve_to(sd * 0.55, -1.0, sd * 0.5, -0.88, sd * 0.5, -0.74); cc.close_path()
+        _pieza(c, cu, cuerno, (min(sd * 0.28, sd * 0.62), -1.12, max(sd * 0.28, sd * 0.62), -0.74), lw=0.025, brillo=False)
+    for j in (-1, 0, 1):                                     # crestas
+        c.move_to(j * 0.15 - 0.06, -0.9); c.line_to(j * 0.15, -1.04 + abs(j) * 0.04); c.line_to(j * 0.15 + 0.06, -0.9); c.close_path()
+        c.set_source_rgba(*_mezcla(base, (1, 0.6, 0.3), 0.45), 1); c.fill_preserve(); c.set_source_rgba(*linea, 1); c.set_line_width(0.02); c.stroke()
+    cab = _elipse(0, -0.45, 0.66, 0.5)
+    _pieza(c, cab, base, (-0.66, -0.95, 0.66, 0.05), lw=0.035)
+    hoc = _elipse(0, -0.2, 0.38, 0.22)
+    _pieza(c, hoc, _mezcla(base, panza, 0.55), (-0.38, -0.42, 0.38, 0.02), lw=0.025, brillo=False, luz_borde=0.4)
+    for sd in (-1, 1): _elipse(sd * 0.12, -0.27, 0.035, 0.025)(c); c.set_source_rgba(*linea, 1); c.fill()
+    _an_ojos(c, 0.3, -0.55, 0.13, mira, parp, iris, cara)
+    _an_boca_frente(c, -0.14, 0.1, cara, iris)
+    if cara in ("feliz", "contento"):                        # colmillitos
+        for sd in (-1, 1): c.move_to(sd * 0.1 - 0.025, -0.1); c.line_to(sd * 0.1, -0.05); c.line_to(sd * 0.1 + 0.025, -0.1); c.close_path(); c.set_source_rgba(1, 1, 1, 1); c.fill()
+    hu = (t + fase) % 2.6                                    # humito por la nariz
+    if hu < 1.0:
+        for sd in (-1, 1):
+            for j in range(3):
+                u = hu - j * 0.15
+                if 0 < u < 0.8:
+                    c.arc(sd * (0.14 + 0.25 * u), -0.3 - 0.35 * u, 0.04 + 0.07 * u, 0, 6.3); c.set_source_rgba(0.92, 0.92, 1, 0.55 * (1 - u / 0.8)); c.fill()
+    _an_mejillas(c, 0.45, -0.32, 0.08, cara)
+
+def _an_abeja(c, t, base, luz, osc, linea, panza, iris, cara, parp, mira, nada, fase):
+    vib = 0.75 + 0.25 * math.sin(t * 46 + fase) * nada
+    oscuro = hx("2E2440")[:3]
+    for sd in (-1, 1):                                       # alas transparentes que vibran
+        for (dx, dy, rx, ry, rr) in ((0.55, -0.3, 0.42, 0.26, -0.5), (0.5, 0.02, 0.3, 0.18, 0.2)):
+            c.save(); c.translate(sd * dx, dy); c.rotate(sd * rr); c.scale(rx, ry * vib); c.arc(0, 0, 1, 0, 6.3); c.restore()
+            c.set_source_rgba(0.85, 0.95, 1, 0.55); c.fill_preserve(); c.set_source_rgba(0.4, 0.6, 0.85, 0.9); c.set_line_width(0.02); c.stroke()
+    cuerpo = _elipse(0, 0.45, 0.58, 0.5)
+    _pieza(c, cuerpo, base, (-0.58, -0.05, 0.58, 0.95), lw=0.035, brillo=False)
+    c.save(); c.new_path(); cuerpo(c); c.clip()
+    for yy in (0.32, 0.62): c.rectangle(-0.7, yy, 1.4, 0.13); c.set_source_rgba(*oscuro, 1); c.fill()
+    c.restore()
+    c.move_to(-0.08, 0.92); c.line_to(0, 1.02); c.line_to(0.08, 0.92); c.close_path(); c.set_source_rgba(*oscuro, 1); c.fill()
+    c.set_source_rgba(*oscuro, 1); c.set_line_width(0.035); c.set_line_cap(cairo.LINE_CAP_ROUND)
+    for sd in (-1, 1):                                       # antenas y patitas
+        c.move_to(sd * 0.15, -0.8); c.curve_to(sd * 0.2, -1.0, sd * 0.35, -1.05, sd * 0.4, -1.08); c.stroke()
+        c.arc(sd * 0.42, -1.1, 0.06, 0, 6.3); c.fill()
+        c.move_to(sd * 0.3, 0.85); c.line_to(sd * 0.36, 0.97); c.stroke()
+    cab = _elipse(0, -0.42, 0.5, 0.44)
+    _pieza(c, cab, base, (-0.5, -0.86, 0.5, 0.02), lw=0.035)
+    _an_ojos(c, 0.2, -0.45, 0.12, mira, parp, iris, cara)
+    _an_boca_frente(c, -0.22, 0.08, cara, iris)
+    _an_mejillas(c, 0.33, -0.3, 0.07, cara)
