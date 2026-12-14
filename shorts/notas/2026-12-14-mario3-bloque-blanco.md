@@ -31,3 +31,5 @@ Video largo:
 - **Grupo:** Nintendo / NES
 
 Video relacionado (para Dany): Super Mario Bros. 3 nunca pasó de verdad 🎭 (https://www.youtube.com/watch?v=1usI0dUppgc). Cuando salga la Parte 2 en la noche, cambiar el de este Short para que apunte a la Parte 2.
+
+Subido con Zapier (youtube_upload_video) el 2026-12-14 10:28 CST (16:28 UTC, 11:28 America/New_York): ID `0MRSz3Hxipo` · https://www.youtube.com/watch?v=0MRSz3Hxipo (público, Educación). Metricool no se usó.
