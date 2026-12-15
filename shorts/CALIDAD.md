@@ -31,7 +31,7 @@ Caída = cuánto baja la curva en el tramo, en veces la audiencia inicial. "Se v
 | Tetris creador | 43 % | s 4–8, −0.60 | "Alexey Pajitnov… en Moscú". |
 | Pokémon ataque al revés | 47 % | s 4–7, −0.51 (37 personas) | "Se llama Foco Energía…". |
 
-**Lo que se repite:** en 19 de las 20 curvas de la tabla la caída fuerte empieza entre el s 4 y el s 6, cuando se va el texto del gancho (la excepción es Pac-Man fantasmas). Los **9** que ahí cambian a contexto caen en promedio **−0.44** y tienen **51 % visto**; los **6** que siguen con el objeto del gancho caen **−0.21** y tienen **81 %**. Pasa también en los mejores (BioShock y Creeper): la diferencia es que ellos dejan de perder gente en el s 10–11 y los flojos siguen bajando. Por eso Mario ladrillos, que sí cumplió el s 4–6, se queda en 53 %: después del bloque roto ya no vuelve a verse el juego.
+**Lo que se repite:** en 19 de las 20 curvas de la tabla la caída fuerte empieza entre el s 4 y el s 6.5, cuando se va el texto del gancho (la excepción es Pac-Man fantasmas). Los **9** que ahí cambian a contexto caen en promedio **−0.44** y tienen **51 % visto**; los **6** que siguen con el objeto del gancho caen **−0.21** y tienen **81 %**. Pasa también en los mejores (BioShock y Creeper): la diferencia es que ellos dejan de perder gente en el s 10–11 y los flojos siguen bajando. Por eso Mario ladrillos, que sí cumplió el s 4–6, se queda en 53 %: después del bloque roto ya no vuelve a verse el juego.
 
 ## Medidor de ritmo (63 .mp4)
 
