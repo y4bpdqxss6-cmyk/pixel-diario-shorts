@@ -28,3 +28,7 @@ Video largo:
 - **Secreto en 6-8 palabras:** A Pikachu le borraron su tercera evolución
 - **Puente de entrada:** "Y si eso te sorprendió, a Pikachu le falta alguien:"
 - **Grupo:** Pokémon / Game Boy
+
+Video relacionado (para Dany): Pokémon tiene una ballena que pesa 398 kilos 🐋 (https://www.youtube.com/watch?v=muxL4Jzyzt0).
+
+Subido con Zapier (youtube_upload_video) el 2026-12-15 15:32 CST (21:32 UTC, 16:32 America/New_York): ID `C0-2oUwsMF0` · https://www.youtube.com/watch?v=C0-2oUwsMF0 (público, Educación). Metricool no se usó.
