@@ -532,7 +532,12 @@ def chip(F, x, y, s, size=110, col=GOLD, fondo=hx("120E22", 0.88), k=1.0, glow=1
     c = F.c; c.save(); c.translate(x, y); c.scale(k, k)
     font(c, size); w = c.text_extents(s).x_advance + size * 0.7; h = size * 1.35
     rrect(c, -w / 2, -h / 2, w, h, size * 0.3); c.set_source_rgba(*fondo); c.fill_preserve()
-    c.set_source_rgba(col[0], col[1], col[2], 0.6); c.set_line_width(4); c.stroke()
+    if _NITIDO[0] is not None and c is _NITIDO[0][0] and RETRO.get("limpio", True):   # marco de 1 píxel exacto, centrado en la rejilla (15 dic)
+        c.new_path(); n = _retro_px(); aj = lambda v: (math.floor(v / n) + 0.5) * n
+        (xa, ya), (xb, yb) = c.user_to_device(-w / 2, -h / 2), c.user_to_device(w / 2, h / 2); m = c.get_matrix(); c.identity_matrix()
+        xa, ya, xb, yb = aj(xa), aj(ya), aj(xb), aj(yb); rrect(c, xa, ya, xb - xa, yb - ya, size * 0.3 * k)
+        c.set_source_rgba(col[0] * 0.75, col[1] * 0.75, col[2] * 0.75, 1); c.set_line_width(n); c.stroke(); c.set_matrix(m)
+    else: c.set_source_rgba(col[0], col[1], col[2], 0.6); c.set_line_width(4); c.stroke()
     texto(c, s, 0, 0, size, col); c.restore()
     if glow:
         g = F.g; g.save(); g.translate(x, y); g.scale(k, k); texto(g, s, 0, 0, size, (col[0], col[1], col[2], 0.7 * glow)); g.restore()
@@ -715,7 +720,7 @@ def _cr_traza(c, parte):
 
 _PIXEL = [False]
 def _cr_ojo(c, x, y, r, mira, parp, iris, cara, lado):
-    if _PIXEL[0]: r *= 1.35; parp = 1.0 if parp > 0.5 else 0.1   # en píxeles: ojos más grandes y parpadeo seco
+    if _PIXEL[0]: r *= (1.1 if abs(c.user_to_device_distance(r, 0)[0]) > 3.4 else 1.4) if _SPRITE[0] else 1.35; parp = 1.0 if parp > 0.5 else 0.1   # en píxeles: ojos más grandes y parpadeo seco
     if cara in ("contento",):
         c.set_line_width(r * 0.32); c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_source_rgba(*iris[:3], 1)
         c.arc(x, y + r * 0.25, r * 0.7, math.pi * 1.15, math.pi * 1.85); c.stroke(); return
@@ -728,6 +733,12 @@ def _cr_ojo(c, x, y, r, mira, parp, iris, cara, lado):
         c.set_source_rgba(*iris[:3], 1); c.move_to(x, y)
         for i in range(1, 40): an = i * 0.42 * lado; rr = r * 0.8 * i / 40; c.line_to(x + math.cos(an) * rr, y + math.sin(an) * rr)
         c.stroke(); return
+    if _SPRITE[0]:                                             # ojo de sprite: blanco, pupila y brillo planos (15 dic)
+        c.save(); c.translate(x, y); c.scale(1, 1.0 if parp > 0.5 else 0.12)
+        c.arc(0, 0, r * 1.12, 0, 6.3); c.set_source_rgba(*iris[:3], 1); c.fill(); c.arc(0, 0, r * 0.92, 0, 6.3); c.set_source_rgba(1, 1, 1, 1); c.fill()
+        pr = r * (0.40 if cara == "sorpresa" else 0.60); px = mira * r * 0.28
+        c.arc(px, r * 0.05, pr, 0, 6.3); c.set_source_rgba(*iris[:3], 1); c.fill()
+        c.rectangle(px - pr * 0.75, -pr * 0.75, pr * 0.75, pr * 0.75); c.set_source_rgba(1, 1, 1, 1); c.fill(); c.restore(); return
     c.save(); c.translate(x, y); c.scale(1, max(0.08, parp))
     # blanco del ojo con sombra arriba (párpado) y contorno
     c.arc(0, 0, r, 0, 2 * math.pi)
@@ -742,9 +753,20 @@ def _cr_ojo(c, x, y, r, mira, parp, iris, cara, lado):
     c.restore()
 
 def criatura(F, x, y, tam=440, col="coral", forma="bola", cara="feliz", t=0.0, mira=None, k=1.0, a=1.0,
-             orejas=False, cuernos=False, aura=0.0, salto=0.0, semilla=0):
-    """criatura original con volumen; ver el comentario de arriba"""
+             orejas=False, cuernos=False, aura=0.0, salto=0.0, semilla=0, gesto=None, lt=None, camina=0.0,
+             colmillos=False, cola=False, manchas=False, accesorio=None, silueta=False, brazos=True):
+    """criatura original con volumen, brazos, piernas y gestos (15 dic); ver el comentario de arriba y el bloque del 15 dic.
+    En escenas RETRO sale como SPRITE de juego, igual que persona()."""
     if k <= 0.01 or a <= 0.01: return
+    if _NITIDO[0] is not None and RETRO.get("sprite", True) and not _SPRITE[0]:
+        if aura > 0:
+            cc_ = (CRIATURA_COLORES.get(col, CRIATURA_COLORES["coral"]) if isinstance(col, str) else col)[:3]
+            F.g.set_source(rgrad(x, y - tam * 0.5, 0, tam, [(0, (*cc_, 0.32 * aura * a)), (1, (*cc_, 0))])); F.g.arc(x, y - tam * 0.5, tam, 0, 6.3); F.g.fill()
+        return _sprite(F, lambda f, tq, lq, kq: criatura(f, x, y, tam, col, forma, cara, tq, mira, kq, 1.0, orejas, cuernos, 0.0, salto, semilla,
+                       gesto, lq, camina, colmillos, cola, manchas, accesorio, silueta, brazos),
+                       x, y, ("cr", str(col), accesorio, bool(silueta), bool(cuernos)), t, lt, k, a, sombra=(tam * 0.5 * (1 - 0.3 * salto), tam * 0.09),
+                       extra={"corona": [hx("FFC23A"), hx("FFE08A"), hx("B5761E")], "audifonos": [hx("FF598C"), hx("FFA0BE")], "lentes": [hx("80E6FF")]}.get(accesorio, []) + ([hx("FFF6E0"), hx("D9C29A")] if cuernos else []))
+    if col == "rosa" and forma == "bola": forma = "frijol"      # rosa + redonda recuerda a un personaje conocido: nunca juntas
     base = CRIATURA_COLORES.get(col, CRIATURA_COLORES["coral"]) if isinstance(col, str) else col
     base = base[:3]
     luz = _mezcla(base, (1, 1, 1), 0.5); osc = tuple(v * 0.52 for v in base)
@@ -758,8 +780,13 @@ def criatura(F, x, y, tam=440, col="coral", forma="bola", cara="feliz", t=0.0, m
     if mira is None: mira = 0.35 * math.sin(t * 0.7 + fase)
     P, top = _cr_partes(forma, orejas, cuernos)
     c = F.c
+    if _SPRITE[0]: sx_ = sy_ = 1.0; mira = round(mira * 2) / 2                     # un sprite no se deforma
+    gesto = gesto or _CR_GESTO.get(cara, "quieto"); g_in = 1.0 if lt is None else ease(lt / 0.25)
+    if gesto == "festeja" and salto == 0: alto = abs(math.sin((t if lt is None else lt) * 5.5)) * tam * 0.12
+    if gesto == "miedo": x += tam * 0.012 * math.sin(t * 40)
+    PL = 0.24; s *= 0.94                                       # alto de las piernas
     # sombra en el suelo (no se estira con el cuerpo; se achica al saltar)
-    sh = (1 - 0.45 * salto) * a
+    sh = (1 - 0.45 * salto) * a * (0 if _SPRITE[0] else 1)
     c.save(); c.translate(x, y + s * 0.02); c.scale(s * 1.05 * (1 - 0.3 * salto), s * 0.2 * (1 - 0.3 * salto))
     c.set_source(rgrad(0, 0, 0, 1, [(0, (0.02, 0.0, 0.06, 0.55 * sh)), (0.6, (0.02, 0.0, 0.06, 0.3 * sh)), (1, (0.02, 0.0, 0.06, 0))]))
     c.arc(0, 0, 1, 0, 2 * math.pi); c.fill(); c.restore()
@@ -769,12 +796,14 @@ def criatura(F, x, y, tam=440, col="coral", forma="bola", cara="feliz", t=0.0, m
     c.save(); c.translate(x, y - alto); c.scale(s * sx_, s * sy_); c.translate(0, -1)
     c.push_group()
     lw = 0.085
-    # patitas
-    if forma in ("bola", "frijol", "nube"):
-        for px in (-0.42, 0.42):
-            c.save(); c.translate(px, 0.98); c.scale(0.27, 0.14); c.arc(0, 0, 1, 0, 2 * math.pi); c.restore()
-            c.set_source_rgba(*linea, 1); c.set_line_width(lw * 1.8); c.stroke_preserve()
-            c.set_source(lgrad(0, 0.88, 0, 1.1, [(0, (*base, 1)), (1, (*osc, 1))])); c.fill()
+    if forma == "bola" and not (orejas or cuernos or accesorio):   # dos antenitas: la bola tiene silueta propia (no recuerda a nadie)
+        m_ = 0.05 * math.sin(t * 3 + fase)
+        for sd in (-1, 1):
+            c.save(); c.translate(0, -PL); _cr_pincel(c, lambda q: (q.move_to(sd * 0.24, -0.72), q.curve_to(sd * 0.26, -1.0, sd * 0.34, -1.08, sd * 0.42 + m_, -1.14)), 0.07, base, luz, osc, linea, lw * 0.8)
+            c.arc(sd * 0.42 + m_, -1.16, 0.115, 0, 2 * math.pi); c.set_source_rgba(*linea, 1); c.set_line_width(lw * 1.6); c.stroke_preserve(); c.set_source_rgba(*luz, 1); c.fill(); c.restore()
+    if cola: _cr_cola(c, base, luz, osc, linea, lw, t, PL, camina)
+    _cr_piernas(c, base, luz, osc, linea, lw, t, PL, camina, salto)
+    c.translate(0, -PL)
     # cuernitos romos color hueso, curvos hacia afuera, detrás del cuerpo
     if cuernos:
         for sd in (-1, 1):
@@ -792,6 +821,9 @@ def criatura(F, x, y, tam=440, col="coral", forma="bola", cara="feliz", t=0.0, m
     c.save()
     for pt in P: _cr_traza(c, pt)
     c.clip()
+    if manchas:
+        for mx_, my_, mr in ((-0.72, -0.5, 0.2), (0.62, -0.62, 0.26), (0.88, -0.1, 0.16), (-0.9, 0.12, 0.13), (0.2, top + 0.14, 0.15)):
+            c.arc(mx_, my_, mr, 0, 2 * math.pi); c.set_source_rgba(*_mezcla(osc, (0.35, 0.1, 0.5), 0.3), 0.75); c.fill()
     c.save(); c.translate(0, 0.5); c.scale(0.6, 0.42); c.arc(0, 0, 1, 0, 2 * math.pi); c.restore()   # panza más clara
     c.set_source_rgba(*_mezcla(base, (1, 0.97, 0.9), 0.55), 0.55); c.fill()
     c.push_group()                                                     # luz de borde arriba-izquierda
@@ -849,7 +881,23 @@ def criatura(F, x, y, tam=440, col="coral", forma="bola", cara="feliz", t=0.0, m
         c.move_to(dx, dy - 0.14); c.curve_to(dx + 0.09, dy - 0.02, dx + 0.08, dy + 0.07, dx, dy + 0.07)
         c.curve_to(dx - 0.08, dy + 0.07, dx - 0.09, dy - 0.02, dx, dy - 0.14); c.close_path()
         c.set_source_rgba(0.6, 0.88, 1, 0.95); c.fill_preserve(); c.set_source_rgba(0.2, 0.4, 0.7, 1); c.set_line_width(0.03); c.stroke()
-    c.pop_group_to_source(); c.paint_with_alpha(a)
+    if colmillos:
+        for sd in (-1, 1):
+            yb = my + (0.04 if cara in ("feliz", "contento") else 0.08)
+            c.move_to(sd * 0.21, yb); c.line_to(sd * 0.09, yb + 0.02); c.line_to(sd * 0.15, yb + 0.2); c.close_path()
+            c.set_source_rgba(*iris, 1); c.set_line_width(0.06); c.stroke_preserve(); c.set_source_rgba(1, 1, 0.96, 1); c.fill()
+    if accesorio: _cr_accesorio(c, accesorio, top, lw, t)
+    if brazos: _cr_brazos(c, gesto, g_in, base, luz, osc, linea, lw, t, t if lt is None else lt, camina, forma)
+    if silueta:
+        pat = c.pop_group(); rim = _mezcla(base, (1, 1, 1), 0.25)
+        for i in range(12):
+            an = i * math.pi / 6; c.save(); c.translate(0.05 * math.cos(an), 0.05 * math.sin(an)); c.set_source_rgba(*rim, a); c.mask(pat); c.restore()
+        c.set_source_rgba(0.035, 0.02, 0.09, a); c.mask(pat)
+        for sd in (-1, 1):                                      # dos ojos que brillan en lo oscuro
+            h = 0.02 + 0.13 * (parp if parp > 0.5 else 0)
+            c.move_to(sd * 0.56, -0.2 - h * 0.5); c.curve_to(sd * 0.4, -0.12 + h, sd * 0.28, -0.04 + h, sd * 0.16, -0.02)
+            c.curve_to(sd * 0.28, -0.1, sd * 0.4, -0.16, sd * 0.56, -0.2 - h * 0.5); c.close_path(); c.set_source_rgba(1, 1, 1, a); c.fill()
+    else: c.pop_group_to_source(); c.paint_with_alpha(a)
     c.restore()
 
 # ---------- objetos listos con acabado (11 dic 2026, director de arte) ----------
@@ -1202,6 +1250,9 @@ def _an_ceja_boca(c, ex, ey, r, cara, iris, mx, my, mw, lado=-1):
 def animal(F, x, y, tipo="ballena", tam=760, col=None, cara="feliz", t=0.0, k=1.0, a=1.0, mira=None, nada=1.0,
            chorro=0.0, voltea=False, semilla=0, pixel=0):
     if k <= 0.01 or a <= 0.01: return
+    if _NITIDO[0] is not None and RETRO.get("sprite", True) and not _SPRITE[0]:    # escena RETRO: sprite de juego (15 dic)
+        return _sprite(F, lambda f, tq, lq, kq: animal(f, x, y, tipo, tam, col, cara, tq, kq, 1.0, mira, nada, chorro, voltea, semilla, 0),
+                       x, y, ("an", tipo, str(col)), t, None, k, a, sombra=(tam * 0.42, tam * 0.045), extra=[])
     base = _ob_col(col if col is not None else ANIMAL_COLORES.get(tipo, ANIMAL_COLORES["ballena"]))
     luz, osc, linea = _ob_tonos(base)
     iris = (0.09, 0.07, 0.16)
@@ -1216,7 +1267,7 @@ def animal(F, x, y, tipo="ballena", tam=760, col=None, cara="feliz", t=0.0, k=1.
     if tipo in ("pajaro", "gato", "perro", "rana", "serpiente", "dragon", "abeja"): flot = 0.0 if tipo not in ("pajaro", "abeja", "dragon") else flot
     c = F.c
     # sombra en el suelo (se achica cuando sube)
-    c.save(); _ob_sombra(c, x, y, s * 0.85 * k * (1 - flot), s * 0.09 * k, a * 0.9); c.restore()
+    if not _SPRITE[0]: c.save(); _ob_sombra(c, x, y, s * 0.85 * k * (1 - flot), s * 0.09 * k, a * 0.9); c.restore()
     if pixel and pixel >= 2:                                 # estilo píxel (juegos retro): se dibuja chico y se agranda
         n = int(pixel); m0 = c.get_matrix()
         surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W // n + 2, H // n + 2); cc = cairo.Context(surf)
@@ -2208,7 +2259,7 @@ def persona(F, oficio="civil", x=540, y=1500, tam=520, col=None, cara="feliz", g
 # NO toca la mascota, el texto del gancho, los subtítulos ni el logo (se dibujan después, nítidos). El texto que la
 # escena escribe con texto() o chip() también queda nítido encima del pixel art (la placa sí sale en píxeles).
 # El volumen suave (VOLUMEN) se apaga en las escenas retro (en pixel art la luz va en la paleta).
-RETRO = {"on": False, "pixel": 8, "paleta": "niveles", "fps": 12, "contorno": 1.0, "tramado": 0.35}
+RETRO = {"on": False, "pixel": 8, "paleta": "niveles", "fps": 12, "contorno": 1.0, "tramado": 0.35, "limpio": True}
 _RETRO_PAL = {
     16: ["0B0A1A", "1E1B3A", "3A2E6B", "6A3FB5", "B07CFF", "FF6FB0", "FF4D5E", "FF9A3D", "FFD447", "FFF3D6",
          "FFFFFF", "2FA37A", "6FF2A8", "2EC5E6", "3F6FE0", "8E9AB8"],
@@ -2240,6 +2291,41 @@ def _retro_paleta(e):
                                                                                 "FFD9B8", "E8AE7E", "C07A4C", "8A5232"]], np.float32)   # + tonos de piel
     _RETRO_CACHE[key] = np.concatenate([base, pq], 0); return _RETRO_CACHE[key]
 
+def _retro_limpio(blk, sm, w, h):
+    """15 dic (director de arte): cada bloque toma UN color de los que tiene, no la mezcla. Donde hay un borde, el bloque es o la
+    figura o el contorno (antes salía un promedio sucio y el contorno se cortaba: "dibujo amateur"). Devuelve también qué
+    bloques son tinta (contorno oscuro ya dibujado)."""
+    L = blk[..., 0] * 0.11 + blk[..., 1] * 0.59 + blk[..., 2] * 0.30
+    lo, hi = L.min(-1), L.max(-1)
+    mid = (lo + hi) / 2; osc = L < mid[..., None]; fo = osc.mean(-1)
+    borde = (hi - lo) > 42
+    n_o = np.maximum(osc.sum(-1), 1)[..., None]; n_c = np.maximum((~osc).sum(-1), 1)[..., None]
+    c_o = (blk * osc[..., None]).sum(2) / n_o; c_c = (blk * ~osc[..., None]).sum(2) / n_c
+    linea = lo < 46                                          # hay tinta: basta con que ocupe 2 de cada 5 partes
+    usa_o = fo >= np.where(linea, 0.40, 0.5)
+    # línea clara fina (marco de un chip, cadena, rayo): ningún vecino es claro → se conserva aunque ocupe poco del bloque
+    Lb = np.pad(L.mean(-1), 1, mode="edge")
+    claros = sum((Lb[1 + dy:h + 1 + dy, 1 + dx:w + 1 + dx] > mid).astype(np.int8) for dy in (-1, 0, 1) for dx in (-1, 0, 1) if dy or dx)
+    usa_o &= ~((claros <= 1) & (fo < 0.85))
+    out = np.where((borde & usa_o)[..., None], c_o, np.where(borde[..., None], c_c, sm))
+    lum = out[..., 0] * 0.11 + out[..., 1] * 0.59 + out[..., 2] * 0.30
+    tinta = (lum < 50) & borde & usa_o
+    # motas: un bloque solo, muy distinto de sus 8 vecinos que son todos parecidos entre sí → toma el color de ellos
+    p = np.pad(out[..., :3], ((1, 1), (1, 1), (0, 0)), mode="edge")
+    vs = np.stack([p[1 + dy:h + 1 + dy, 1 + dx:w + 1 + dx] for dy in (-1, 0, 1) for dx in (-1, 0, 1) if dy or dx], 2)
+    m = vs.mean(2); disp = np.abs(vs - m[:, :, None]).max((2, 3)); dif = np.abs(out[..., :3] - m).max(-1)
+    sola = (disp < 26) & (dif > 34) & (lum < 150)
+    out[..., :3] = np.where(sola[..., None], m, out[..., :3])
+    return out, tinta
+
+def _retro_rampa(rgb, n=11):
+    """colores por RAMPAS: se redondea el brillo (con tramado) y se conserva el tono; antes cada canal (rojo, verde, azul) se
+    redondeaba por su cuenta y el fondo azul salía salpicado de puntos morados y verdes"""
+    rgb = np.clip(rgb, 0, 255); v = rgb.max(-1, keepdims=True)
+    nv = np.round(np.minimum(1, (v / 255) ** 0.7 * 1.04) * n) / n; nv = nv ** (1 / 0.7) * 255     # 1.04: fondos un poco más vivos
+    prop = rgb / np.maximum(v, 1); prop = np.round(prop ** RETRO.get("viveza", 1.12) * 12) / 12                  # 12 pasos de saturación: tonos estables
+    return prop * nv
+
 def _retro(F, e=None):
     """pasa a pixel art lo que la escena dibujó en F (antes de la mascota y el gancho)"""
     p = _retro_px(); w, h = W // p, H // p
@@ -2259,6 +2345,8 @@ def _retro(F, e=None):
     lum_ = lambda v: v[..., 0] * 0.11 + v[..., 1] * 0.59 + v[..., 2] * 0.3       # (BGR)
     usa = (dd.max(-1) > 60) & (frac >= 0.15) & (lum_(out_c) > lum_(sm)) & (np.sqrt(((out_c[:, :, :3] - nb) ** 2).sum(-1)) > np.sqrt(((sm[:, :, :3] - nb) ** 2).sum(-1)) + 20)
     sm = np.where(usa[:, :, None], out_c, sm)
+    limpio = RETRO.get("limpio", True)
+    if limpio: sm, tinta_ = _retro_limpio(blk, sm, w, h)                            # bordes nítidos y contornos sin cortes (15 dic)
     al = sm[:, :, 3:4]
     rgb = sm[:, :, [2, 1, 0]] / np.maximum(al, 1) * 255.0                          # quitar alfa premultiplicado
     pal = _retro_paleta(e) if RETRO.get("paleta") == "escena" else None
@@ -2267,7 +2355,8 @@ def _retro(F, e=None):
         by = np.tile(_BAYER4, (h // 4 + 1, w // 4 + 1))[:h, :w][:, :, None]
         liso = (dd.max(-1) < 45)[:, :, None]                                         # tramado solo en degradados lisos
         rgb = rgb + by * 14 * RETRO["tramado"] * liso
-    if RETRO.get("paleta") == "niveles":
+    if RETRO.get("paleta") == "niveles" and limpio: q = _retro_rampa(rgb)
+    elif RETRO.get("paleta") == "niveles":
         n_ = 8; q = np.round(np.clip(rgb, 0, 255) / 255 * (n_ - 1)) / (n_ - 1) * 255   # 8 niveles por canal
     else:   # color más cercano de la paleta (pesos de luminancia para que no se vaya al gris)
         wts = np.array([0.35, 0.45, 0.2], np.float32)
@@ -2282,6 +2371,10 @@ def _retro(F, e=None):
         vec = np.stack([pad[:-2, 1:-1], pad[2:, 1:-1], pad[1:-1, :-2], pad[1:-1, 2:]], -1)
         nclaro = (vec > lum[:, :, None] - 40).sum(-1)
         borde &= nclaro >= 3
+        if limpio:                                                                 # si ya tiene contorno dibujado, no poner otro a medias
+            pt = np.pad(tinta_, 1, mode="edge")
+            borde &= vec_min < 70                                                  # solo contra fondo oscuro, no entre dos colores de la figura
+            borde &= ~(pt[:-2, 1:-1] | pt[2:, 1:-1] | pt[1:-1, :-2] | pt[1:-1, 2:])
         borde &= lum < 205                                                         # blancos (ojos, brillos) quedan limpios
         osc = q * 0.42 + np.array([12, 6, 30], np.float32) * 0.58 * 0.5
         f = RETRO["contorno"]
@@ -2705,7 +2798,7 @@ def _punch(img, t):
 def frame(t):
     i = next((k for k, e in enumerate(ESC) if e["ini"] <= t < e["fin"]), len(ESC) - 1)
     e = ESC[i]; _T[0] = t
-    F = Fr(); _dibuja_escena(F, e, t)
+    F = Fr(); _ESCENARIO[0] = False; _dibuja_escena(F, e, t); propio = float(_ESCENARIO[0])   # 15 dic: escenario() trae su propio suelo
     if MASCOTA: mascota(F, t)
     gancho(F, t)
     serie(F, t)
@@ -2713,15 +2806,16 @@ def frame(t):
     # transición: fundido con zoom desde la escena anterior (0.3 s)
     lt = t - e["ini"]
     if i > 0 and lt < 0.3:
-        ep = ESC[i - 1]; F2 = Fr(); _dibuja_escena(F2, ep, t)
+        ep = ESC[i - 1]; F2 = Fr(); _ESCENARIO[0] = False; _dibuja_escena(F2, ep, t); previo = float(_ESCENARIO[0])
         if MASCOTA: mascota(F2, t)
         a = eio(lt / 0.3); prev = F2.imagen()
         if EMPUJE["on"]:
             img = _zoom_img(img, 1 + EMPUJE["entra"] * (1 - ease(lt / 0.3)))
             prev = _zoom_img(prev, 1 + EMPUJE["sale"] * eio(lt / 0.3))
-        img = (img * a + prev * (1 - a)).astype(np.uint8)
-    img = _suelo(img, t)
-    img = _fondo_lleno(img, t)
+        img = (img * a + prev * (1 - a)).astype(np.uint8); propio = propio * a + previo * (1 - a)
+    if propio < 0.999:
+        lleno = _fondo_lleno(_suelo(img, t), t)
+        img = lleno if propio <= 0.001 else (img * propio + lleno.astype(np.float32) * (1 - propio)).astype(np.uint8)
     img = _luces(img, t)
     if MARCA and not (GANCHO["on"] and t < _gancho_fin() + 0.3):
         mk = _marca(); x0, y0 = 54, 96; h_, w_ = mk.shape[:2]
@@ -2859,9 +2953,12 @@ from contextlib import contextmanager
 #    Para apagarla en un guion: motor.CAMARA["on"] = False   (o bajar CAMARA["empuje"]; 0.09 = 9 %)
 CAMARA = {"on": True, "empuje": 0.09, "deriva": 0.6, "centro": (540, 760)}
 def _cam_auto(e, t):
-    if not CAMARA["on"] or RETRO["on"]: return 1.0, 0.0   # en RETRO no: un zoom continuo hace que los píxeles "bailen"
+    if not CAMARA["on"]: return 1.0, 0.0
     i = next((n for n, ee in enumerate(ESC) if ee is e), None)
     if i is None: return 1.0, 0.0
+    if RETRO["on"]:   # en RETRO un zoom continuo hace que los píxeles "bailen": acercamiento DE GOLPE (5 %) a media escena, como un corte (15 dic)
+        d_ = e["fin"] - e["ini"]
+        return (CAMARA.get("golpe", 1.05) if 0 < i < len(ESC) - 1 and d_ >= 3.0 and t - e["ini"] >= 0.55 * d_ else 1.0), 0.0
     t0 = e["ini"]
     if i == 0 and GANCHO["on"]: t0 = max(t0, _gancho_fin() + 0.3)
     dur = e["fin"] - t0
@@ -3178,12 +3275,26 @@ _SPR_BUF = [None]
 class _FS:
     def __init__(s, c): s.c = c; s.g = c
 def _persona_sprite(F, oficio, x, y, tam, col, cara, gesto, t, lt, k, a, piel, pelo, mira, camina, salto, prop):
+    _sprite(F, lambda f, tq, lq, kq: persona(f, oficio, x, y, tam, col, cara, gesto, tq, lq, kq, 1.0, piel, pelo, mira, camina, salto, prop),
+            x, y, (oficio, str(col), piel, pelo), t, lt, k, a, sombra=(tam * 0.30, tam * 0.06))
+
+def _sprite_colores(dibuja, x, y, n):
+    """los píxeles del sprite ya entrado (k = 1) y de tamaño normal: de ahí sale su paleta. Antes salía del primer cuadro que se
+    dibujaba y, si el personaje venía entrando chiquito, se quedaba sin colores (15 dic)"""
+    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W // n + 4, 2 * H // n); cc = cairo.Context(surf)
+    cc.scale(1 / n, 1 / n); cc.translate(W / 2 - x, 2 * H - 200 - y); g0, px0 = _SPRITE[0], _PIXEL[0]; _SPRITE[0] = _PIXEL[0] = True
+    try: dibuja(_FS(cc), 1.0, 1.0, 1.0)
+    finally: _SPRITE[0], _PIXEL[0] = g0, px0
+    surf.flush(); d = np.ndarray((surf.get_height(), surf.get_stride() // 4, 4), np.uint8, surf.get_data()); al = d[:, :, 3].astype(np.float32)
+    return (d[:, :, :3].astype(np.float32) * 255 / np.maximum(al, 1)[:, :, None])[al >= 128]
+
+def _sprite(F, dibuja, x, y, clave, t, lt, k, a, sombra=None, extra=None):
+    """dibuja(F_falso, t, lt, k) sale como sprite de juego: rejilla de 8 px, paleta fija por 'clave', contorno de 1 px, 8 dibujos/s"""
     n = _retro_px(); c = F.c
     fps = 8.0
     tq = math.floor(t * fps + 1e-6) / fps
     lq = None if lt is None else math.floor(lt * fps + 1e-6) / fps
-    s_ = tam / 100.0
-    _ob_sombra(c, x, y + 2 * s_, 30 * s_ * k, 6 * s_ * k, a)                       # sombra aparte (vector)
+    if sombra: _ob_sombra(c, x, y + sombra[1] / 3, sombra[0] * k, sombra[1] * k, a)   # sombra aparte (vector)
     m0 = c.get_matrix()
     dx, dy = m0.transform_point(x, y)
     ax_, ay_ = round(dx / n) * n, round(dy / n) * n                               # apoyo pegado a la rejilla
@@ -3196,7 +3307,7 @@ def _persona_sprite(F, oficio, x, y, tam, col, cara, gesto, t, lt, k, a, piel, p
     cc.scale(1 / n, 1 / n); cc.translate(ax_, ay_); cc.transform(cairo.Matrix(sx_, 0, 0, sy_, 0, 0)); cc.translate(-x, -y)
     _SPRITE[0] = True; px0 = _PIXEL[0]; _PIXEL[0] = True
     try:
-        persona(_FS(cc), oficio, x, y, tam, col, cara, gesto, tq, lq, kq, 1.0, piel, pelo, mira, camina, salto, prop)
+        dibuja(_FS(cc), tq, lq, kq)
     finally:
         _SPRITE[0] = False; _PIXEL[0] = px0
     surf.flush()
@@ -3204,18 +3315,22 @@ def _persona_sprite(F, oficio, x, y, tam, col, cara, gesto, t, lt, k, a, piel, p
     al = d[:, :, 3].astype(np.float32); op = al >= 128
     if not op.any(): return
     rgb = d[:, :, :3].astype(np.float32) * 255 / np.maximum(al, 1)[:, :, None]     # BGR sin alfa premultiplicado
-    clave = (oficio, str(col), piel, pelo)
     pal = _SPRITE_PAL.get(clave)
     if pal is None:                                                               # paleta fija del personaje (una vez)
         # colores dominantes (los que ocupan ≥ 3 píxeles), sin juntar tonos distintos (amarillo del casco ≠ piel)
-        pix = rgb[op].clip(0, 255)
+        pix = _sprite_colores(dibuja, x, y, n).clip(0, 255)
+        if len(pix) < 20: pix = rgb[op].clip(0, 255)
         b_ = (pix // 16).astype(np.int32); key = b_[:, 0] * 256 + b_[:, 1] * 16 + b_[:, 2]
         uk, inv, cnt = np.unique(key, return_inverse=True, return_counts=True)
         cand = [(cnt[i], pix[inv == i].mean(0)) for i in np.argsort(-cnt) if cnt[i] >= 3]
+        if extra is not None:                                  # sin grises de mezcla: los ojos quedan blanco y tinta, no grises
+            gris = lambda v: (v.max() - v.min()) < 0.22 * max(1, v.max()) and 45 < v.max() < 238
+            cand = [q for q in cand if not gris(q[1]) or q[0] > 0.06 * len(pix)]
         sel = []
         for _, cc_ in cand:
             if all(np.sqrt((((cc_ - o) ** 2) * np.array([0.2, 0.45, 0.35])).sum()) > 16 for o in sel): sel.append(cc_)
             if len(sel) >= 18: break
+        if extra is not None: sel += [np.array(v[:3][::-1], np.float32) * 255 for v in [(1, 1, 1), (0.09, 0.07, 0.16)] + list(extra)]
         pal = np.array(sel, np.float32)
         _SPRITE_PAL[clave] = pal
     wts = np.array([0.2, 0.45, 0.35], np.float32)                                 # (BGR) pesos de luminancia
@@ -3232,3 +3347,517 @@ def _persona_sprite(F, oficio, x, y, tam, col, cara, gesto, t, lt, k, a, piel, p
         m_ = out[:, :sw_, 3] == 255; _SPR_BUF[0][m_] = out[:, :sw_][m_]
     c.save(); c.identity_matrix(); c.scale(n, n); c.set_source_surface(surf, 0, 0)
     c.get_source().set_filter(cairo.FILTER_NEAREST); c.paint_with_alpha(a); c.restore()
+
+# =====================================================================================================================
+# ---------- 15 dic 2026 (director de arte): criaturas con brazos, piernas y gestos; criaturas y animales como sprites en ----------
+# ---------- RETRO; escenario(); árbol, roca, carpeta, casilla, barra, rayo, balanza nueva; desarma(); sonidos nuevos ----------
+# =====================================================================================================================
+# 1) criatura(): ahora tiene brazos, piernas y gestos. El gesto sale solo según la cara, o se elige:
+#       gesto = "quieto" "saluda" "apunta" "sorpresa" "miedo" "festeja" "piensa" "enojo" "esfuerzo" "triste";  lt=lt anima la entrada
+#       camina=1 da pasos · cola=True · manchas=True · colmillos=True · accesorio="corona"|"lentes"|"audifonos"
+#       silueta=True → solo la sombra negra con borde de luz de su color y dos ojos que brillan (para "el que nunca viste")
+#       brazos=False → sin brazos, como antes
+_ESCENARIO = [False]
+_CR_GESTO = {"sorpresa": "sorpresa", "enojo": "enojo", "triste": "triste", "contento": "festeja", "confundido": "piensa",
+             "concentrado": "esfuerzo", "mareado": "triste"}
+
+def _cr_pincel(c, camino, w, base, luz, osc, linea, lw):
+    """trazo grueso con contorno y volumen (brazos, piernas, colas)"""
+    c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_line_join(cairo.LINE_JOIN_ROUND)
+    c.new_path(); camino(c); c.set_source_rgba(*linea, 1); c.set_line_width(w + lw * 1.9); c.stroke()
+    c.new_path(); camino(c); c.set_source_rgba(*_mezcla(base, osc, 0.18), 1); c.set_line_width(w); c.stroke()
+    c.save(); c.translate(-w * 0.14, -w * 0.16); c.new_path(); camino(c); c.set_source_rgba(*_mezcla(base, luz, 0.4), 1); c.set_line_width(w * 0.5); c.stroke(); c.restore()
+
+def _cr_piernas(c, base, luz, osc, linea, lw, t, PL, camina, salto):
+    fr = (1, 0, -1, 0)[int(math.floor(t * 8 + 1e-6)) % 4] if _SPRITE[0] else math.sin(t * 9)
+    for sd in (-1, 1):
+        p = fr * sd * camina; lev = max(0, p) * 0.14; x0 = sd * 0.40; x1 = x0 + p * 0.12 + sd * 0.03; y1 = 0.90 - lev + 0.06 * salto
+        _cr_pincel(c, lambda q: (q.move_to(x0, 0.72 - PL), q.line_to(x1, y1 - 0.05)), 0.30, base, luz, osc, linea, lw)
+        c.save(); c.translate(x1 + sd * 0.05, y1); c.scale(0.28, 0.135); c.arc(0, 0, 1, 0, 2 * math.pi); c.restore()
+        c.set_source_rgba(*linea, 1); c.set_line_width(lw * 1.8); c.stroke_preserve()
+        c.set_source(lgrad(0, y1 - 0.13, 0, y1 + 0.13, [(0, (*_mezcla(base, luz, 0.3), 1)), (1, (*osc, 1))])); c.fill()
+
+def _cr_cola(c, base, luz, osc, linea, lw, t, PL, camina):
+    v = 0.16 * math.sin(t * (6 if camina else 2.6))
+    def cam(q): q.move_to(0.55, 0.68 - PL); q.curve_to(1.15, 0.85 - PL, 1.35, 0.45 - PL, 1.32 + v, 0.02 - PL)
+    _cr_pincel(c, cam, 0.24, base, luz, osc, linea, lw)
+    c.arc(1.32 + v, -0.04 - PL, 0.21, 0, 2 * math.pi); c.set_source_rgba(*linea, 1); c.set_line_width(lw * 1.9); c.stroke_preserve()
+    c.set_source(rgrad(1.26 + v, -0.12 - PL, 0.02, 0.28, [(0, (*luz, 1)), (1, (*_mezcla(base, (1, 1, 1), 0.2), 1))])); c.fill()
+
+def _cr_brazos(c, gesto, g, base, luz, osc, linea, lw, t, lt, camina, forma):
+    hx_ = {"gota": 0.90, "frijol": 0.84, "nube": 0.94}.get(forma, 0.93); hy = 0.24
+    vai = 0.04 * math.sin(t * 2.2) if not _SPRITE[0] else 0.0
+    sw = (math.sin(t * 9) if not _SPRITE[0] else (1, 0, -1, 0)[int(math.floor(t * 8 + 1e-6)) % 4]) * 0.16 * camina
+    ola = math.sin(lt * 11) * 0.16
+    for sd in (-1, 1):
+        rep = (hx_ + 0.24, 0.64 + vai - sw * sd); codo = (hx_ + 0.30, 0.36)          # reposo: a los lados (x en "hacia afuera")
+        m, e = rep, codo
+        if gesto == "saluda" and sd > 0: m, e = (hx_ + 0.36 + ola, -0.62), (hx_ + 0.48, 0.12)
+        elif gesto == "apunta" and sd > 0: m, e = (hx_ + 0.72, -0.10 + vai), (hx_ + 0.30, 0.34)
+        elif gesto == "festeja": m, e = (hx_ + 0.24 + ola * sd * 0.5, -0.72), (hx_ + 0.42, 0.04)
+        elif gesto == "sorpresa": m, e = (0.74, 0.30), (hx_ + 0.34, 0.62)
+        elif gesto == "miedo": m, e = (0.27, 0.56), (hx_ + 0.20, 0.82)
+        elif gesto == "piensa" and sd > 0: m, e = (0.30, 0.66), (hx_ + 0.26, 0.86)
+        elif gesto == "piensa": m, e = (0.22, 0.86), (hx_ + 0.12, 0.96)
+        elif gesto == "enojo": m, e = (0.80, 0.74), (hx_ + 0.52, 0.52)
+        elif gesto == "esfuerzo": m, e = (hx_ + 0.30, 0.02 + 0.03 * math.sin(t * 30)), (hx_ + 0.42, 0.36)
+        elif gesto == "triste": m, e = (hx_ + 0.02, 0.80), (hx_ + 0.16, 0.50)
+        mx, my = lerp(rep[0], m[0], g) * sd, lerp(rep[1], m[1], g); ex, ey = lerp(codo[0], e[0], g) * sd, lerp(codo[1], e[1], g)
+        x0 = sd * (hx_ - 0.12)
+        _cr_pincel(c, lambda q: (q.move_to(x0, hy), q.curve_to(lerp(x0, ex, 0.7), lerp(hy, ey, 0.7), ex, ey, mx, my)), 0.21, base, luz, osc, linea, lw)
+        c.arc(x0 - sd * 0.05, hy, 0.135, 0, 2 * math.pi); c.set_source_rgba(*_mezcla(base, osc, 0.10 if sd < 0 else 0.35), 1); c.fill()   # une el hombro con el cuerpo
+        c.arc(mx, my, 0.165, 0, 2 * math.pi); c.set_source_rgba(*linea, 1); c.set_line_width(lw * 1.8); c.stroke_preserve()
+        c.set_source(rgrad(mx - 0.06, my - 0.07, 0.01, 0.22, [(0, (*luz, 1)), (1, (*base, 1))])); c.fill()
+
+def _cr_accesorio(c, tipo, top, lw, t):
+    oro = OBJETO_COLORES["oro"][:3]
+    if tipo == "corona":
+        def cor(q):
+            y = top + 0.10; q.move_to(-0.42, y); q.line_to(-0.50, y - 0.42); q.line_to(-0.22, y - 0.22); q.line_to(0, y - 0.52)
+            q.line_to(0.22, y - 0.22); q.line_to(0.50, y - 0.42); q.line_to(0.42, y); q.curve_to(0.2, y + 0.1, -0.2, y + 0.1, -0.42, y); q.close_path()
+        _pieza(c, cor, oro, (-0.5, top - 0.42, 0.5, top + 0.15), lw=lw, brillo=False)
+        c.arc(0, top - 0.02, 0.07, 0, 6.3); c.set_source_rgba(1, 0.25, 0.4, 1); c.fill()
+    elif tipo == "lentes":
+        for sd in (-1, 1):
+            rrect(c, sd * 0.38 - 0.31, -0.28, 0.62, 0.44, 0.14); c.set_source_rgba(0.06, 0.05, 0.12, 1); c.fill()
+            c.move_to(sd * 0.38 - 0.18, -0.06); c.line_to(sd * 0.38 + 0.02, -0.22); c.set_source_rgba(0.5, 0.9, 1, 0.9); c.set_line_width(0.07); c.stroke()
+        c.move_to(-0.12, -0.14); c.line_to(0.12, -0.14); c.set_source_rgba(0.06, 0.05, 0.12, 1); c.set_line_width(0.1); c.stroke()
+    elif tipo == "audifonos":
+        c.set_line_cap(cairo.LINE_CAP_ROUND)
+        for w, col in ((0.24, (0.08, 0.05, 0.14)), (0.11, (1, 0.35, 0.55))):
+            c.new_path(); c.arc(0, -0.05, 0.98, math.pi * 1.02, math.pi * 1.98); c.set_source_rgba(*col, 1); c.set_line_width(w); c.stroke()
+        for sd in (-1, 1):
+            b = sd
+            _pieza(c, lambda q, b=b: rrect(q, b * 0.98 - 0.15, -0.28, 0.30, 0.52, 0.13), (1, 0.35, 0.55), (b * 0.98 - 0.15, -0.28, b * 0.98 + 0.15, 0.24), lw=lw * 0.8, brillo=False)
+
+# 2) ESCENARIOS de pantalla completa en 3-4 capas con paralaje (una línea al principio de la escena):
+#       escenario(F, t, "bosque"|"tormenta"|"cueva"|"circuito"|"desierto"|"ciudad"|"oficina", x=0, piso=1330)
+#    x = cuánto avanzó la cámara (px): x=300*lt para que el protagonista camine; si no, las capas derivan solas, despacio.
+#    piso = altura del suelo (los protagonistas van con y_suelo = piso + 40 a + 80). Trae su propio suelo: el motor apaga ahí la
+#    cuadrícula neón. Arriba queda oscuro y tranquilo para el texto. "circuito" = por dentro de la consola o el cartucho.
+#    Todos son lugares genéricos inventados: ningún nivel ni mapa de un juego.
+_ESC_PAL = {  # cielo arriba, cielo abajo, luz, lejos, medio, cerca, suelo, borde del suelo
+    "bosque":   ("06122E", "1B6A78", "7DF0C8", "175264", "0F3D4C", "0A2A38", "14573F", "5BE08A"),
+    "tormenta": ("07041C", "40207E", "B79CFF", "2E1A63", "221250", "160A38", "1C1140", "7C5CE0"),
+    "cueva":    ("070C22", "245A8C", "39D8F0", "152A5C", "0C1638", "0A1028", "1B2447", "4C6FC4"),
+    "circuito": ("031318", "0A4A48", "3DF5C0", "0D5F58", "0A4742", "062E2C", "07322F", "2FE0A8"),
+    "desierto": ("1A0B38", "E0603F", "FFD07A", "A23A55", "7A2850", "4E1A40", "B8552E", "FFB45C"),
+    "ciudad":   ("060A24", "3A2E7E", "FF8FD0", "2B2766", "1E1B4E", "121034", "17163A", "FF6FB0"),
+    "oficina":  ("17163C", "33306E", "FFD98A", "3F3C80", "2A2860", "1C1A44", "5A3A3A", "C88A5A"),
+}
+_ESC_AZAR = np.random.default_rng(15).random((7, 64))
+def _ez(a, i): return float(_ESC_AZAR[a % 7][i % 64])
+
+def escenario(F, t, tipo="bosque", x=0.0, piso=1330, fuerza=1.0):
+    _ESCENARIO[0] = True
+    tipo = tipo if tipo in _ESC_PAL else "bosque"
+    ci, ca, lz, le, me, ce, su, bo = [hx(v)[:3] for v in _ESC_PAL[tipo]]
+    c, g = F.c, F.g; x = x + t * 14; X0, X1 = -500, W + 500
+    c.set_source(lgrad(0, 260, 0, piso, [(0, (*ci, 1)), (0.45, (*_mezcla(ci, ca, 0.45), 1)), (1, (*ca, 1))])); c.rectangle(X0, -900, X1 - X0, H + 1800); c.fill()
+    c.set_source(rgrad(640, piso - 260, 20, 780, [(0, (*lz, 0.42 * fuerza)), (0.5, (*lz, 0.13 * fuerza)), (1, (*lz, 0))])); c.rectangle(X0, -900, X1 - X0, H + 1800); c.fill()
+    def rep(paso, vel):                                        # copias de la capa que cruzan la pantalla: (índice fijo, x)
+        d = x * vel; n0 = int(math.floor((d + X0) / paso)); return [(n, n * paso - d) for n in range(n0, n0 + int((X1 - X0) / paso) + 2)]
+    def loma(vel, alto, amp, col, sem):
+        d = x * vel; c.new_path(); c.move_to(X0, H + 900)
+        for q in range(X0, X1 + 1, 30):
+            u = (q + d) / 210.0; c.line_to(q, piso - alto - amp * (0.6 * math.sin(u + sem) + 0.4 * math.sin(u * 2.3 + sem * 2)))
+        c.line_to(X1, H + 900); c.close_path(); c.set_source_rgba(*col, 1); c.fill()
+    globals()["_es_" + tipo](F, c, g, t, x, piso, rep, loma, dict(ci=ci, ca=ca, lz=lz, le=le, me=me, ce=ce, su=su, bo=bo))
+
+def _es_suelo(c, piso, p, rep, piedras=True, vel=1.0):
+    c.set_source(lgrad(0, piso, 0, piso + 520, [(0, (*p["su"], 1)), (1, (*_mezcla(p["su"], (0.02, 0.01, 0.06), 0.72), 1))])); c.rectangle(-500, piso, W + 1000, H + 900 - piso); c.fill()
+    c.set_source_rgba(*p["bo"], 1); c.rectangle(-500, piso, W + 1000, 16); c.fill()
+    c.set_source_rgba(*_mezcla(p["bo"], p["su"], 0.55), 1); c.rectangle(-500, piso + 16, W + 1000, 14); c.fill()
+    if not piedras: return
+    for f, (yy, hh) in enumerate(((90, 22), (190, 30), (320, 40), (470, 50))):       # hileras en perspectiva: más grandes cerca
+        for n, q in rep(230 + f * 60, vel * (1 + 0.25 * f)):
+            if _ez(f + 4, n) < 0.3: continue
+            w = (34 + 120 * _ez(f, n)) * (1 + 0.3 * f); xx = q + 150 * _ez(f + 1, n); yy_ = yy + 46 * (_ez(f + 2, n) - 0.5) * (1 + 0.4 * f)
+            rrect(c, xx, piso + yy_, w, hh, hh * 0.45); c.set_source_rgba(*_mezcla(p["su"], (0, 0, 0.05), 0.42), 1); c.fill()
+            rrect(c, xx + 5, piso + yy_, w - 10, hh * 0.35, hh * 0.17); c.set_source_rgba(*_mezcla(p["su"], p["bo"], 0.30), 1); c.fill()
+
+def _es_bosque(F, c, g, t, x, piso, rep, loma, p):
+    loma(0.12, 250, 80, _mezcla(p["le"], p["ca"], 0.35), 0.4)
+    def pinos(paso, vel, col, esc, sem):
+        for n, q in rep(paso, vel):
+            h = (300 + 200 * _ez(sem, n)) * esc; xx = q + paso * 0.5 * _ez(sem + 1, n); b = piso + 10; m = 2.5 * math.sin(t * 1.1 + n)
+            c.set_source_rgba(*_mezcla(col, (0, 0, 0.05), 0.3), 1); c.rectangle(xx - 13 * esc, b - h * 0.3, 26 * esc, h * 0.3); c.fill()
+            for lado, cc in ((0, col), (1, _mezcla(col, p["lz"], 0.16))):            # lado con luz a la izquierda
+                for z in range(4):
+                    y0 = b - h * (0.16 + 0.21 * z); w = h * (0.30 - 0.055 * z); pt = y0 - h * 0.33
+                    c.move_to(xx + m * z, pt); c.line_to(xx - w, y0)
+                    if lado == 0: c.line_to(xx + w, y0)
+                    else: c.line_to(xx - w * 0.25, y0 + h * 0.02)
+                    c.close_path(); c.set_source_rgba(*cc, 1); c.fill()
+    pinos(150, 0.28, p["le"], 0.85, 0); loma(0.5, 40, 24, _mezcla(p["me"], p["su"], 0.4), 2.0); pinos(290, 0.55, p["me"], 1.25, 2)
+    _es_suelo(c, piso, p, rep)
+    for n, q in rep(46, 1.0):                                                        # pasto
+        h = 16 + 26 * _ez(3, n); xx = q + 20 * _ez(4, n); m = 5 * math.sin(t * 2 + n * 0.7)
+        c.move_to(xx - 9, piso + 6); c.line_to(xx + m, piso - h); c.line_to(xx + 9, piso + 6); c.close_path(); c.set_source_rgba(*p["bo"], 1); c.fill()
+    for i in range(12):                                                             # luciérnagas
+        fx = (_ez(5, i) * 1300 - x * 0.7 + 40 * math.sin(t * 0.8 + i)) % 1300 - 110; fy = piso - 90 - 420 * _ez(6, i) + 24 * math.sin(t * 1.3 + i * 2)
+        al = 0.35 + 0.65 * max(0, math.sin(t * 2.4 + i * 1.7)); c.arc(fx, fy, 7, 0, 6.3); c.set_source_rgba(1, 1, 0.6, al); c.fill()
+        g.arc(fx, fy, 14, 0, 6.3); g.set_source_rgba(0.9, 1, 0.4, 0.7 * al); g.fill()
+
+def _nubes(c, rep, t, y, paso, vel, col, luz, esc, sem):
+    for n, q in rep(paso, vel):
+        xx = q + paso * 0.4 * _ez(sem, n); yy = y + 70 * _ez(sem + 1, n)
+        bolas = [(dx * esc, dy * esc, r * esc) for dx, dy, r in ((-190, 20, 80), (-95, -28, 112), (20, -55, 135), (130, -15, 108), (215, 24, 74))]
+        for dx, dy, r in bolas: c.arc(xx + dx, yy + dy - 9 * esc, r, 0, 6.3); c.set_source_rgba(*luz, 1); c.fill()
+        for dx, dy, r in bolas: c.arc(xx + dx, yy + dy + 5 * esc, r, 0, 6.3); c.set_source_rgba(*col, 1); c.fill()
+        c.rectangle(xx - 190 * esc, yy + 10 * esc, 400 * esc, 62 * esc); c.fill()
+        for i in range(6): c.arc(xx + (-185 + 78 * i) * esc, yy + (72 + 12 * (i % 2)) * esc, 48 * esc, 0, 6.3); c.fill()
+
+def rayo(F, x0, y0, x1, y1, p=1.0, ancho=26, col=None, semilla=0, ramas=True, a=1.0):
+    """rayo de tormenta en zigzag de (x0, y0) a (x1, y1); p 0→1 = cuánto bajó; semilla cambia la forma (cámbiala cada ~0.1 s para que chisporrotee)"""
+    if p <= 0.01 or a <= 0.01: return
+    col = (col or hx("FFF27A"))[:3]; c = F.c; n = 9; L = math.hypot(x1 - x0, y1 - y0); nx, ny = -(y1 - y0) / max(L, 1), (x1 - x0) / max(L, 1)
+    pts = []
+    for i in range(n + 1):
+        u = i / n; d = 0 if i in (0, n) else (1 if i % 2 else -1) * L * (0.045 + 0.06 * _ez(2 + semilla, i + semilla * 5))
+        pts.append((lerp(x0, x1, u) + nx * d, lerp(y0, y1, u) + ny * d))
+    m = max(2, int(round(1 + p * n))); pts = pts[:m]
+    tr = [(pts, 1.0)]
+    if ramas:
+        for i in (3, 6):
+            if i < len(pts):
+                s = 1 if i == 3 else -1; bx, by = pts[i]
+                tr.append(([(bx, by), (bx + s * L * 0.09, by + L * 0.07), (bx + s * L * 0.10, by + L * 0.14), (bx + s * L * 0.17, by + L * 0.20)], 0.5))
+    for w, cc, al in ((1.9, _ob_tonos(col)[2], 1), (1.0, col, 1), (0.38, (1, 1, 1), 1)):
+        for pp, e in tr:                                        # afilado: más grueso arriba, punta abajo
+            izq, der = [], []
+            for i, (qx, qy) in enumerate(pp):
+                h = ancho * e * w * 0.5 * (1 - 0.85 * i / max(1, len(pp) - 1)) + (ancho * 0.14 if w > 1.5 else 0); izq.append((qx + nx * h, qy + ny * h)); der.append((qx - nx * h, qy - ny * h))
+            c.new_path(); [c.line_to(*q) for q in izq + der[::-1]]; c.close_path(); c.set_source_rgba(*cc, a * al); c.fill()
+    g = F.g; g.set_line_cap(cairo.LINE_CAP_ROUND); g.set_line_join(cairo.LINE_JOIN_ROUND); g.new_path(); [g.line_to(*q) for q in pts]
+    g.set_line_width(ancho * 1.6); g.set_source_rgba(*col, 0.7 * a); g.stroke()
+
+def _es_tormenta(F, c, g, t, x, piso, rep, loma, p):
+    per = 1.9; u = (t + 1.2) % per; n = int((t + 1.2) // per); fl = math.exp(-u * 7) if u < 0.8 else 0.0      # relámpago cada ~2 s
+    if fl > 0.02:
+        c.set_source(lgrad(0, 300, 0, piso, [(0, (0.6, 0.5, 1, 0.20 * fl)), (1, (0.85, 0.8, 1, 0.62 * fl))])); c.rectangle(-500, -900, W + 1000, H + 1800); c.fill()
+    _nubes(c, rep, t, 760, 520, 0.10, _mezcla(p["le"], p["ca"], 0.3), _mezcla(p["le"], p["lz"], 0.30 + 0.4 * fl), 1.15, 0)
+    loma(0.15, 170, 120, _mezcla(p["le"], (0, 0, 0), 0.1), 1.0)
+    if u < 0.42:
+        xr = 180 + 760 * _ez(3, n); rayo(F, xr, 700, xr + 130 * (_ez(4, n) - 0.5), piso - 60, p=min(1, u / 0.08), ancho=34, col=hx("E9DCFF"), semilla=int(u * 14) % 4, a=1 - max(0, (u - 0.25) / 0.17))
+    _nubes(c, rep, t, 610, 600, 0.22, p["me"], _mezcla(p["me"], p["lz"], 0.28 + 0.5 * fl), 1.35, 2)
+    loma(0.4, 50, 60, p["ce"], 3.0)
+    _es_suelo(c, piso, p, rep)
+    c.set_line_cap(cairo.LINE_CAP_ROUND)
+    for i in range(70):                                                             # lluvia en dos planos
+        ce = i % 2; v = 1500 + 700 * ce; yy = (_ez(i, i * 3) * 2300 + t * v) % 2300 - 200; xx = (_ez(i + 1, i * 5) * 1500 - yy * 0.22 - x * 0.4) % 1500 - 200
+        c.move_to(xx, yy); c.line_to(xx - 14, yy + 62 + 30 * ce); c.set_source_rgba(0.75, 0.75, 1, 0.22 + 0.16 * ce); c.set_line_width(4 + 3 * ce); c.stroke()
+
+def _es_cueva(F, c, g, t, x, piso, rep, loma, p):
+    def picos(paso, vel, col, esc, sem, arriba):
+        for n, q in rep(paso, vel):
+            w = paso * (0.42 + 0.3 * _ez(sem, n)); h = (150 + 330 * _ez(sem + 1, n)) * esc; xx = q + paso * 0.3 * _ez(sem + 2, n)
+            b, s = (560 * esc, 1) if arriba else (piso + 14, -1)
+            for lado, cc in ((0, col), (1, _mezcla(col, p["lz"], 0.20))):
+                c.move_to(xx - w, b); c.curve_to(xx - w * 0.5, b + s * h * 0.12, xx - w * 0.16, b + s * h * 0.5, xx, b + s * h)
+                if lado == 0: c.curve_to(xx + w * 0.16, b + s * h * 0.5, xx + w * 0.5, b + s * h * 0.12, xx + w, b)
+                else: c.curve_to(xx - w * 0.04, b + s * h * 0.5, xx - w * 0.22, b + s * h * 0.12, xx - w * 0.5, b)
+                c.close_path(); c.set_source_rgba(*cc, 1); c.fill()
+        if arriba: c.set_source_rgba(*col, 1); c.rectangle(-500, -900, W + 1000, 900 + 562 * esc); c.fill()
+    picos(210, 0.15, p["le"], 1.15, 0, True); picos(230, 0.2, p["le"], 1.0, 3, False)
+    for n, q in rep(330, 0.4):                                                       # cristales que laten
+        col = ((0.25, 0.9, 1), (1, 0.4, 0.85), (0.6, 0.5, 1))[n % 3]; xx = q + 130 * _ez(1, n); lat = 0.75 + 0.25 * math.sin(t * 2.4 + n)
+        for k_, (dx, h, rot) in enumerate(((-46, 120, -0.35), (44, 140, 0.32), (0, 210, 0.0))):
+            c.save(); c.translate(xx + dx, piso + 18); c.rotate(rot)
+            for lado in (0, 1):
+                c.move_to(-30 if lado == 0 else 2, 0); c.line_to(-30 if lado == 0 else 2, -h * 0.7); c.line_to(0, -h)
+                if lado == 0: c.line_to(30, -h * 0.7); c.line_to(30, 0)
+                else: c.line_to(30, -h * 0.7); c.line_to(30, 0)
+                c.close_path(); c.set_source_rgba(*(_mezcla(col, (1, 1, 1), 0.35 * lat) if lado == 0 else _mezcla(col, (0.05, 0.02, 0.2), 0.45)), 1); c.fill()
+            c.restore()
+        g.save(); g.translate(xx, piso - 70); g.arc(0, 0, 150, 0, 6.3); g.set_source(rgrad(0, 0, 0, 150, [(0, (*col, 0.5 * lat)), (1, (*col, 0))])); g.fill(); g.restore()
+    picos(300, 0.45, p["me"], 0.86, 1, True)
+    _es_suelo(c, piso, p, rep)
+    for i in range(3):                                                               # gotas que caen del techo
+        u = (t * 0.7 + i * 0.37) % 1; xx = 250 + 330 * i - (x * 0.45) % 60; yy = 640 + (piso - 640) * u * u
+        c.arc(xx, yy, 8, 0, 6.3); c.set_source_rgba(0.6, 0.92, 1, 0.9); c.fill()
+
+def _es_circuito(F, c, g, t, x, piso, rep, loma, p):
+    d = x * 0.35
+    for n, q in rep(120, 0.35):                                                      # pistas con esquinas en diagonal y pulsos de luz
+        y0 = 640 + 620 * _ez(0, n); s = 1 if _ez(1, n) > 0.5 else -1; y1 = y0 + s * 120; L = 1900
+        pts = [(q, -300), (q, y0), (q + 60, y0 + 60), (q + 60, piso + 40)]
+        for w, cc in ((20, _mezcla(p["le"], (0, 0, 0), 0.35)), (9, _mezcla(p["le"], p["lz"], 0.28))):
+            c.new_path(); [c.line_to(*v) for v in pts]; c.set_line_width(w); c.set_line_join(cairo.LINE_JOIN_ROUND); c.set_source_rgba(*cc, 1); c.stroke()
+        c.arc(q, y0 - 150, 19, 0, 6.3); c.set_source_rgba(*_mezcla(p["le"], p["lz"], 0.45), 1); c.fill(); c.arc(q, y0 - 150, 8, 0, 6.3); c.set_source_rgba(*p["ci"], 1); c.fill()
+        u = (t * 0.45 + _ez(2, n)) % 1; py = lerp(250, piso, u); px = q + min(60, max(0, py - y0))
+        if n % 2 == 0:
+            rrect(c, px - 9, py - 34, 18, 68, 9); c.set_source_rgba(*_mezcla(p["lz"], (1, 1, 1), 0.5), 1); c.fill()
+            g.arc(px, py, 40, 0, 6.3); g.set_source_rgba(*p["lz"], 0.6); g.fill()
+    for n, q in rep(620, 0.6):                                                       # chips
+        yy = 800 + 180 * _ez(3, n); w, h = 300, 190; xx = q + 80 * _ez(4, n)
+        for i in range(7):
+            for yb in (yy - 24, yy + h): rrect(c, xx + 22 + i * 38, yb, 20, 26, 5); c.set_source_rgba(0.72, 0.78, 0.86, 1); c.fill()
+        _pieza(c, lambda cc: rrect(cc, xx, yy, w, h, 16), (0.13, 0.15, 0.24), (xx, yy, xx + w, yy + h), lw=9, brillo=False)
+        c.arc(xx + 32, yy + 34, 11, 0, 6.3); c.set_source_rgba(0.42, 0.48, 0.62, 1); c.fill()
+        on = (math.sin(t * 5 + n * 2) > 0); c.arc(xx + w - 36, yy + 34, 12, 0, 6.3); c.set_source_rgba(*((1, 0.35, 0.4) if on else (0.35, 0.1, 0.15)), 1); c.fill()
+        for i in range(2): rrect(c, xx + 60, yy + 88 + i * 36, 180 - 60 * i, 14, 7); c.set_source_rgba(0.30, 0.35, 0.48, 1); c.fill()
+    _es_suelo(c, piso, p, rep, piedras=False)
+    for f, yy in enumerate((70, 150, 260, 400, 580)):                                # contactos dorados en perspectiva
+        esc = 0.6 + 0.35 * f
+        for n, q in rep(150 * esc, 0.6 + 0.2 * f):
+            rrect(c, q, piso + yy, 74 * esc, 34 * esc, 8); c.set_source_rgba(*_mezcla((0.95, 0.72, 0.25), p["su"], 0.45), 1); c.fill()
+            rrect(c, q, piso + yy, 74 * esc, 11 * esc, 5); c.set_source_rgba(*_mezcla((1, 0.88, 0.5), p["su"], 0.25), 1); c.fill()
+
+def _es_desierto(F, c, g, t, x, piso, rep, loma, p):
+    sx, sy = 660, piso - 330                                                         # sol con franjas
+    c.save(); c.arc(sx, sy, 210, 0, 6.3); c.clip(); c.set_source(lgrad(0, sy - 210, 0, sy + 210, [(0, (1, 0.9, 0.5, 1)), (1, (1, 0.42, 0.42, 1))])); c.paint()
+    for i in range(5): c.set_source_rgba(*_mezcla(p["ca"], p["ci"], 0.2), 1); c.rectangle(sx - 220, sy + 30 + i * 38 + (t * 6) % 6, 440, 6 + i * 4); c.fill()
+    c.restore(); g.arc(sx, sy, 200, 0, 6.3); g.set_source_rgba(1, 0.6, 0.3, 0.35); g.fill()
+    for n, q in rep(430, 0.12):                                                      # mesetas
+        h = 150 + 150 * _ez(0, n); w = 130 + 90 * _ez(1, n); c.move_to(q - w - 40, piso); c.line_to(q - w, piso - h); c.line_to(q + w, piso - h); c.line_to(q + w + 40, piso); c.close_path()
+        c.set_source_rgba(*p["le"], 1); c.fill()
+        c.set_source_rgba(*_mezcla(p["le"], p["lz"], 0.28), 1); c.rectangle(q - w, piso - h, 2 * w, 18); c.fill()
+        c.set_source_rgba(*_mezcla(p["le"], p["me"], 0.6), 1); c.rectangle(q - w - 15, piso - h * 0.6, 2 * w + 30, 14); c.fill()
+    loma(0.35, 60, 46, p["me"], 0.7)
+    for n, q in rep(520, 0.6):                                                       # cactus
+        xx = q + 190 * _ez(2, n); h = 190 + 110 * _ez(3, n); col = hx("2C7A5C")[:3]
+        c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_line_join(cairo.LINE_JOIN_ROUND)
+        for w, cc, o in ((62, _mezcla(col, (0.1, 0, 0.15), 0.75), 0), (46, col, 0), (12, _mezcla(col, (0.8, 1, 0.6), 0.45), -12)):
+            c.move_to(xx + o, piso + 10); c.line_to(xx + o, piso - h); c.move_to(xx + o, piso - h * 0.38); c.line_to(xx - 72 + o, piso - h * 0.38); c.line_to(xx - 72 + o, piso - h * 0.68)
+            c.move_to(xx + o, piso - h * 0.55); c.line_to(xx + 68 + o, piso - h * 0.55); c.line_to(xx + 68 + o, piso - h * 0.82); c.set_line_width(w); c.set_source_rgba(*cc, 1); c.stroke()
+    _es_suelo(c, piso, p, rep)
+
+def _es_ciudad(F, c, g, t, x, piso, rep, loma, p):
+    for capa, (paso, vel, col, hmin, hvar) in enumerate(((150, 0.12, p["le"], 330, 330), (210, 0.3, p["me"], 240, 300), (300, 0.55, p["ce"], 140, 240))):
+        for n, q in rep(paso, vel):
+            h = hmin + hvar * _ez(capa, n); w = paso * (0.78 + 0.2 * _ez(capa + 1, n)); y = piso - h
+            c.set_source_rgba(*col, 1); c.rectangle(q, y, w, h + 10); c.fill()
+            c.set_source_rgba(*_mezcla(col, p["lz"], 0.25), 1); c.rectangle(q, y, w, 8); c.rectangle(q, y, 7, h); c.fill()
+            if _ez(capa + 2, n) > 0.6: c.set_source_rgba(*col, 1); c.rectangle(q + w * 0.45, y - 70, 9, 70); c.fill(); c.arc(q + w * 0.45 + 4, y - 74, 9, 0, 6.3); c.set_source_rgba(1, 0.3, 0.4, 0.5 + 0.5 * math.sin(t * 4 + n)); c.fill()
+            vw, vh = 20 + 5 * capa, 26 + 6 * capa; cols = int((w - 24) // (vw * 2)); filas = int((h - 40) // (vh * 1.9))
+            for i in range(cols):
+                for j in range(filas):
+                    z = _ez(i + j + n, i * 7 + j * 13 + n * 3)
+                    if z < 0.42: continue
+                    cc = (1, 0.85, 0.42) if z < 0.8 else (0.4, 0.9, 1)
+                    if z > 0.95 and math.sin(t * 2 + i + j) < 0: continue                 # unas ventanas se apagan y prenden
+                    c.set_source_rgba(*_mezcla(cc, col, 0.50 - 0.16 * capa), 1); c.rectangle(q + 18 + i * vw * 2, y + 30 + j * vh * 1.9, vw, vh); c.fill()
+    _es_suelo(c, piso, p, rep, piedras=False)
+    for n, q in rep(300, 1.0): rrect(c, q, piso + 230, 150, 26, 6); c.set_source_rgba(1, 0.85, 0.4, 0.75); c.fill()
+
+def _es_oficina(F, c, g, t, x, piso, rep, loma, p):
+    x *= 0.2; pared = p["le"]
+    c.set_source(lgrad(0, 200, 0, piso, [(0, (*_mezcla(pared, p["ci"], 0.75), 1)), (1, (*_mezcla(pared, p["ci"], 0.12), 1))])); c.rectangle(-500, -900, W + 1000, piso + 900); c.fill()
+    for n, q in rep(180, 0.2): c.set_source_rgba(0, 0, 0.05, 0.10); c.rectangle(q, -900, 90, piso + 900); c.fill()
+    vx, vy, vw, vh = 70 - x * 0.2, 760, 430, 400                                       # ventana con ciudad de noche
+    rrect(c, vx - 22, vy - 22, vw + 44, vh + 44, 12); c.set_source_rgba(*hx("C9B6F2")[:3], 1); c.fill()
+    c.save(); c.rectangle(vx, vy, vw, vh); c.clip(); c.set_source(lgrad(0, vy, 0, vy + vh, [(0, hx("0B1038")), (1, hx("7A3FA8"))])); c.paint()
+    c.arc(vx + 320, vy + 90, 44, 0, 6.3); c.set_source_rgba(1, 0.96, 0.8, 1); c.fill()
+    for i in range(8):
+        h = 90 + 170 * _ez(0, i); c.set_source_rgba(*hx("1A1648")[:3], 1); c.rectangle(vx + i * 58, vy + vh - h, 52, h); c.fill()
+        for j in range(int(h // 36)):
+            if _ez(1, i * 5 + j) > 0.4: c.set_source_rgba(1, 0.85, 0.45, 0.9); c.rectangle(vx + i * 58 + 10 + 18 * (j % 2), vy + vh - h + 12 + j * 34, 13, 17); c.fill()
+    c.restore(); c.set_source_rgba(*hx("C9B6F2")[:3], 1); c.rectangle(vx + vw / 2 - 8, vy, 16, vh); c.rectangle(vx, vy + vh / 2 - 8, vw, 16); c.fill()
+    ex, ey = 640 - x * 0.2, 740                                                        # librero
+    _pieza(c, lambda cc: rrect(cc, ex, ey, 400, piso - ey + 6, 10), hx("8A4E3C"), (ex, ey, ex + 400, piso), lw=9, brillo=False)
+    for f in range(4):
+        y0 = ey + 24 + f * 142; c.set_source_rgba(*hx("2A1430")[:3], 1); c.rectangle(ex + 22, y0, 356, 118); c.fill(); q = ex + 30; i = 0
+        while q < ex + 340:
+            w = 22 + 20 * _ez(f, i); h = 72 + 36 * _ez(f + 1, i); col = [hx(v)[:3] for v in ("FF5D73", "FFC23A", "3FC8E8", "8B6BFF", "5BE08A", "F2E6FF")][int(_ez(f + 2, i) * 6) % 6]
+            if _ez(f + 3, i) > 0.16: c.set_source_rgba(*_mezcla(col, (0.1, 0.05, 0.2), 0.25), 1); c.rectangle(q, y0 + 118 - h, w, h); c.fill(); c.set_source_rgba(*_mezcla(col, (1, 1, 1), 0.35), 1); c.rectangle(q, y0 + 118 - h, 5, h); c.rectangle(q, y0 + 118 - h + 16, w, 6); c.fill()
+            q += w + 4; i += 1
+    _es_suelo(c, piso, p, rep, piedras=False)
+    for f, yy in enumerate((60, 140, 250, 400)): c.set_source_rgba(0, 0, 0.05, 0.28); c.rectangle(-500, piso + yy, W + 1000, 7 + 3 * f); c.fill()
+
+# 3) OBJETOS Y NATURALEZA (todo genérico; k=entra(lt, t0) para la entrada con rebote):
+#   arbol(F, x, y_suelo, tam=620, tipo="redondo"|"pino"|"palma", col="menta", t, k, a)   tam = alto; las hojas se mecen
+#   roca(F, x, y_suelo, tam=360, col="gris", t, k, a, musgo=True)                          tam = ancho
+#   carpeta(F, x, y_suelo, tam=520, col="oro", t, k, a, abre=0→1, texto="ARCHIVO")         se abre y salen hojas; devuelve (x, y) de lo que sale
+#   casilla(F, x, y_suelo, tam=300, col="cielo", t, k, a, num=None, brilla=0→1)             pedestal con marco: se dibuja ANTES y encima va la criatura
+#   flecha(F, x, y, tam=120, col="oro", rot=0.0, t, k, a)                                   rot 0 = a la derecha; late sola
+#   barra(F, x, y, w=640, h=84, p=0→1, col="lima", texto=None, t, k, a)                     barra de vida/memoria por segmentos; roja al llenarse con lleno_rojo=True
+#   rayo(F, x0, y0, x1, y1, p=0→1, ancho=26, semilla=int(t*10)%4)                           relámpago
+#   balanza(F, x, y, ang, k)                                                               la de siempre (misma llamada), ahora de oro con volumen
+def arbol(F, x, y, tam=620, tipo="redondo", col="menta", t=0.0, k=1.0, a=1.0):
+    if k <= 0.01 or a <= 0.01: return
+    s = tam / 2; _ob_sombra(F.c, x, y, s * 0.55 * k, s * 0.10 * k, a); base = _ob_col(col, "menta")
+    hoja = _mezcla(base, (0.05, 0.45, 0.25), 0.45); tr = _ob_col("madera"); m = 0.02 * math.sin(t * 1.4); c = _ob_inicio(F, x, y, s, k, a)
+    if tipo == "palma":
+        def tronco(q): q.move_to(-0.14, 0); q.curve_to(-0.10, -0.6, 0.0, -1.0, 0.16 + m, -1.45); q.line_to(0.30 + m, -1.42); q.curve_to(0.16, -0.9, 0.12, -0.5, 0.16, 0); q.close_path()
+        _pieza(c, tronco, tr, (-0.15, -1.45, 0.3, 0), lw=0.035, brillo=False)
+        for i in range(6): c.move_to(-0.12 + i * 0.03, -0.2 - i * 0.2); c.line_to(0.12 + i * 0.02, -0.16 - i * 0.2); c.set_source_rgba(*_ob_tonos(tr)[2], 0.7); c.set_line_width(0.03); c.stroke()
+        for i, an in enumerate((-2.9, -0.25, -2.35, -0.8, -1.55)):
+            an += m * 2; L = 0.85; cx_, cy_ = 0.23 + m, -1.45
+            def fr(q, an=an): q.move_to(cx_, cy_); ex, ey = cx_ + L * math.cos(an), cy_ + L * math.sin(an) * 0.6 + 0.28; q.curve_to(cx_ + L * 0.4 * math.cos(an), cy_ + L * 0.6 * math.sin(an) - 0.22, cx_ + L * 0.8 * math.cos(an), cy_ + L * 0.6 * math.sin(an) - 0.12, ex, ey); q.curve_to(cx_ + L * 0.7 * math.cos(an), cy_ + L * 0.5 * math.sin(an) + 0.12, cx_ + L * 0.3 * math.cos(an), cy_ + 0.08, cx_, cy_ + 0.06); q.close_path()
+            _pieza(c, fr, hoja, (cx_ - 0.7, cy_ - 0.5, cx_ + 0.7, cy_ + 0.3), lw=0.035, brillo=False)
+        for dx in (-0.06, 0.1): _pieza(c, _elipse(0.23 + m + dx, -1.36, 0.1, 0.1), hx("A0603A"), (0.1 + dx, -1.46, 0.35 + dx, -1.26), lw=0.03)
+    else:
+        def tronco(q): q.move_to(-0.24, 0); q.curve_to(-0.12, -0.12, -0.12, -0.4, -0.10, -0.75); q.line_to(0.10, -0.75); q.curve_to(0.12, -0.4, 0.12, -0.12, 0.26, 0); q.close_path()
+        _pieza(c, tronco, tr, (-0.24, -0.75, 0.26, 0), lw=0.04, brillo=False)
+        for dx, y0, y1 in ((-0.04, -0.15, -0.45), (0.05, -0.28, -0.6)): c.move_to(dx, y0); c.line_to(dx, y1); c.set_source_rgba(*_ob_tonos(tr)[2], 0.6); c.set_line_width(0.025); c.stroke()
+        if tipo == "pino":
+            for z in range(3):
+                yb = -0.45 - 0.44 * z; w = 0.72 - 0.17 * z; mm = m * (1 + z)
+                def piso_(q, yb=yb, w=w, mm=mm):
+                    q.move_to(mm * 1.4, yb - 0.72); q.curve_to(w * 0.3, yb - 0.4, w * 0.7, yb - 0.15, w + mm, yb)
+                    for i in range(5): q.curve_to(w - (i + 0.2) * w * 0.4, yb + 0.11, w - (i + 0.8) * w * 0.4, yb + 0.11, w - (i + 1) * w * 0.4 + mm, yb)
+                    q.curve_to(-w * 0.7, yb - 0.15, -w * 0.3, yb - 0.4, mm * 1.4, yb - 0.72); q.close_path()
+                _pieza(c, piso_, hoja, (-w, yb - 0.7, w, yb + 0.1), lw=0.04, brillo=False)
+        else:
+            bolas = ((-0.42, -0.95, 0.36), (0.42, -0.92, 0.36), (-0.24, -1.36, 0.37), (0.26, -1.34, 0.36), (0.0, -1.06, 0.48))
+            def copa(q):
+                for bx, by, r in bolas: q.new_sub_path(); q.arc(bx + m * (1 - by), by, r, 0, 2 * math.pi)
+            _pieza(c, copa, hoja, (-0.8, -1.75, 0.8, -0.5), lw=0.045, brillo=False, luz_borde=0)
+            c.save(); c.new_path(); copa(c); c.clip()
+            for bx, by, r in bolas:                            # cada mechón con su luz
+                c.arc(bx + m * 2 - 0.07, by - 0.09, r * 0.72, 0, 6.3); c.set_source_rgba(*_mezcla(hoja, (0.85, 1, 0.6), 0.34), 0.55); c.fill()
+            for i in range(9): c.save(); c.translate(-0.6 + 1.2 * _ez(0, i), -1.6 + 1.0 * _ez(1, i)); c.rotate(i); c.scale(0.07, 0.035); c.arc(0, 0, 1, 0, 6.3); c.restore(); c.set_source_rgba(*_mezcla(hoja, (0.9, 1, 0.6), 0.6), 0.9); c.fill()
+            c.restore()
+            for bx, by in ((-0.45, -0.85), (0.3, -1.05), (0.02, -1.42), (0.55, -0.8)): _pieza(c, _elipse(bx + m * 2, by, 0.075, 0.08), hx("FF5D5D"), (bx - 0.08, by - 0.08, bx + 0.08, by + 0.08), lw=0.022)
+    _ob_fin(c, a)
+
+def roca(F, x, y, tam=360, col="gris", t=0.0, k=1.0, a=1.0, musgo=True):
+    if k <= 0.01 or a <= 0.01: return
+    s = tam / 2; _ob_sombra(F.c, x, y, s * 1.1 * k, s * 0.16 * k, a); b = _ob_col(col, "gris"); luz, osc, linea = _ob_tonos(b); c = _ob_inicio(F, x, y, s, k, a)
+    P_ = [(-1, 0), (-0.94, -0.42), (-0.62, -0.86), (-0.12, -1.06), (0.42, -0.92), (0.82, -0.52), (1, 0)]
+    def sil(q): [q.line_to(*v) for v in P_]; q.close_path()
+    _pieza(c, sil, b, (-1, -1.06, 1, 0), lw=0.05, brillo=False)
+    c.save(); c.new_path(); sil(c); c.clip()                    # facetas: cara de arriba clara, cara derecha oscura
+    for pts, cc, al in ((((-0.62, -0.86), (-0.12, -1.06), (0.42, -0.92), (0.18, -0.62), (-0.42, -0.58)), luz, 0.75), (((0.18, -0.62), (0.42, -0.92), (0.82, -0.52), (1, 0), (0.34, 0)), osc, 0.7),
+                        (((-0.94, -0.42), (-0.62, -0.86), (-0.42, -0.58), (-0.55, 0), (-1, 0)), luz, 0.30)):
+        c.new_path(); [c.line_to(*v) for v in pts]; c.close_path(); c.set_source_rgba(*cc, al); c.fill()
+    c.set_source_rgba(*linea, 0.8); c.set_line_width(0.03); c.move_to(-0.1, -0.42); c.line_to(0.02, -0.28); c.line_to(-0.06, -0.12); c.stroke()
+    if musgo:
+        v = _ob_col("menta"); v = _mezcla(v, (0.1, 0.5, 0.25), 0.45)
+        c.new_path(); c.move_to(-0.8, -0.6); c.curve_to(-0.6, -0.5, -0.5, -0.72, -0.36, -0.62); c.curve_to(-0.2, -0.45, -0.05, -0.72, 0.1, -0.66); c.curve_to(0.25, -0.55, 0.4, -0.78, 0.6, -0.72); c.line_to(0.4, -1.2); c.line_to(-0.8, -1.2); c.close_path()
+        c.set_source_rgba(*v, 1); c.fill(); c.translate(0, -0.11); c.new_path(); c.move_to(-0.7, -0.64); c.curve_to(-0.4, -0.78, 0.1, -0.8, 0.45, -0.8); c.set_source_rgba(*_mezcla(v, (1, 1, 0.7), 0.45), 1); c.set_line_width(0.07); c.stroke()
+    c.restore(); _ob_fin(c, a)
+
+def carpeta(F, x, y, tam=520, col="oro", t=0.0, k=1.0, a=1.0, abre=0.0, texto="ARCHIVO"):
+    if k <= 0.01 or a <= 0.01: return x, y - tam * 0.6
+    s = tam / 2; ab = max(0.0, min(1.0, abre)); _ob_sombra(F.c, x, y, s * 1.1 * k, s * 0.13 * k, a); b = _ob_col(col, "oro"); osc = _mezcla(b, (0.5, 0.2, 0.05), 0.35); c = _ob_inicio(F, x, y, s, k, a)
+    def atras(q): q.move_to(-1, 0); q.line_to(-1, -1.28); q.curve_to(-1, -1.38, -0.95, -1.4, -0.9, -1.4); q.line_to(-0.42, -1.4); q.line_to(-0.28, -1.22); q.line_to(0.92, -1.22); q.curve_to(1, -1.22, 1, -1.15, 1, -1.1); q.line_to(1, 0); q.close_path()
+    _pieza(c, atras, osc, (-1, -1.4, 1, 0), lw=0.045, brillo=False)
+    for i, (dx, rot, sube) in enumerate(((-0.22, -0.10, 0.42), (0.26, 0.09, 0.50), (0.0, 0.0, 0.30))):       # hojas que asoman
+        c.save(); c.translate(dx * ab, -0.1 - sube * ab); c.rotate(rot * ab)
+        _pieza(c, lambda q: rrect(q, -0.78, -1.02, 1.56, 1.0, 0.04), hx("F4F1FF"), (-0.78, -1.02, 0.78, 0), lw=0.03, brillo=False)
+        for j in range(4): rrect(c, -0.62, -0.88 + j * 0.15, 1.2 - 0.3 * (j % 2), 0.055, 0.02); c.set_source_rgba(0.55, 0.55, 0.78, 1); c.fill()
+        c.restore()
+    c.save(); c.transform(cairo.Matrix(1, 0, -0.30 * ab, 1 - 0.34 * ab, 0, 0))                                  # la tapa se inclina hacia adelante
+    _pieza(c, lambda q: rrect(q, -1, -1.06, 2, 1.06, 0.07), b, (-1, -1.06, 1, 0), lw=0.05)
+    if texto:
+        rrect(c, -0.62, -0.70, 1.24, 0.36, 0.05); c.set_source_rgba(1, 0.98, 0.92, 1); c.fill_preserve(); c.set_source_rgba(*_ob_tonos(b)[2], 1); c.set_line_width(0.03); c.stroke()
+    c.restore(); _ob_fin(c, a)
+    if texto and k > 0.5:
+        q = 1 - 0.34 * ab; globals()["texto"](F.c, texto, x + s * 0.30 * 0.52 * ab, y - s * 0.52 * q, min(s * 0.26 * q, s * 1.45 / max(1, len(texto))), (0.16, 0.08, 0.2, a))
+    return x, y - s * (1.2 + 0.5 * ab)
+
+def casilla(F, x, y, tam=300, col="cielo", t=0.0, k=1.0, a=1.0, num=None, brilla=0.0):
+    if k <= 0.01 or a <= 0.01: return
+    s = tam / 2; b = _ob_col(col); luz, osc, linea = _ob_tonos(b); lat = 0.6 + 0.4 * math.sin(t * 6)
+    if brilla > 0: F.g.set_source(rgrad(x, y - s * 1.1, 0, s * 2, [(0, (*b, 0)), (0.42, (*b, 0)), (0.58, (*b, 0.6 * brilla * lat * a)), (1, (*b, 0))])); F.g.arc(x, y - s * 1.1, s * 2, 0, 6.3); F.g.fill()
+    _ob_sombra(F.c, x, y + s * 0.30, s * 1.15 * k, s * 0.16 * k, a); c = _ob_inicio(F, x, y, s, k, a)
+    rrect(c, -0.98, -2.12, 1.96, 2.2, 0.12); c.set_source_rgba(*linea, 1); c.fill()                              # vitrina
+    rrect(c, -0.90, -2.04, 1.80, 2.04, 0.08); c.set_source(lgrad(0, -2.04, 0, 0, [(0, (*_mezcla(b, (0.02, 0.02, 0.10), 0.82), 1)), (1, (*_mezcla(b, (0.05, 0.02, 0.15), 0.50 - 0.2 * brilla * lat), 1))])); c.fill()
+    c.save(); rrect(c, -0.90, -2.04, 1.80, 2.04, 0.08); c.clip(); c.set_source_rgba(1, 1, 1, 0.10); c.move_to(-0.9, -1.1); c.line_to(0.1, -2.04); c.line_to(0.5, -2.04); c.line_to(-0.9, -0.7); c.close_path(); c.fill(); c.restore()
+    rrect(c, -0.94, -2.08, 1.88, 2.12, 0.10); c.set_source_rgba(*_mezcla(b, (1, 1, 1), 0.5 * brilla * lat), 1); c.set_line_width(0.115 if RETRO["on"] else 0.075); c.stroke()
+    _pieza(c, lambda q: rrect(q, -1.08, -0.06, 2.16, 0.40, 0.10), b, (-1.08, -0.06, 1.08, 0.34), lw=0.05, brillo=False)
+    if num is not None:
+        c.arc(0, 0.14, 0.27, 0, 6.3); c.set_source_rgba(*linea, 1); c.fill(); c.arc(0, 0.14, 0.215, 0, 6.3); c.set_source_rgba(1, 1, 1, 1); c.fill()
+    _ob_fin(c, a)
+    if num is not None and k > 0.5: texto(F.c, str(num), x, y + s * 0.14, s * 0.36, (*linea, a))
+
+def flecha(F, x, y, tam=120, col="oro", rot=0.0, t=0.0, k=1.0, a=1.0):
+    if k <= 0.01 or a <= 0.01: return
+    c = _ob_inicio(F, x + math.cos(rot) * 0.06 * tam * math.sin(t * 6), y + math.sin(rot) * 0.06 * tam * math.sin(t * 6), tam / 2, k, a); c.rotate(rot)
+    def f(q): [q.line_to(*v) for v in ((-1, -0.34), (0.08, -0.34), (0.08, -0.82), (1, 0), (0.08, 0.82), (0.08, 0.34), (-1, 0.34))]; q.close_path()
+    _pieza(c, f, _ob_col(col, "oro"), (-1, -0.8, 1, 0.8), lw=0.10, brillo=False); _ob_fin(c, a)
+
+def barra(F, x, y, w=640, h=84, p=0.5, col="lima", texto=None, t=0.0, k=1.0, a=1.0, lleno_rojo=False, seg=12):
+    """(x, y) = centro"""
+    if k <= 0.01 or a <= 0.01: return
+    p = max(0.0, min(1.0, p)); b = _ob_col(col)
+    if lleno_rojo: b = _mezcla(_mezcla(b, hx("FFC23A"), eio(p / 0.7)), hx("FF3B4E"), eio((p - 0.6) / 0.35))
+    if lleno_rojo and p > 0.99: x += 5 * math.sin(t * 45)
+    c = _ob_inicio(F, x, y, 1.0, k, a); u = h * 0.14
+    rrect(c, -w / 2 - u * 1.6, -h / 2 - u * 1.6, w + u * 3.2, h + u * 3.2, h * 0.28); c.set_source_rgba(0.92, 0.94, 1, 1); c.fill()
+    rrect(c, -w / 2 - u * 0.6, -h / 2 - u * 0.6, w + u * 1.2, h + u * 1.2, h * 0.2); c.set_source_rgba(0.05, 0.04, 0.12, 1); c.fill()
+    sw = w / seg
+    for i in range(seg):
+        if i < math.ceil(p * seg - 1e-6):
+            q = -w / 2 + i * sw + 4; rrect(c, q, -h / 2 + 4, sw - 8, h - 8, 7); c.set_source_rgba(*b, 1); c.fill()
+            rrect(c, q, -h / 2 + 4, sw - 8, h * 0.30, 7); c.set_source_rgba(*_mezcla(b, (1, 1, 1), 0.55), 1); c.fill()
+            c.rectangle(q, h / 2 - h * 0.22, sw - 8, h * 0.14); c.set_source_rgba(*_mezcla(b, (0, 0, 0.1), 0.35), 1); c.fill()
+    _ob_fin(c, a)
+    if texto: globals()["texto"](F.c, texto, x, y - h * 0.95, h * 0.62, (1, 1, 1, a))
+
+def balanza(F, x, y, ang, k=1.0):
+    """balanza de dos platos, de oro con volumen (misma llamada que antes). (x, y) = eje; mide ~800 de ancho y 550 de alto;
+    devuelve el punto donde se apoya lo que va en cada plato [izquierdo, derecho]"""
+    c = F.c; oro = OBJETO_COLORES["oro"][:3]; mad = _ob_col("violeta"); linea = _ob_tonos(oro)[2]
+    _ob_sombra(c, x, y + 560, 250, 34)
+    _pieza(c, lambda q: rrect(q, x - 190, y + 506, 380, 50, 18), mad, (x - 190, y + 506, x + 190, y + 556), lw=8, brillo=False)
+    _pieza(c, lambda q: rrect(q, x - 120, y + 466, 240, 44, 16), _mezcla(mad, (1, 1, 1), 0.15), (x - 120, y + 466, x + 120, y + 510), lw=8, brillo=False)
+    def poste(q): q.move_to(x - 15, y); q.curve_to(x - 10, y + 160, x - 34, y + 250, x - 26, y + 300); q.curve_to(x - 14, y + 350, x - 30, y + 430, x - 44, y + 470); q.line_to(x + 44, y + 470); q.curve_to(x + 30, y + 430, x + 14, y + 350, x + 26, y + 300); q.curve_to(x + 34, y + 250, x + 10, y + 160, x + 15, y); q.close_path()
+    _pieza(c, poste, oro, (x - 44, y, x + 44, y + 470), lw=8, brillo=False)
+    sal = []
+    for lado in (-1, 1):
+        px = x + math.cos(ang) * 380 * lado; py = y + math.sin(ang) * 380 * lado
+        for dx in (-122, 122):                                  # cadenas de eslabones
+            for w, cc in ((13, linea), (6, _mezcla(oro, (1, 1, 1), 0.3))):
+                c.move_to(px, py); c.line_to(px + dx, py + 222); c.set_line_width(w); c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_source_rgba(*cc, 1); c.stroke()
+            for i in range(1, 9): u = i / 9; c.arc(px + dx * u, py + 222 * u, 7, 0, 6.3); c.set_source_rgba(*linea, 1); c.fill_preserve(); c.arc(px + dx * u, py + 222 * u, 3.5, 0, 6.3); c.set_source_rgba(*oro, 1); c.fill()
+        def plato(q): q.move_to(px - 158, py + 220); q.curve_to(px - 120, py + 306, px + 120, py + 306, px + 158, py + 220); q.close_path()
+        _pieza(c, plato, oro, (px - 158, py + 214, px + 158, py + 290), lw=8, brillo=False)
+        c.save(); c.translate(px, py + 220); c.scale(158, 17); c.arc(0, 0, 1, 0, 6.3); c.restore(); c.set_source_rgba(*linea, 1); c.set_line_width(12); c.stroke_preserve(); c.set_source_rgba(*_mezcla(oro, (0.45, 0.2, 0.05), 0.42), 1); c.fill()
+        sal.append((px, py + 220))
+    c.save(); c.translate(x, y); c.rotate(ang)
+    def viga(q): q.move_to(-400, -11); q.curve_to(-200, -14, -80, -30, 0, -34); q.curve_to(80, -30, 200, -14, 400, -11); q.line_to(400, 11); q.curve_to(200, 14, 80, 24, 0, 26); q.curve_to(-80, 24, -200, 14, -400, 11); q.close_path()
+    _pieza(c, viga, oro, (-400, -34, 400, 26), lw=8, brillo=False); c.restore()
+    for px, py, r in [(x + math.cos(ang) * 380 * l, y + math.sin(ang) * 380 * l, 18) for l in (-1, 1)] + [(x, y, 38)]: _pieza(c, _elipse(px, py, r, r), oro, (px - r, py - r, px + r, py + r), lw=7, brillo=r > 30)
+    F.g.set_source_rgba(1, 0.8, 0.3, 0.35); F.g.arc(x, y, 34, 0, 6.3); F.g.fill()
+    return sal
+
+# 4) DESARMA: lo que se dibuje adentro se rompe en bloques que saltan y caen con gravedad (p. ej. "lo borraron del juego"):
+#       with desarma(F, lt, t0=0.5, caja=(x0, y0, x1, y1)):   ... dibujar el objeto ...
+#    Antes de t0 se ve entero. al_reves=True → los bloques llegan volando y se arma (p. ej. "apareció en archivos viejos").
+@contextmanager
+def desarma(F, lt, t0=0.0, caja=(200, 700, 900, 1400), dur=1.1, px=48, al_reves=False):
+    u = (lt - t0) / max(1e-3, dur)
+    if al_reves: u = 1 - u
+    if u <= 0: yield; return
+    for c in F.both(): c.push_group()
+    try: yield
+    finally:
+        pats = [c.pop_group() for c in F.both()]
+        x0, y0, x1, y1 = caja; n, m = max(1, int((x1 - x0) / px)), max(1, int((y1 - y0) / px)); cx, T = (x0 + x1) / 2, u * dur
+        if u < 1:
+            for c, pat in zip(F.both(), pats):
+                for i in range(n):
+                    for j in range(m):
+                        bx, by = x0 + i * px, y0 + j * px; z, w = _ez(i, i * 5 + j * 11), _ez(j + 3, i * 7 + j * 3)
+                        r = max(0.0, T - 0.12 * (1 - j / m) - 0.08 * z)                    # los de abajo salen un poco antes
+                        dx = (bx - cx) * 1.5 * r + (z - 0.5) * 360 * r; dy = -(420 + 620 * w) * r + 2300 * r * r
+                        e = max(0.0, 1 - max(0, u - 0.55) / 0.45)
+                        if e <= 0.02: continue
+                        c.save(); c.translate(bx + px / 2 + dx, by + px / 2 + dy); c.rotate((z - 0.5) * 9 * r); c.scale(e, e); c.translate(-bx - px / 2, -by - px / 2)
+                        c.rectangle(bx - 0.5, by - 0.5, px + 1, px + 1); c.set_source(pat); c.fill(); c.restore()
+
+# 5) SONIDOS NUEVOS generados por el motor (para sfx()): ("trueno", t, 0.3) ("tecla", t, 0.12) ("magia", t, 0.14) ("rompe", t, 0.2) ("salto", t, 0.12)
+_rng2 = np.random.default_rng(15)
+def _trueno():
+    L = int(1.9 * SR); tt = np.arange(L) / SR; n = _rng2.standard_normal(L); k = np.convolve(n, np.ones(90) / 90, "same"); gr = np.convolve(n, np.ones(500) / 500, "same")
+    w = 0.9 * n * np.exp(-tt * 38) + 5.5 * k * np.exp(-tt * 4) * (0.7 + 0.3 * np.sin(2 * np.pi * 7 * tt)) + 15 * gr * np.exp(-tt * 1.9) * np.minimum(1, tt / 0.05)
+    return w / np.abs(w).max()
+def _tecla(f0=2100):
+    L = int(0.05 * SR); tt = np.arange(L) / SR; return (0.6 * _rng2.standard_normal(L) * np.exp(-tt * 260) + 0.6 * np.sin(2 * np.pi * f0 * tt) * np.exp(-tt * 120)) / 1.6
+def _magia():
+    L = int(1.0 * SR); w = np.zeros(L)
+    for i, m in enumerate((76, 80, 83, 88, 92, 95)):
+        s = int(i * 0.055 * SR); tt = np.arange(L - s) / SR; f = 440 * 2 ** ((m - 69) / 12); w[s:] += (np.sin(2 * np.pi * f * tt) + 0.3 * np.sin(4 * np.pi * f * tt)) * np.exp(-tt * 7)
+    return w / np.abs(w).max()
+def _rompe():
+    L = int(0.8 * SR); w = np.zeros(L)
+    for i in range(26):                                        # muchos bloquitos que caen
+        s = int((0.02 + 0.5 * (i / 26) ** 1.4) * SR); D = int(0.07 * SR); tt = np.arange(D) / SR; f = 350 + 1500 * _rng2.random()
+        w[s:s + D] += (np.sign(np.sin(2 * np.pi * f * tt)) * 0.5 + 0.4 * _rng2.standard_normal(D)) * np.exp(-tt * 55) * (1 - 0.7 * i / 26)
+    return w / np.abs(w).max()
+def _salto():
+    L = int(0.22 * SR); tt = np.arange(L) / SR; f = 260 + 900 * (tt / 0.22) ** 1.5; return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt * 9) * np.minimum(1, tt / 0.005)
+SFX.update(trueno=_trueno, tecla=_tecla, magia=_magia, rompe=_rompe, salto=_salto)

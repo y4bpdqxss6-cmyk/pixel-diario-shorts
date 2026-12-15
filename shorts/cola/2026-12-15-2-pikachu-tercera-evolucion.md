@@ -51,3 +51,9 @@ Pikachu no siempre iba a quedarse en dos formas: había una tercera que nunca vi
 ## Inspiración
 - Regla 3 de mis videos ("iba a ser otra cosa" da más suscriptores, con franquicia top y sin abrir con año ni creador).
 - Outlier del nicho del 14 dic: Crónicas del cartucho "Este Pokémon NUNCA debió existir 😱" (~4.3×): Pokémon + un Pokémon que no debía estar; aquí al revés (uno que sí debía estar y se quitó). Regla 2 de outliers (contradicción) y regla 5 (promete el detalle sin decirlo).
+
+## Ayudas de dibujo (director de arte, 15 dic; el motor ya las tiene)
+- Tres casillas: `casilla(..., num=1-3, brilla=1 en la tercera)` + `criatura(...)`; la tercera con `silueta=True, cuernos=True`. Flechas con `flecha()`.
+- Dios del trueno: `escenario(F, t, "tormenta")` + `rayo()` + sonido `trueno`. "Se rompe en píxeles": `desarma()` + sonido `rompe`.
+- Balance: `escenario(..., "oficina")` + `balanza()`. Espacio: `escenario(..., "circuito")` + `cartucho()` + `barra(..., texto="MEMORIA", lleno_rojo=True)`.
+- Archivos viejos: `carpeta(abre=0→1)` y la silueta sale de adentro, sonido `magia`. Muestra: `shorts/ilustracion/2026-12-15/pikachu-antes-despues.jpg`.
