@@ -30,3 +30,5 @@ Video largo:
 - **Grupo:** Nintendo / SNES
 
 Video relacionado (para Dany): Super Mario Bros. 3 nunca pasó de verdad 🎭 (https://www.youtube.com/watch?v=1usI0dUppgc).
+
+Subido con Zapier (youtube_upload_video) el 2026-12-15 10:30 CST (16:30 UTC, 11:30 America/New_York): ID `BmQaWCQt1-k` · https://www.youtube.com/watch?v=BmQaWCQt1-k (público, Educación). Metricool no se usó.
