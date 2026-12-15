@@ -95,6 +95,13 @@ Referencia actual (Tetris espacio, 12-05, motor de hoy): degradados, brillos y m
 - **Criaturas:** en Doom traición y Pokémon ballena son un huevo o una gota sin brazos: la emoción depende solo de la cara.
 - De otros canales no puedo ver los videos cuadro por cuadro; las búsquedas de hoy solo dieron títulos y enlaces, sin descripciones de su estilo (ver Fuentes).
 
+## Evidencia 2026-12-15 (noche)
+
+- Segunda pasada del día, dedicada a las PRIORIDADES que Dany dejó hoy. METRICAS-POR-VIDEO.md no tiene datos nuevos desde la mañana (mismos 3 mejores y 3 peores): no repetí su revisión de cuadros. Sí revisé a tamaño completo Pikachu (15 dic), Mario 3 zapato (14 dic) y Mario 64 (11 dic).
+- **Pikachu:** en 5 de 8 cuadros el letrero decía lo mismo que el subtítulo. El candado nuevo encontró **11 letreros repetidos** en ese guion, y Glitch salía solo 0.6–0.9 s. El bicho azul y el alien verde no se entienden como ratón.
+- **Zapato:** la persona quedaba tapada hasta los ojos, con los brazos y el overol saliendo por fuera de la bota.
+- De fuera: [Pikuma: how to make PS1 graphics](https://pikuma.com/blog/how-to-make-ps1-graphics) (leída con un resumen automático) describe caras planas o con color por vértice, tramado, baja resolución y mallas de pocos polígonos; la niebla y los 20 cuadros por segundo vienen de la regla de Dany, no de esa página. De los subtítulos y del estilo de otros canales no encontré descripciones útiles, y no puedo ver sus videos cuadro por cuadro desde aquí.
+
 ## Qué sirve
 
 1. **Un objeto protagonista grande** (40-80 % del ancho) o un patrón que llene el ancho de borde a borde. (Space Invaders 128 %, Donkey Kong 74 % vs Zelda 35 %, Tetris creador 43 %.)
@@ -266,6 +273,39 @@ Referencia actual (Tetris espacio, 12-05, motor de hoy): degradados, brillos y m
 ### 2026-12-15 — efecto "se borra" y sonidos nuevos ✅ guardado
 - **Qué:** `with desarma(F, lt, t0, caja):` rompe en bloques lo que se dibuje adentro, con gravedad (`al_reves=True` lo arma). Sonidos generados por el motor: `trueno tecla magia rompe salto`. El audio de los Shorts que no los usan no cambia (mismo MD5).
 
+### 2026-12-15 (noche) — letrero que no repite la voz (`LETREROS`, automático) ✅ guardado
+- **Qué:** si 50 % o más de las palabras de un `chip` grande de arriba ya están en la línea de voz de esa escena, no se dibuja y el render avisa ("AVISO: … el letrero «X» repite la voz"). Compara raíces (sale/salió no, pincho/pinchos sí) y con la línea completa, para que el letrero no parpadee a media frase. No toca el gancho, los chips chicos (< 66 px) ni los de abajo.
+- **Ojo:** si el guion repite todo, la parte de arriba queda vacía: hay que cambiar el letrero por OTRO dato. Apagar: `motor.LETREROS["candado"] = False`.
+
+### 2026-12-15 (noche) — subtítulos fuertes (`SUBS`, automático) ✅ guardado
+- **Qué:** 84 px, 3-4 palabras (5 si la quinta completa la idea), caja oscura, palabra clave de cada frase en amarillo, 16 % más grande y con rebote; lo que falta por decir va en gris. Mandan sobre los subtítulos que define cada guion, pero respetan su `SUB_Y`. Elegir claves: `motor.SUBS["claves"] = ["zapato"]`.
+- **Intentos:** el rebote de 30 % encimaba la palabra con la de junto (quedó en 12 % y con más aire); la clave sin decir en amarillo apagado se leía sucia (ahora gris); elegía verbos vacíos ("quitaron", "tenía"): lista de palabras comunes.
+
+### 2026-12-15 (noche) — sonidos automáticos (`SONIDOS`) ✅ guardado
+- **Qué:** "pop" cuando entra una figura u objeto del motor, "ding" en la revelación después del s 20 y "glitch" cuando sale Glitch, siempre lejos de los sonidos que ya pone el guion. Volumen final igual que antes (media −16.4 dB, pico −1.4 dB en los dos).
+
+### 2026-12-15 (noche) — Glitch con entrada, segundo gesto y salida (`GLITCH_VIDA`, automático) ✅ guardado
+- **Qué:** se arma en píxeles con un saltito (0.4 s), cambia solo de gesto al s 1.9 (`gesto2=` para elegir), se desarma antes de que acabe la escena; `tam` mínimo 260 y nunca se sale del cuadro. Si le quedan menos de 1.5 s no sale; si le quedan menos de 3.5 s, el render avisa.
+
+### 2026-12-15 (noche) — personaje dentro o encima de un objeto (`dentro()`) ✅ guardado
+- **Qué:** bota, barril, caja, carrito y tubo con la abertura vista de 3/4: interior oscuro atrás, personaje recortado en el borde de enfrente, sombra de contacto, tamaño en proporción y salto juntos con leve retraso. Prueba: guion del zapato completo, 26.2 s los dos, medidor PASA (17 cambios contra 16).
+- **Intento:** al entrar chiquito, el sprite sacaba su paleta de muy pocos píxeles y el casco salía gris; ahora se calcula a tamaño completo.
+
+### 2026-12-15 (noche) — 9 animales y `poder()` ✅ guardado
+- **Qué:** raton, ardilla, zorro, lagartija, murcielago, buho, cerdo, oveja y erizo, en liso, píxeles y polígonos; `poder()` = chispas, fuego, agua u hojas alrededor.
+- **Intentos:** el resplandor del poder pintaba al ratón de blanco y a la lagartija de amarillo (ahora es un aro con el centro hueco); la paleta del sprite tiraba los grises y sombreaba al ratón de rojo (ahora conserva los tonos del animal).
+
+### 2026-12-15 (noche) — objetos para los Shorts del 16 dic ✅ guardado
+- **Qué:** `control` (con telaraña), `nota`, `portatil`, `partitura`, `cronometro` (canción escondida); `gorro_navidad`, `cubeta`, `vinilo`, `bota_moto` (zapatos de Santa).
+
+### 2026-12-15 (noche) — modo POLÍGONOS (`motor.POLIGONOS["on"] = True`) ✅ guardado
+- **Qué:** para N64/PS1/Saturn. Todo lo que dibuja el motor sale con pocas caras planas según la luz, sin contorno negro; `escenario()` cambia a montañas, pinos y suelo de cuadros con niebla; imagen a 1/3 de resolución con tramado, 20 dibujos por segundo. Textos, Glitch y mascota nítidos.
+- **Prueba:** guion corto propio (`guion-prueba-poligonos.py`) y cuadros de Mario 64. No se ha probado en un Short completo publicado.
+- **Le falta:** si el guion no usa `escenario()`, sigue saliendo la cuadrícula neón, que no pega con la época. Los objetos dibujados a mano solo quedan con aristas, sin caras sombreadas.
+- **Intento:** la sombra de las caras bajas parecía barba en las personas: en piel y papel va más suave.
+
+**Prueba de todo junto (15 dic, noche):** guion original de Pikachu y el mismo con ratones, 34.7 s como el anterior, sin errores, cuadro 0 del guion original igual, medidor PASA en todos (28 cambios antes, 27 y 26 ahora; hueco máximo 2.3 → 2.8 s, porque los letreros repetidos contaban como cambio). Comparación en `shorts/ilustracion/2026-12-15-noche/`.
+
 ## Referencias que manda Dany
 
 ### 2026-12-05 · @CeseLabs, "por esto te acorralan los fantasmas de pacman" (~2 mil likes)
@@ -282,16 +322,11 @@ Enlace: https://youtube.com/shorts/Y0j5ivGCaBk · Captura: `shorts/ilustracion/r
 
 ## Mejoras pendientes (de más a menos impacto)
 
-**PRIORIDAD 0d (Dany, 15 dic): texto duplicado en pantalla.** En varios Shorts el letrero de arriba (`chip`) repite lo que dicen los subtítulos (Pikachu 15 dic: "NO ES UN RUMOR" / "no es un rumor:", "SE FILTRÓ" / "se filtró un dibujo"; zapato 14 dic: "TE SUBES" / "Te subes y pisas"). Agregar al motor un candado: si las palabras de un `chip` coinciden en 50 % o más con la línea de subtítulo que suena en ese momento, el chip no se dibuja (y se anota un aviso en la consola del render para que la tarea lo cambie). Probar con el guion de Pikachu del 15 dic.
+(Las 6 PRIORIDADES del 15 dic —0, 0b, 0c, 0d, 1b y 2— quedaron hechas la noche del 15 dic; ver "Cambios al motor".)
 
-**PRIORIDAD 2 (Dany, 15 dic): modo POLÍGONOS para juegos de N64/PS1.** Igual que RETRO para 8/16 bits: `motor.POLIGONOS = {"on": False, ...}` que haga que la escena (persona, animal, criatura y objetos) se vea "low-poly" de 1996-2000: siluetas facetadas con pocas caras planas (triángulos con sombreado plano, un tono por cara según la luz), paleta un poco apagada, niebla suave al fondo, suelo con textura borrosa en cuadros grandes y animación a 20 dibujos por segundo con movimientos algo rígidos. Textos, subtítulos, Glitch y la mascota nítidos. Regla 4 de la guía. Probar con un guion de un juego de N64 (ej. Mario 64 o Zelda Ocarina) y mandar la vista previa. Más adelante: técnicas de estilos propios (cel-shading, papel, plastilina).
-
-**PRIORIDAD 1b (Dany, 15 dic): subtítulos y sonido con más fuerza.** Ya existen: subtítulos que se encienden palabra por palabra (`subtitulos()`, 64 px, la palabra actual en un recuadro) y un "whoosh" automático en cada cambio de escena (+ `sfx()` opcional en el guion). Mejorar: (1) subtítulos más grandes (76-84 px, máx. 3-4 palabras por línea) y la palabra clave de cada frase (número, nombre del juego o la palabra rara) en AMARILLO y un poco más grande, con un pequeño rebote al aparecer; (2) sonidos automáticos además del whoosh: "pop" cuando entra un objeto o un personaje, "ding" en la revelación (después del s 20), y un sonido de "glitch" corto cuando aparece Glitch; todos generados por el motor, volumen bajo (que nunca tapen la voz; revisar con volumedetect). Vista previa con audio a Dany.
-
-**PRIORIDAD 0c (Dany, 15 dic): personaje DENTRO o ENCIMA de un objeto sin perspectiva.** En el Short del zapato de Mario 3 (14 dic, `shorts/2026-12-14-mario3-zapato.mp4`, s 12-20) la persona se ve pegada encima de la bota: no hay capas ni proporción. Hacer `dentro(F, persona_fn, objeto_fn, ...)` / opción `en=` en `persona()`: dibujar en este orden (1) parte de atrás del objeto (borde trasero de la boca de la bota, interior oscuro), (2) la persona recortada a la altura de la abertura (piernas y pies ocultos adentro), (3) parte de enfrente del objeto encima, con sombra de contacto del cuerpo sobre el borde; tamaños en proporción (la abertura un poco más ancha que la cadera) y que se muevan juntos (si la bota brinca, la persona brinca con ella, con un leve retraso). Sirve también para carritos, barriles, cajas, naves, tuberías. Probar con ese guion; vista previa a Dany.
-
-**PRIORIDAD 0 (Dany, 15 dic): animales base de criaturas.** El Short de Pikachu (15 dic) usó criaturas genéricas (un bicho azul, un alien verde y una silueta negra) y Dany no entendió qué eran. Agregar a `animal()`: **raton, ardilla, zorro, lagartija, murcielago, buho, cerdo, oveja** (bien dibujados, colores naturales, con caras y gestos como los demás) y un efecto aparte `poder(F, x, y, tipo="chispas"|"fuego"|"agua"|"hojas", t)` alrededor del animal. Probar con el guion de `shorts/notas/2026-12-15-pikachu-evolucion-motor/`: el bicho azul y el alien verde deben volverse un ratón gris con chispas (nunca amarillo, sin mejillas rojas, sin orejas con punta negra, sin cola de rayo). Vista previa a Dany.
-**PRIORIDAD 0b (Dany, 15 dic): Glitch casi no se aprecia.** Que `glitch()` traiga entrada (salto o armarse en píxeles, 0.4 s) y salida automáticas y que sus gestos duren lo suficiente para verse; regla en la guía: mínimo 3.5 s por aparición, 2 apariciones, tam 260-300.
+0. **Para el modo POLÍGONOS:** cambiar sola la cuadrícula neón por el suelo de cuadros cuando el guion no use `escenario()`, y una función para que las figuras hechas a mano también salgan con caras.
+   **Parte de arriba cuando no hay letrero:** algo del tema (número grande, ícono) en vez de dejarla vacía.
+   **Técnicas de estilo propio** (cel-shading, papel, plastilina), pedidas por Dany para más adelante.
 
 **PEDIDO GENERAL (Dany, 12 dic tarde: "no solo esa ballena, en general todos los personajes, las físicas de las explicaciones mejoradas, perfecciona los trazados, perspectivas, líneas").** Plan, una o dos por día en este orden (hecho 12 dic noche: parte de 1 —pájaro, gato, perro, rana y modo píxel— y 2 —`cae`, `hunde`, `resorte`, `flota`—; 13 dic: Glitch, modo RETRO, `persona()` con 12 oficios y 7 gestos, que cubre parte de 5; 14 dic: dragón, serpiente y abeja; 15 dic: árbol, roca y brazos, patas y poses en `criatura()` —la parte 1 está completa; de la 5 falta la mascota—): (1) **más animales en `animal()`** (pájaro, gato, perro, rana, insecto, serpiente, dragón genérico, planta/árbol, roca) y que las tareas de producción los usen siempre que el tema hable de un ser vivo; (2) **físicas de las explicaciones:** ayudantes de movimiento creíble en el motor (caer con gravedad y rebote, balanza/báscula que se hunde con peso, objetos que se aplastan al chocar, cosas que flotan o se hunden, comparación de tamaño con zoom); (3) **trazos:** grosor de línea consistente (más grueso afuera, fino adentro), puntas redondas, sin bordes dentados; (4) **perspectiva:** objetos 3/4 con cara superior y lateral (báscula, cajas, edificios) y suelo que coincide con el horizonte; (5) mejorar `criatura()` (brazos, patas, poses) y la mascota sin cambiar su diseño.
 
@@ -303,7 +338,7 @@ Enlace: https://youtube.com/shorts/Y0j5ivGCaBk · Captura: `shorts/ilustracion/r
 3. **Mascota que mira al objeto de la escena:** hoy los ojos van a la derecha y regresan; se podría apuntar a lo más brillante del cuadro. También un gesto nuevo "pensando" (mano en la barbilla).
 4. **Figuras oscuras sobre fondo claro:** `VOLUMEN` solo da volumen a lo que es más claro que su alrededor. Si aparece, probar la versión inversa.
 5. **Acelerar el render** (+~40 % desde el 8 dic): calcular `FONDO_LLENO` y `VOLUMEN` juntos a media resolución.
-6. **Segunda tanda de objetos listos:** consola portátil genérica, espada y escudo genéricos, cronómetro/reloj, frasco, cuaderno (los que siguen saliendo planos a mano: cronómetro y frasco de Mario 64, consola portátil de Foco Energía, cuaderno de Bowser buey).
+6. **Segunda tanda de objetos listos** (consola portátil y cronómetro, hechos el 15 dic): espada y escudo genéricos, frasco, cuaderno (los que siguen saliendo planos a mano: cronómetro y frasco de Mario 64, consola portátil de Foco Energía, cuaderno de Bowser buey).
 7. **Revisar que los guiones nuevos usen los objetos del motor** (regla 7 de la guía) y anotar si alguno sigue dibujando a mano un cartucho o una consola.
 8. **Más objetos para los temas pendientes** (temas.md; para los 4 temas "pendiente" de secretos de juegos: red de atrapar genérica para "apretar B" (nunca una esfera de captura de un juego), piezas de bloques para Tetris 7-bag, elevador genérico, cofre de premios gacha): cartas/naipes genéricos (Nintendo 1889), placa de circuito y chip (2038, Wi-Fi, Apolo 11), edificio de oficinas genérico (Zelda Kioto, "aquí vive Nintendo"), regla de medir, mapa de fantasía genérico.
 9. **Personas en RETRO:** caras dibujadas a la medida del píxel (ojos de 2×2) para que a `tam` < 400 no se pierdan.
