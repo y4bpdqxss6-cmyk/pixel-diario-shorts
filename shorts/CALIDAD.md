@@ -1,68 +1,71 @@
 # Calidad de los Shorts — Pixel Diario
 
-Revisión: **2026-12-14** (analista automático). Ritmo medido con `shorts/medir_ritmo.sh` en los 61 .mp4 de `shorts/` (tabla en `METRICAS-POR-VIDEO.md`). Cuadros en los s 0, 1, 2, 3, 5, 6.5, 8, 10, 15, 20, 25 y el último, y tiras de cuadros cada 0.5 s en los tramos dudosos; volumen con `volumedetect`; duración con `ffprobe`. Curvas de retención de YouTube Analytics: 3 nuevas hoy (16 en total; Mario ladrillos, Zelda Kioto y la serie de Mario 3 todavía no tienen datos).
+Revisión: **2026-12-15** (analista automático). Ritmo medido con `shorts/medir_ritmo.sh` en los 63 .mp4 de `shorts/` (tabla en `METRICAS-POR-VIDEO.md`). Cuadros de Yoshi y Pikachu en los s 0, 1, 2, 3, 4, 5, 6.5, 8, 10, 12, 15, 17.5, 20, 22, 25, 27.5/30 y el último; de Mario ladrillos y Zelda Kioto, segundo a segundo en su caída más fuerte (s 3–10). Volumen con `volumedetect`; duración con `ffprobe`. Curvas de retención de YouTube Analytics: 6 hoy (21 en total).
 
-Revisados hoy: los **6 Shorts publicados desde la revisión anterior o que entran a contar con curva nueva**: Pokémon ballena (12 dic 8:33), Minecraft zombis con gripe (12 dic 21:55), Super Mario Bros. gente hecha ladrillo (13 dic 11:37), Zelda Breath of the Wild Kioto (13 dic 16:34) y **la primera serie: Mario 3 Parte 1 (14 dic 11:28) y Parte 2 (14 dic 16:29)**; más la curva final de Zelda Ocarina. Los 3 mejores (Space Invaders, Pac-Man fantasmas, Mario 64) y los 3 peores por % visto (Zelda nombre, Doom traición, Tetris creador) no cambiaron: su revisión de cuadros sigue igual que el 13 dic (resumen abajo).
+Revisados hoy: los **2 Shorts publicados desde la revisión anterior** (Yoshi, 15 dic 11:31; Pikachu, 15 dic 16:32) y los **3 que entran a contar** (Minecraft gripe, Mario ladrillos, Zelda Kioto). De los 3 mejores y 3 peores por % visto: Space Invaders y Zelda nombre, Doom traición se revisaron el 13 dic y no cambiaron; BioShock, Creeper y bug con alas no tienen .mp4 en el repo, así que hoy solo se sacó su curva.
 
-## Dónde se va la gente (curvas de retención, 16 Shorts)
+## Dónde se va la gente (curvas de retención, 21 Shorts)
+
+Caída = cuánto baja la curva en el tramo, en veces la audiencia inicial. "Se va" = esa caída como parte de los que seguían viendo al empezar el tramo (nuevo hoy, solo para las curvas de hoy).
 
 | Short | % visto | Caída más fuerte (después del s 3) | Qué pasa en pantalla y en la voz justo ahí |
 |---|---|---|---|
-| **Pokémon ballena (nuevo)** | 56 % | s 4–8, **−0.42** | "**Se llama Wailord**, y su ficha oficial lo dice clarito": se va la báscula del gancho (0 → 398 KG) y entran una etiqueta con el nombre y una ficha (LARGO 14.5 m · PESO 398 kg) con el 398 chico. La báscula no vuelve hasta el s ~14. |
-| **Minecraft gripe (nuevo, prov.)** | 65 % | s 6–10, **−0.38** | "Las dos cosas las hizo **Daniel Rosenfeld**, el compositor del juego": etiqueta "DANIEL ROSENFELD" con un micrófono solo y luego "C418, EL COMPOSITOR" con un teclado. Justo lo que anticipó la revisión del 13 dic. |
-| **Zelda Ocarina (final)** | 58 % | s 4–8, **−0.47** | "Nintendo armaba su primer Zelda en 3D, para el Nintendo 64": consola sola y cubo de alambre. |
-| Mario 64 | 84 % | s 5–7, −0.22 | ★70 del gancho en el letrero del juego. |
-| Mario 3 | 63 % | s 4–7, −0.25 | Sigue el teatro del gancho ("se levanta un telón rojo"). |
+| **Zelda Kioto (nuevo)** | 52 % | s 4–8, **−0.44** (se va 40 %) | "Y no es una ciudad inventada: **es Kioto, en Japón**": el mapa del gancho se estira hasta verse borroso, entra "KIOTO, JAPÓN" con un pin y en el s 8 ya es un edificio. Lo peor es el s 4–6 (−0.30). |
+| **Mario ladrillos (nuevo)** | 53 % | s 4–8, **−0.28** (se va 27 %) | El bloque con ojos se rompe (s 5–6, bien); sigue "No es una teoría de fans…" con ladrillos sueltos y medio cuadro vacío. Después no se recupera: baja parejo hasta 0.48 en el s ~17. |
+| **Minecraft gripe (final)** | 67 % | s 6–10, **−0.37** (se va 36 %) | "Daniel Rosenfeld, el compositor del juego": micrófono y teclado solos. |
+| BioShock (primera vez) | 109 % | s 4–8, −0.37 (se va 21 %) | Sin .mp4. Empieza en 2.06 (mucha gente lo repite) y desde el s 10 casi no baja. |
+| Creeper (primera vez) | 97 % | s 4–8, −0.39 (se va 26 %) | Sin .mp4. Desde el s 11 la curva queda plana (0.98 → 0.71 al final). |
+| Bug con alas (primera vez) | 39 % | s 4–8, −0.51 (se va 48 %) | Sin .mp4. En el s 10 ya queda 0.47. |
+| Pokémon ballena | 54 % | s 4–8, −0.42 | "Se llama Wailord" + ficha; la báscula se va. |
+| Zelda Ocarina | 58 % | s 4–8, −0.47 | "Nintendo armaba su primer Zelda en 3D". |
+| Mario 64 | 83 % | s 5–7, −0.22 | ★70 del gancho en el letrero del juego. |
+| Mario 3 | 63 % | s 4–7, −0.25 | Sigue el teatro del gancho. |
 | Space Invaders | 128 % | s 4–6, −0.22 | Sigue el juego; el número cuenta. |
 | Pac-Man 256 | 81 % | s 4–6, −0.14 | "NIVEL ???" → "256" gigante. |
-| Mario reloj | 73 % | s 4–6, −0.15 | Pantalla del juego y flecha al reloj. |
+| Mario reloj | 76 % | s 4–6, −0.15 | Pantalla del juego y flecha al reloj. |
 | Pac-Man fantasmas | 84 % | s 24–29, −0.18 | Creador + año al final. |
 | Mario cuaderno | 47 % | s 4–7, −0.40 | "Es 1985…". |
-| Bowser buey | 56 % | s 4–8, −0.42 | "Es 1985, y Miyamoto dibuja…". |
+| Bowser buey | 57 % | s 4–8, −0.42 | "Es 1985, y Miyamoto dibuja…". |
 | Doom traición | 43 % | s 4–6, −0.39 | "Es 1993." con mirilla sola. |
 | Zelda nombre | 35 % | s 4–6, −0.46 | "Mediados de los ochenta…". |
 | Tetris creador | 43 % | s 4–8, −0.60 | "Alexey Pajitnov… en Moscú". |
-| Pokémon ataque al revés | 46 % | s 4–7, −0.51 (37 personas) | "**Se llama Foco Energía**…". |
+| Pokémon ataque al revés | 47 % | s 4–7, −0.51 (37 personas) | "Se llama Foco Energía…". |
 
-**Lo que se repite (16 de 16 curvas):** la caída fuerte llega en el **s 4–8, cuando se va el texto del gancho**. Los **8** que ahí cambian a **contexto** (año, creador, consola **o el nombre del personaje/ataque con "Se llama…"**) caen en promedio **−0.44** y tienen **48 % visto** (sin contar Minecraft gripe, que es muy nuevo); los **5** que siguen con el **objeto del gancho cambiando** caen **−0.20** y tienen **86 % visto**. Nuevo hoy: **presentar el nombre ("Se llama Wailord", "Se llama Foco Energía") cuenta como contexto**: ballena pierde −0.42 aunque el dato del gancho (398 kg) siga en la ficha, porque la báscula grande se va y el 398 queda chico.
+**Lo que se repite:** en 19 de las 20 curvas de la tabla la caída fuerte empieza entre el s 4 y el s 6, cuando se va el texto del gancho (la excepción es Pac-Man fantasmas). Los **9** que ahí cambian a contexto caen en promedio **−0.44** y tienen **51 % visto**; los **6** que siguen con el objeto del gancho caen **−0.21** y tienen **81 %**. Pasa también en los mejores (BioShock y Creeper): la diferencia es que ellos dejan de perder gente en el s 10–11 y los flojos siguen bajando. Por eso Mario ladrillos, que sí cumplió el s 4–6, se queda en 53 %: después del bloque roto ya no vuelve a verse el juego.
 
-## Medidor de ritmo (61 .mp4)
+## Medidor de ritmo (63 .mp4)
 
-- **30 PASAN y 31 NO PASAN; los 19 últimos PASAN** (desde el 6 dic). Hoy los dos de la serie pasaron al 1.er render (15 y 16 cambios, hueco 4.2 y 3.6 s); Mario ladrillos y Zelda Kioto necesitaron 2.º render. Las 6 notas anotan el medidor.
-- Prueba de ritmo (73 Shorts con 48 h+): PASA 62.3 % visto (25) vs NO PASA 56.6 % (31) → 5.7 puntos; mismo motor desde el 29 nov: 61.5 % (14) vs 55.9 % (13) → 5.6 puntos. Por cambios: 10+ 62.1 %, 6–9 57.1 %, 0–5 55.2 % (6.9 puntos). En % que se queda, igual (44 % vs 43 %). **No llega a 10 puntos.** Ojo: los que PASAN traen menos subs (0.56 vs 1.13), pero es porque son los más recientes y el canal entero bajó en subs desde el 6 dic; no es efecto del ritmo.
+- **32 PASAN y 31 NO PASAN; los 21 últimos PASAN.** Yoshi (16 cambios, hueco 4.8 s) y Pikachu (**28 cambios, hueco 2.3 s: el ritmo más rápido del canal**) pasaron al 1.er render y las dos notas traen la salida del medidor.
+- Prueba de ritmo (76 Shorts con 48 h+): PASA 61.8 % visto (28) vs NO PASA 56.6 % (31) → 5.2 puntos; mismo motor: 60.8 % (17) vs 55.9 % (13). **No llega a 10 puntos.** Pikachu va a servir para ver si un ritmo mucho más rápido cambia algo.
 
 ## Shorts nuevos
 
-**Pokémon ballena (12 dic, 33.9 s).** Cuadro 0 bien ("POKÉMON: BALLENA DE 398 KG" completo, buen contraste) y la báscula sube 0 → 398 KG en el s 0–2 (bien). **Del s 2 al s 3.5 la imagen queda igual.** **Problema principal: s 4–8** (ver tabla): "WAILORD" + ficha, el objeto grande del gancho desaparece. El conteo "0 → 5 ADULTOS ≈ 400 KG" del s 14–17 está muy bien hecho (el número cambia frente a ti), pero al entrar deja **un resto del "398 KG" anterior** detrás de la etiqueta (s 14). En el s ~11 hay un **golpe de luz que lava todo el cuadro** (pantalla blanca-gris) y en "como un globo" (s ~25) la escena es **gris clara con la etiqueta diminuta "COMO UN GLOBO"**: el remate se lee mal. Likes: 0.5 por cada 100 vistas (el más bajo del canal) aunque 53 % se queda. Volumen −16.7 / −1.5 dB.
+**Yoshi (15 dic, 30.5 s).** Texto del gancho completo y con buen contraste; el fondo cambia a rojo en el s 1.6. **La X roja tapa la silla** en el cuadro 0 y en el cierre, y la silla es el tema del Short. s 3–5: dinosaurio quieto con "NO ES RUMOR" repitiendo la voz; la sorpresa (la grúa levanta al dinosaurio entero, s 5.5–7) es lo mejor del video y llega tarde. s 8: **la caja del subtítulo tapa la cara del plomero**. s ~17.5: **un "?" chico en un escenario vacío y "ES OTRA COSA" diminuto**. s ~23: el caparazón aparece muy claro, pero el letrero "ES SU CAPARAZÓN" toca las dos orillas. Bucle bien. Voz sin nombres difíciles; frases de 14 palabras o menos. Volumen −16.5 / −1.3 dB.
 
-**Minecraft zombis con gripe (12 dic, 29.9 s, prueba corta).** Gancho bien (termómetro entra en el s 1) pero **la misma imagen del s 1.5 al s 3.5**. Segunda sorpresa (araña → manguera) en el s 4–6, bien. **Problema: s 6–10 "DANIEL ROSENFELD" / "C418, EL COMPOSITOR"** con micrófono y teclado solos: ahí cae −0.38. Del s 10 al 20 casi no se ve el juego (pañuelos, taza, micrófono). Aun así va en 65 % visto y **2 subs** (provisional): el bucle corto funciona. Volumen −16.5 / −1.4.
-
-**Super Mario Bros. gente hecha ladrillo (13 dic, 35 s).** Cuadro 0 bien. **Del s 0 al s 3.5 casi la misma imagen** (solo zoom). En el s 5 el bloque se rompe (bien, sigue el objeto). **s 6.5–9: la misma etiqueta "¿TEORÍA DE FANS?" en dos tomas seguidas, con la mitad de arriba vacía** y ladrillos sueltos en el piso. El manual dibujado (s 10) y "PIEDRA" con figuras de píxeles se leen bien. Bucle bien. Volumen −16.5 / −1.4.
-
-**Zelda Breath of the Wild Kioto (13 dic, 31.5 s).** **Del s 1 al s 3.5 la misma imagen.** s 5–7 mapa ampliado borroso (ya anotado). **s 10–15: un edificio con "LA CIUDAD DE…" / "AQUÍ VIVE NINTENDO"** (contexto, sin juego) y el pin rojo del edificio queda detrás de la caja del subtítulo. El juego casi no aparece en todo el video. Arranque flojo: 844 vistas en ~26 h (Mario ladrillos 1,010 en ~31 h). Volumen −16.2 / −1.3.
-
-**Mario 3 Parte 1 (14 dic, 26.5 s, serie).** Chip **"PARTE 1/2" visible arriba a la derecha en todos los cuadros** y "PARTE 2 HOY →" al final (bien). Cuadro 0 bien ("MARIO 3 FUERA DEL ESCENARIO", el plomero de píxeles sobre el bloque blanco). El héroe se hunde en el bloque en el s 1–3 (cambia, bien) pero se ve **semitransparente, como un resto de transición**, en el s 2–3 y otra vez en el s ~15 ("Ahora caminas" detrás de la reja): a propósito ("detrás del decorado"), pero a tamaño de celular parece un error. El s 3–8 sigue con el héroe y el cuarto escondido (bien, regla 7). Se muestra el juego casi todo el video. Volumen −16.6 / −1.4.
-
-**Mario 3 Parte 2 (14 dic, 26.2 s, serie).** Chip **"PARTE 2/2" visible** en todos los cuadros (bien). El mejor s 3–8 de los nuevos: **la bota del gancho sigue en pantalla del s 0 al s 8** ("PINCHOS" → "SIN DAÑO"), igual que Mario 64. Del s 1 al s 3 casi la misma imagen. **s 10: "NIVEL 5-3" en una etiqueta diminuta** (el dato clave se lee mal); **s 15–20: la caja del subtítulo tapa los cuernos del enemigo y la parte de arriba de la bota**. Bucle bien (vuelve la bota sobre los pinchos y "NIVELES CON ZAPATO: 1"). Volumen −16.6 / −1.4.
+**Pikachu (15 dic, 34.7 s).** **El mejor gancho de los últimos días:** tres vitrinas en el cuadro 0, el rayo pega en la tercera (s 1), se rompe (s 2) y la silueta crece con relámpagos (s 3). La silueta sigue en pantalla hasta el s 7 (regla 7, bien) y el nombre llega en el s 12. Problemas: s 4–5 "NO ES UN RUMOR" repite la voz y **la caja del subtítulo tapa los cuernos**, que son el dato del gancho; s ~25 seis criaturas muy chicas en tres renglones; las formas 1 y 2 son criaturas genéricas azul y verde que no recuerdan a un ratón (ya lo corrige la regla 18 de Dany, escrita el mismo día). Bucle bien. Volumen −16.4 / −1.4 dB.
 
 ## Problemas que se repiten
 
-- **El gancho se congela del s ~1.5 al s 3.5 en los 6 nuevos:** algo pasa en el s 0–1.5 (báscula, termómetro, bloque, mapa, bota) y luego el texto y el objeto se quedan quietos hasta que entra la primera toma del cuerpo. El medidor no lo marca (el hueco es menor a 5.5 s), pero es justo antes de la caída del s 4–8.
-- **El s 4–8 con contexto:** ballena (nombre + ficha) y Minecraft gripe (creador) en los nuevos; bien hecho en Mario 3 Parte 1 y Parte 2, y Mario ladrillos.
-- **Etiqueta del dato diminuta o escena lavada:** ballena "COMO UN GLOBO" (s ~25), Parte 2 "NIVEL 5-3" (s 10). Resto de transición: ballena s 14 ("398 KG" detrás). Golpe de luz que lava todo: ballena s ~11.
-- **Subtítulo encima del objeto:** Parte 2 s 15–20 (enemigo y bota), Zelda Kioto s 10–15 (pin).
+- **La misma frase de arranque del cuerpo:** "No es un rumor / no es inventada / no es una teoría / no es un error" en 5 de los últimos 6 Shorts (Mario ladrillos, Zelda Kioto, Mario 3 Parte 1, Yoshi, Pikachu). No muestra nada nuevo y cae justo donde se va la gente. El guion de Sonic en la cola (16 dic) también la trae ("Y no es broma navideña").
+- **Letrero que repite la voz** en Yoshi y Pikachu: Dany ya puso la regla el 15 dic (checklist "Sin texto repetido").
+- **Subtítulo encima de la cabeza del dibujo:** Yoshi s 8, Pikachu s 5, Mario 3 Parte 2 s 15–20.
+- **Escena del giro vacía o diminuta:** Yoshi s 17.5, Pikachu s 25.
+
+## Ya corregido
+
+- El gancho ya no se congela del s 1.5 al s 3.5 (Pikachu, completo; Yoshi, a medias: cambia el color y la X, pero no el dibujo).
+- Sin golpes de luz, restos de números ni dibujos borrosos en los 2 nuevos. Volumen parejo. Nada se ve pixelado sin querer (pixel art a propósito: SNES y Game Boy).
 
 ## Qué tienen los mejores y les falta a los peores
 
-- Los 5 con más % visto (Space Invaders 128 %, BioShock 109 %, Creeper 97 %, Pac-Man fantasmas 84 %, Mario 64 84 %) muestran el juego o el número del gancho casi todo el video y en el s 4–8 siguen con ese mismo objeto.
-- Los 5 peores (Zelda nombre 35 %, bug con alas 39 %, Doom traición 43 %, Tetris creador 43 %, Los Sims 44 %) abren el cuerpo con año, creador o anécdota del estudio, y cambian a una escena sin juego.
-- Volumen: todos parejos (−16.2 a −16.7 dB de media, pico −1.3 a −1.5 dB); la música no tapa la voz. Ningún video se ve pixelado sin querer (el pixel art de Mario 3 y Mario ladrillos es a propósito, juegos de NES).
+- Los 5 con más % visto (Space Invaders 128 %, BioShock 109 %, Creeper 97 %, Pac-Man fantasmas 84 %, Mario 64 83 %) cuentan un secreto del propio juego, y los que tienen .mp4 muestran el juego o el número del gancho casi todo el video.
+- Los 5 peores (Zelda nombre 35 %, bug con alas 39 %, Doom traición 43 %, Tetris creador 43 %, Los Sims 44 %) son de origen, nombre o creador, salvo Doom, que abre con año.
 
-## Qué mejorar (resumen; va a "Calidad: corregir en los próximos Shorts" de la guía)
+## Qué mejorar (va a "Calidad: corregir en los próximos Shorts" de la guía)
 
-1. En el s 3–8 nada de contexto, **ni "Se llama…"**: el objeto grande del gancho sigue en pantalla (ballena: la báscula se fue; gripe: creador). Ejemplo a copiar: Mario 3 Parte 2 (la bota del s 0 al s 8).
-2. El gancho cambia otra vez en el s 2 y en el s 3 (los 6 nuevos se congelan del s 1.5 al 3.5).
-3. Nada borroso ni semitransparente que parezca error (Zelda Kioto mapa estirado; Mario 3 Parte 1 héroe fantasma).
-4. Muestra el juego en la mayoría de las tomas (Zelda Kioto edificio "AQUÍ VIVE NINTENDO"; Minecraft gripe s 10–20; Mario ladrillos s 6.5–9 con medio cuadro vacío).
-5. Dato legible y transiciones limpias: etiqueta grande en el remate (ballena "COMO UN GLOBO", Parte 2 "NIVEL 5-3"), sin golpes de luz que laven todo y sin restos del número anterior (ballena s 11 y s 14).
-6. La caja del subtítulo no tapa al objeto (Parte 2 s 15–20; Zelda Kioto pin).
+1. En el s 3–8 nada de contexto, tampoco el lugar (Zelda Kioto).
+2. No abrir siempre el cuerpo con "Y no es un rumor…": poner la prueba haciéndose.
+3. El subtítulo no tapa la cabeza ni el dato del dibujo.
+4. El objeto del secreto completo en el cuadro 0; la X o el sello, al lado.
+5. El giro llena la pantalla y ningún letrero toca las orillas.
+6. Frases de 14 palabras como máximo y nada semitransparente que parezca error.
