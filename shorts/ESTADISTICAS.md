@@ -631,3 +631,40 @@ Más subs: Creeper iba a ser un cerdo (6; 97 % vista media), Pac-Man (3; 84 %), 
 **Cambios aplicados:** GUIA-GANCHOS "Aprendizajes de mis propios videos": regla 8 nueva (Minecraft más, Zelda menos); Zelda sale de la lista de la regla 1; regla 7 suma "el lugar"; reglas 1–6 con números nuevos. Calidad: entran "no siempre 'Y no es un rumor…'", "el objeto del secreto completo en el cuadro 0" y "ningún letrero toca las orillas"; el subtítulo que tapa sube a punto propio; "el gancho no se congela", "borrosos" y "golpes de luz" pasan a "mantenlo". INSTRUCCIONES "Aprendizajes de estadísticas": números nuevos; regla 1 con Minecraft y Zelda; regla 7 con base 0.60; regla 10 pide la línea "Base:" (regla 18). Horas de las tareas sin cambios.
 
 **Próxima revisión:** primeros datos de Analytics de la serie de Mario 3 (subs, % visto, Parte 2 vs Parte 1; las dos son también prueba corta y la Parte 2 lleva cifra).
+
+## 2026-12-16 — Revisión automática (YouTube Analytics vía Zapier)
+
+**Fuentes:** YouTube Analytics API (`youtube_make_api_get_request`) por video (6 nov–15 dic; llega hasta el **14 dic**), por día, fuentes de tráfico, suscriptores por tipo de contenido y **4 curvas de retención** (Mario 3 Partes 1 y 2, nuevas; Mario ladrillos y Zelda Kioto, repetidas con un día más y sin cambio; 23 en total); Data API para vistas y likes (16 dic, ~18:45 ET). Medidor de ritmo sobre los 65 .mp4. Tablas: `shorts/METRICAS-POR-VIDEO.md`; calidad: `shorts/CALIDAD.md`.
+
+**Canal:**
+- Últimos 7 días con datos (8–14 dic): **17,516 vistas · 205 likes · 9 subs ganados · 2 perdidos** vs 1–7 dic: **21,200 vistas · 234 likes · 15 ganados · 5 perdidos** → **−17 % vistas, −12 % likes, −40 % subs ganados, neto +7 vs +10**. La semana anterior tenía a Mario 3 y Pac-Man 256. Días: 2,420 (8 dic) → 2,572 → 2,678 → 2,556 → 2,850 → 2,237 → **2,203 (14 dic, el más bajo desde el 3 dic)**.
+- **% que se queda:** 47.4 % en 8–14 dic vs 45.9 % la semana anterior; 45 % en 30 días (30,492 de 67,834).
+- **Suscriptores:** hoy 57. 30 días: 49 ganados y 15 perdidos (neto +34). 8–14 dic: 0.51 por cada 1,000 vistas (0.71 la semana anterior).
+- **De dónde llegan (30 días):** feed de Shorts 95 % (64,164), búsqueda 3 % (2,275), página del canal 750, otras 429, notificaciones 112, suscripciones 90.
+
+**Rankings (78 Shorts con 48 h+):**
+- Vistas: Mario 3 3,438 · Pac-Man 256 2,911 · Mario reloj 2,193 · GTA policías 1,727 · Mario bigote 1,684. Peores: Pokémon ataque al revés 136 · Assassin's Creed 291 · Metal Gear 452 · TLOU 487 · Los Sims 504.
+- Likes: Cleopatra 44 · RE4 41 · Mario reloj 37 · BioShock 34 · Mario 3 28. Por cada 100 vistas, peores: ballena 0.5 · Zelda nombre 0.6 · Pokémon número 1 0.7 · Pokémon ataque al revés 0.7 · Mario ladrillos 0.8.
+- % visto: Space Invaders 128 % · BioShock 109 % · Creeper 97 % · Pac-Man fantasmas 84 % · Mario 64 83 %. Peores: Zelda nombre 35 % · bug con alas 39 % · Doom traición 43 % · Tetris creador 43 % · Los Sims 44 %.
+- % que se queda: "November 10" 60 % · 23 personas 59 % · Mario cuaderno 58 % · Minecraft gripe 56 % · Fortnite zombis 55 %. Peores: Zelda nombre 23 % · Assassin's Creed 24 % · Metal Gear 25 % · Metroid 28 % · WoW 28 %.
+- Subs: Creeper 6 · Pac-Man fantasmas 3 · Eggman 3 · Minecraft biblioteca 3.
+- Entran a contar (1 día de Analytics): **Mario 3 Parte 1** (1,211 · 44 % se queda · 68 % visto · 0 subs) · **Mario 3 Parte 2** (1,138 · 42 % · 60 % · 1 sub).
+- Muy nuevos: **Pikachu 1,419 en ~26 h** · Yoshi 1,086 en ~31 h · Mario canción 1,262 en ~7 h · Sonic Santa 746 en ~2 h.
+
+**Hallazgos:**
+1. **La regla 7 se afina:** la caída del s 4–8 no es solo por dar contexto, también pasa cuando el objeto del gancho desaparece. Mario 3 Parte 1 no da año ni creador, pero cambia el bloque por un cuarto oscuro: −0.43. La Parte 2 deja la bota en pantalla: −0.32. Total: 10 que quitan el objeto −0.44 y 52 % visto; 7 que lo dejan −0.23 y 78 %.
+2. **Primera serie, sin ventaja por ahora:** 0.49 subs por cada 1,000 vistas vs 0.48 de los sueltos del 6–13 dic; la Parte 2 no supera a la Parte 1 (−6 % vistas). El 14 dic el canal ganó 1 y perdió 1. Son 2 partes y hacen falta 4: nada que proponer todavía.
+3. **Los suscriptores siguen a la baja aunque la gente se queda más:** los 19 Shorts del 6–14 dic traen 0.48 subs por cada 1,000 vistas y 1.14 likes por cada 100, contra 0.87 y 1.56 de los 59 anteriores. No hay un grupo que lo explique.
+4. **Ritmo:** PASA 61.8 % vs NO PASA 56.6 % (5.2 pts, 30 vs 31); mismo motor 60.9 % (19) vs 56.0 % (13). 15+ cambios: 69 % vs 57 %, pero sin Space Invaders es 63 % vs 57 %: no es regla. En subs los que PASAN van abajo (0.58 vs 1.31 con el mismo motor), mezclado con la fecha: no se puede concluir.
+5. **Títulos con cifra:** 9 vs 69 → −2 % vistas, 59 % vs 60 % visto, −16 % subs. Sin diferencia clara.
+6. **Duración corta:** 3 Shorts, 64 % visto, 47 % se queda, 1.00 subs vs 60 %, 44 %, 0.91. Falta muestra.
+7. Se confirman las reglas 1–6: franquicia conocida 1,327 vistas vs nicho 688; 70 %+ visto → 1.73 subs vs 0.78; "iba a ser otra cosa" 1.40 vs 0.84; "error que se volvió genial" 0.14; nombres/creadores 42 % visto; "secreto de diseño" 1.20 vs 0.84. (Hoy se recontó la lista de franquicias: 45 en vez de 48, porque ya no entran Tetris, Crash, Street Fighter ni Doom.)
+8. Hora: antes de las 14:00 1,258 vs 1,121 vistas; 60 % visto las dos. Sin cambio en las tareas.
+9. **Calidad:** Sonic Santa habla de zapatos que no se ven en el gancho; subtítulos que tapan el dibujo en los dos Shorts de hoy; "Super Mario Land / 2" partido en dos subtítulos. Bien: Mario canción mantiene el control del s 0 al s 7.
+10. **Proceso:** los 2 Shorts salieron a la hora (11:30 y 16:24) por Zapier, medidor en PASA al 1.er render (Mario canción volvió a renderizar para corregir dos escenas); notas completas, con "Base:".
+
+**¿Mejoró lo del 15 dic?** A medias. Letrero que no repite la voz: corregido en los dos. "Y no es un rumor": Mario canción ya no; Sonic Santa usa una variante. Objeto del secreto en el cuadro 0: Mario canción sí, Sonic Santa no. Subtítulo que tapa: sigue. Los números de estos cambios empiezan a verse el 17–18 dic.
+
+**Cambios aplicados:** GUIA-GANCHOS "Aprendizajes de mis propios videos": regla 7 ampliada (el objeto no sale de pantalla); reglas 1–6 y 8 con números nuevos; pruebas al día. Calidad: entran "personaje y objeto en el cuadro 0" y "no partas el nombre del juego"; sale "nada semitransparente" como punto propio (queda en el 1). INSTRUCCIONES: números nuevos. Horas de las tareas sin cambios.
+
+**Próxima revisión:** Yoshi y Pikachu con 48 h (¿se nota el gancho que no se congela y "no es un rumor"?).
