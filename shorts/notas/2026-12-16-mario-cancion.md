@@ -33,4 +33,4 @@ Video largo:
 
 Video relacionado (para Dany): Super Mario Bros. 3 nunca pasó de verdad 🎭 (https://www.youtube.com/watch?v=1usI0dUppgc).
 
-Subida: pendiente
+Subido con Zapier (youtube_upload_video) el 2026-12-16 10:30 CST (16:30 UTC, 11:30 America/New_York): ID `MZY5lFQQFAY` · https://www.youtube.com/watch?v=MZY5lFQQFAY (público, Educación). Metricool no se usó.
