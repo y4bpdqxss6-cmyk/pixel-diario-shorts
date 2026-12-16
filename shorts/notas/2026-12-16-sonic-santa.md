@@ -33,4 +33,4 @@ Video largo:
 
 Video relacionado (para Dany): Eggman casi fue el héroe de Sonic 🥚 (https://www.youtube.com/watch?v=qo3JlJpgqNQ).
 
-Subida: pendiente.
+Subido con Zapier (youtube_upload_video) el 2026-12-16 15:24 CST (21:24 UTC, 16:24 America/New_York): ID `eQ155p5r07s` · https://www.youtube.com/watch?v=eQ155p5r07s (público, Educación). Metricool no se usó.
