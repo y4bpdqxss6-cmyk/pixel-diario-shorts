@@ -34,3 +34,5 @@ Video largo:
 - **Grupo:** PC / Minecraft
 
 Video relacionado (para Dany): Minecraft escribe MAL su nombre ✏️ (Parte 1) (https://www.youtube.com/watch?v=6etRkVgnrDI). Cambiar también el de la Parte 1 para que apunte a esta.
+
+Subido con Zapier (youtube_upload_video) el 2026-12-17 15:37 CST (21:37 UTC, 16:37 America/New_York): ID `vbbulIX64gU` · https://www.youtube.com/watch?v=vbbulIX64gU (público, Educación). Metricool no se usó.
