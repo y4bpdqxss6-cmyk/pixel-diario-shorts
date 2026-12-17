@@ -102,6 +102,14 @@ Referencia actual (Tetris espacio, 12-05, motor de hoy): degradados, brillos y m
 - **Zapato:** la persona quedaba tapada hasta los ojos, con los brazos y el overol saliendo por fuera de la bota.
 - De fuera: [Pikuma: how to make PS1 graphics](https://pikuma.com/blog/how-to-make-ps1-graphics) (leída con un resumen automático) describe caras planas o con color por vértice, tramado, baja resolución y mallas de pocos polígonos; la niebla y los 20 cuadros por segundo vienen de la regla de Dany, no de esa página. De los subtítulos y del estilo de otros canales no encontré descripciones útiles, y no puedo ver sus videos cuadro por cuadro desde aquí.
 
+## Evidencia 2026-12-17
+
+- Métricas al 16 dic: 3 mejores con .mp4 = Space Invaders (128 %), fantasmas de Pac-Man (84 %) y Mario 64 (83 %); 3 peores = Zelda nombre (35 %), Doom traición (43 %), Tetris creador (43 %). Son los mismos de las revisiones pasadas. Hoy volví a ver en hoja de cuadros chicos (no a tamaño completo) Mario 64, Pac-Man 256, Mario reloj, Zelda nombre, Doom y Los Sims, y revisé los dos Shorts nuevos: Sonic Santa (16 dic) y Minecraft nombre mal (17 dic).
+- **Problema más repetido: el subtítulo tapa la parte de arriba del dibujo.** CALIDAD.md lo cuenta en 5 de los últimos 6 Shorts (Sonic s 5, 15 y 20; Mario canción s 20 y 22; Pikachu s 5; Yoshi s 8). En el motor de ayer: la bola y la punta del gorro (Sonic s 5), la consola y el cronómetro (Mario canción s 9.6 y 12).
+- **Manchas grises sobre fondos claros:** en Mario reloj (s 20, fondo amarillo) y Mario 64 (s 10, fondo crema) aparecen sombras con forma rara que no son de nada. Las hacía nuestra "luz única" (`VOLUMEN`) al confundir un fondo claro con una figura.
+- Retención: casi todas las curvas caen fuerte del s 4 al 8; los 7 Shorts que dejan en pantalla el objeto del gancho caen −0.23 y los 10 que lo quitan, −0.44 (CALIDAD.md). Es del guion, no del motor.
+- De otros canales: otra vez no pude ver sus videos; la búsqueda solo dio listas de canales y guías de zona segura para video vertical (leí títulos, no las guías completas).
+
 ## Qué sirve
 
 1. **Un objeto protagonista grande** (40-80 % del ancho) o un patrón que llene el ancho de borde a borde. (Space Invaders 128 %, Donkey Kong 74 % vs Zelda 35 %, Tetris creador 43 %.)
@@ -306,6 +314,25 @@ Referencia actual (Tetris espacio, 12-05, motor de hoy): degradados, brillos y m
 
 **Prueba de todo junto (15 dic, noche):** guion original de Pikachu y el mismo con ratones, 34.7 s como el anterior, sin errores, cuadro 0 del guion original igual, medidor PASA en todos (28 cambios antes, 27 y 26 ahora; hueco máximo 2.3 → 2.8 s, porque los letreros repetidos contaban como cambio). Comparación en `shorts/ilustracion/2026-12-15-noche/`.
 
+### 2026-12-17 — el dibujo ya no queda tapado por los subtítulos (`AIRE`, automático) ✅ guardado
+- **Qué:** antes de dibujar una escena, el motor la ensaya cuadro por cuadro, mide hasta dónde llega cada figura del motor ya quieta y, si se mete bajo los subtítulos, encoge toda la toma lo justo desde el suelo (7-30 %). Tamaño fijo en toda la toma; no toca el gancho, los letreros, el fondo, Glitch ni la mascota.
+- **Prueba:** Sonic Santa y Minecraft nombre mal completos, y ensayo sin errores en 8 Shorts más (11-16 dic).
+- **Intentos:** medía también los copos de nieve del gorro y encogía de más (ahora solo cuenta lo unido al cuerpo). **Le falta:** objetos dibujados a mano en el guion y zooms con `F.cam`.
+
+### 2026-12-17 — sin manchas fantasma en fondos claros (`VOLUMEN`) ✅ guardado
+- **Qué:** la sombra solo cae sobre algo más oscuro que la figura que la hace, y la luz de contorno solo sale en bordes de verdad.
+
+### 2026-12-17 — poner de cabeza y patas que caminan (`de_cabeza()`, `animal(camina=1)`) ✅ guardado
+- **Qué:** voltereta con salto, caída con aplaste y pataleo. Sirve con animales, personas y criaturas, en liso, píxeles (los sprites no podían voltearse) y polígonos.
+
+### 2026-12-17 — 6 animales, 2 personas y 3 objetos para "Minecraft voltea a quien se llame así" ✅ guardado
+- **Qué:** vaca, gallina, lobo, araña, calamar y conejo (temas de Minecraft y sonidos de cueva); `persona()` zombi y programador con gestos `zombi` y `teclea`; `etiqueta()`, `escritorio()` y `chat()`. Todo genérico: nada cuadrado ni con los colores del juego.
+- **Intento:** el resplandor de la etiqueta deslavaba las letras (bajado a la mitad) y la "D" amarilla se perdía sobre el papel claro (ahora roja).
+
+### 2026-12-17 — 4 escenarios nuevos (`espacio`, `submarino`, `castillo`, `arcade`) ✅ guardado
+- **Qué:** con paralaje y suelo propio, en los tres estilos (en polígonos salen como montañas o edificios simples).
+- **Intento:** el resplandor de las antorchas y del neón pintaba de naranja y blanco a los personajes de enfrente; ahora va en la pared, detrás de ellos.
+
 ## Referencias que manda Dany
 
 ### 2026-12-05 · @CeseLabs, "por esto te acorralan los fantasmas de pacman" (~2 mil likes)
@@ -332,9 +359,11 @@ Enlace: https://youtube.com/shorts/Y0j5ivGCaBk · Captura: `shorts/ilustracion/r
 
 **~~PRIORIDAD 1 (Dany, 12 dic): diseño de criaturas mucho mejor~~:** hecha completa el 15 dic (10 animales, criaturas con brazos, patas, accesorios y gestos). La regla de dibujar siempre el ser real, nunca el personaje, sigue en la guía (regla 7).
 
+0b. **`AIRE` para lo dibujado a mano:** medir también figuras hechas en el guion y zooms con `F.cam` (Pikachu s 5).
+0c. **Más animales que caminan:** ratón, zorro, gato, perro y ardilla todavía no mueven las patas con `camina=1`.
 1. **Paletas listas** (`PALETA["espacio"]`, `["retro"]`, `["misterio"]`…) con fondo oscuro + 2 acentos saturados.
 2. **Objetos 3/4 con cara superior y lateral** (perspectiva, punto 4 del pedido general): cajas, edificios, consola, cofre.
-   **Más escenarios:** castillo por dentro, espacio, bajo el agua, sala de juegos (arcade).
+   ~~Más escenarios: castillo por dentro, espacio, bajo el agua, arcade~~ (17 dic). Faltan sus versiones propias en polígonos.
 3. **Mascota que mira al objeto de la escena:** hoy los ojos van a la derecha y regresan; se podría apuntar a lo más brillante del cuadro. También un gesto nuevo "pensando" (mano en la barbilla).
 4. **Figuras oscuras sobre fondo claro:** `VOLUMEN` solo da volumen a lo que es más claro que su alrededor. Si aparece, probar la versión inversa.
 5. **Acelerar el render** (+~40 % desde el 8 dic): calcular `FONDO_LLENO` y `VOLUMEN` juntos a media resolución.
