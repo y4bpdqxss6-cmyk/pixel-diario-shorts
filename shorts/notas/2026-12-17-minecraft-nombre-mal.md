@@ -34,4 +34,4 @@ Video largo:
 
 Video relacionado (para Dany): Minecraft borra a alguien que nunca existió 👻 (https://www.youtube.com/watch?v=2FXdm96dPas). Cuando salga la Parte 2 en la noche, cambiar el de este Short para que apunte a la Parte 2.
 
-Subida: pendiente.
+Subido con Zapier (youtube_upload_video) el 2026-12-17 10:31 CST (16:31 UTC, 11:31 America/New_York): ID `6etRkVgnrDI` · https://www.youtube.com/watch?v=6etRkVgnrDI (público, Educación). Metricool no se usó.
