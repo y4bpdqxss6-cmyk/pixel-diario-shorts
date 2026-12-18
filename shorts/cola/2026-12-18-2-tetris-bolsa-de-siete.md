@@ -27,7 +27,7 @@ Prueba corta: sí (18 dic es par: 25-30 s, 70-80 palabras).
 **Final en bucle:** la última frase repite el gancho y vuelve la bolsa sacudiéndose.
 **Comentario fijado:** "¿Cuál pieza odias más: la S o la Z? 👇"
 
-Base: no hay personajes; jugador → `persona()` civil. Piezas → figuras de cubos con colores propios. Bolsa → dibujada a mano (no hay en el motor): tela con contorno, volumen y cordón.
+Base: no hay personajes; jugador → `persona()` civil. Piezas → figuras de cubos con colores propios. Bolsa, piezas, torre y dado → ya están en el motor desde el 18 dic: `bolsa()`, `pieza()`, `torre()`, `dado()` y `arco()` (regla 7 de "Estilo de ilustración"); no los dibujes a mano.
 
 ## Checklist
 - [x] "Tetris" es la primera palabra; un solo dato (la bolsa de siete). Título 36 caracteres, afirmación, una palabra en mayúsculas.

@@ -110,6 +110,14 @@ Referencia actual (Tetris espacio, 12-05, motor de hoy): degradados, brillos y m
 - Retención: casi todas las curvas caen fuerte del s 4 al 8; los 7 Shorts que dejan en pantalla el objeto del gancho caen −0.23 y los 10 que lo quitan, −0.44 (CALIDAD.md). Es del guion, no del motor.
 - De otros canales: otra vez no pude ver sus videos; la búsqueda solo dio listas de canales y guías de zona segura para video vertical (leí títulos, no las guías completas).
 
+## Evidencia 2026-12-18
+
+- Métricas al 17 dic: 3 mejores con .mp4 = Space Invaders (128 %), fantasmas de Pac-Man (84 %) y Mario 64 (83 %); 3 peores = Zelda nombre (35 %), Doom traición (43 %) y Tetris creador (43 %). Los revisé (s 0, 2, 5, 10, 15, 20, 25 y último) en hojas de cuadros reducidos, no a tamaño completo, junto con Ms. Pac-Man (18 dic).
+- **Los dos que se quedan con un solo mundo en pantalla retienen mejor:** Los fantasmas dejan el mismo tablero de principio a fin y Space Invaders, los mismos marcianos en casi todas las tomas. Zelda y Tetris creador cambian de objeto chico en cada toma sobre el mismo fondo vacío. Son pocos videos y de temas distintos: es una pista.
+- **Nuestros Shorts viejos de los temas que vienen se veían pobres:** en Tetris creador las personas son monigotes lisos y las piezas miden ~100 px; en GTA policías (21 nov) los coches son rectángulos de ~50 px vistos desde arriba. El guion de Tetris de hoy pide una bolsa y siete piezas, y del 19 al 25 hay un Short diario de GTA VI: no había ni un coche en el motor.
+- Ms. Pac-Man (píxeles): se ve limpio y grande; la parte de arriba queda vacía en las tomas sin letrero (s 25 y último).
+- De otros canales: no puedo ver sus videos cuadro por cuadro. Leí Pixune (una sola luz, borde nítido cerca y suave lejos, menos contraste y tonos más fríos a lo lejos, capas con paralaje), que es lo que usan los escenarios nuevos.
+
 ## Qué sirve
 
 1. **Un objeto protagonista grande** (40-80 % del ancho) o un patrón que llene el ancho de borde a borde. (Space Invaders 128 %, Donkey Kong 74 % vs Zelda 35 %, Tetris creador 43 %.)
@@ -333,6 +341,28 @@ Referencia actual (Tetris espacio, 12-05, motor de hoy): degradados, brillos y m
 - **Qué:** con paralaje y suelo propio, en los tres estilos (en polígonos salen como montañas o edificios simples).
 - **Intento:** el resplandor de las antorchas y del neón pintaba de naranja y blanco a los personajes de enfrente; ahora va en la pared, detrás de ellos.
 
+### 2026-12-18 — piezas, bolsa, torre y dado en 3D (`pieza()`, `bolsa()`, `torre()`, `dado()`, `arco()`) ✅ guardado
+- **Qué:** cubos con cara de frente, de arriba y de lado (primer paso de la perspectiva 3/4); bolsa de tela con pliegues, cordón y boca abierta que se sacude, se vacía y deja ver lo de adentro; montón de cubos con hueco que se borra; dado con círculo de prohibido. Colores propios, distintos a los del juego, sin marco ni logo.
+- **Por qué:** el guion de esta noche (Tetris) las pide y se iban a dibujar a mano.
+
+### 2026-12-18 — vehículos (`coche()`, `helicoptero()`, `lancha()`) ✅ guardado
+- **Qué:** 4 coches genéricos (deportivo descapotable, sedán, patrulla, camioneta) con llantas que giran, suspensión, faros, sirena, frenado con humo y personas sentadas adentro; helicóptero con reflector; lancha que salta y deja espuma. Sin marcas ni modelos reales.
+- **Por qué:** semana de GTA VI (regla 19 de CLAUDE.md).
+- **Intentos:** (1) los pasajeros quedaban hundidos y se les veían los zapatos por debajo del coche; (2) el poste de la puerta partía la cara del conductor; (3) en píxeles salían como manchas: ahora se pixelan junto con el coche.
+
+### 2026-12-18 — playa, autopista y mar en `escenario()` ✅ guardado
+- **Qué:** ciudad tropical inventada: atardecer, hoteles con neón, palmeras que se mecen, mar que brilla. La autopista corre con `x=700*lt`.
+- **Intento:** las primeras palmeras tenían hojas en pico, como arcos; ahora son hojas en arco con flecos. **Le falta:** en polígonos salen como edificios simples, sin palmeras ni mar.
+
+### 2026-12-18 — 4 personas, 3 animales y más animales que caminan ✅ guardado
+- **Qué:** policía, ladrón, ladrona y turista; gestos `maneja` y `corre`; cocodrilo, flamenco (descansa en una pata) y tiburón. Ratón, ardilla, zorro, gato y perro ya levantan los pies con `camina=1` (pendiente 0c).
+- **Intento:** girar las patas de los animales de frente las cruzaba; ahora levantan un pie y luego el otro.
+
+### 2026-12-18 — celular, billetes y 4 sonidos ✅ guardado
+- **Qué:** `celular()` (con pantalla propia), `billetes()`, costal de dinero (`bolsa(icono="$")`) y los sonidos `sirena`, `acelera`, `derrape`, `caja`, generados por el motor.
+
+**Prueba de todo junto (18 dic):** Ms. Pac-Man (el Short más reciente) completo con el motor de ayer y el de hoy: **video y audio idénticos** (MD5 de las dos pistas igual), 28,1 s, medidor PASA en los dos (28 cambios, hueco 2,4 s). Los 16 cuadros de prueba de Minecraft Parte 2 salen iguales. O sea: los guiones viejos no cambian; lo nuevo se ve al usar las funciones nuevas. Demostración nueva de 16,5 s (`guion-prueba-tetris-gta.py`) sin errores, -16,5 dB y pico -1,5 dB; también en píxeles y en polígonos (cuadros sueltos). **Ojo:** esa demostración NO PASA el medidor de ritmo (2 cambios, hueco 6,8 s): los fondos que corren y las llantas que giran no cuentan como "algo nuevo", así que cada toma de persecución necesita algo que entre cada 2-4 s. No hay "antes" con el motor viejo (no sabía dibujar estas cosas): el ANTES de la vista previa son nuestros Shorts de Tetris (5 dic) y GTA (21 nov). Todo en `ilustracion/2026-12-18/`.
+
 ## Referencias que manda Dany
 
 ### 2026-12-05 · @CeseLabs, "por esto te acorralan los fantasmas de pacman" (~2 mil likes)
@@ -360,16 +390,18 @@ Enlace: https://youtube.com/shorts/Y0j5ivGCaBk · Captura: `shorts/ilustracion/r
 **~~PRIORIDAD 1 (Dany, 12 dic): diseño de criaturas mucho mejor~~:** hecha completa el 15 dic (10 animales, criaturas con brazos, patas, accesorios y gestos). La regla de dibujar siempre el ser real, nunca el personaje, sigue en la guía (regla 7).
 
 0b. **`AIRE` para lo dibujado a mano:** medir también figuras hechas en el guion y zooms con `F.cam` (Pikachu s 5).
-0c. **Más animales que caminan:** ratón, zorro, gato, perro y ardilla todavía no mueven las patas con `camina=1`.
+0c. **Semana de GTA VI, segunda tanda** (19-25 dic): moto, taxi, pantera o perro que rescata, tienda de conveniencia, mapa grande, maletín, cámara de seguridad, estadio/cancha.
+0d. **Subtítulo pegado:** cuando la palabra clave aparece, su "salto" se come el espacio con la palabra de al lado durante ~0.1 s ("ciudadtropical"). No lo toqué porque la tarea pide no cambiar los subtítulos; se arregla limitando el salto a 8 px por lado.
+0e. **Playa, autopista y mar en polígonos** con palmeras y agua de verdad.
 1. **Paletas listas** (`PALETA["espacio"]`, `["retro"]`, `["misterio"]`…) con fondo oscuro + 2 acentos saturados.
-2. **Objetos 3/4 con cara superior y lateral** (perspectiva, punto 4 del pedido general): cajas, edificios, consola, cofre.
+2. **Objetos 3/4 con cara superior y lateral** (perspectiva, punto 4 del pedido general): cajas, edificios, consola, cofre. (18 dic: hecho en piezas, torre y dado.)
    ~~Más escenarios: castillo por dentro, espacio, bajo el agua, arcade~~ (17 dic). Faltan sus versiones propias en polígonos.
 3. **Mascota que mira al objeto de la escena:** hoy los ojos van a la derecha y regresan; se podría apuntar a lo más brillante del cuadro. También un gesto nuevo "pensando" (mano en la barbilla).
 4. **Figuras oscuras sobre fondo claro:** `VOLUMEN` solo da volumen a lo que es más claro que su alrededor. Si aparece, probar la versión inversa.
 5. **Acelerar el render** (+~40 % desde el 8 dic): calcular `FONDO_LLENO` y `VOLUMEN` juntos a media resolución.
 6. **Segunda tanda de objetos listos** (consola portátil y cronómetro, hechos el 15 dic): espada y escudo genéricos, frasco, cuaderno (los que siguen saliendo planos a mano: cronómetro y frasco de Mario 64, consola portátil de Foco Energía, cuaderno de Bowser buey).
 7. **Revisar que los guiones nuevos usen los objetos del motor** (regla 7 de la guía) y anotar si alguno sigue dibujando a mano un cartucho o una consola.
-8. **Más objetos para los temas pendientes** (temas.md; para los 4 temas "pendiente" de secretos de juegos: red de atrapar genérica para "apretar B" (nunca una esfera de captura de un juego), piezas de bloques para Tetris 7-bag, elevador genérico, cofre de premios gacha): cartas/naipes genéricos (Nintendo 1889), placa de circuito y chip (2038, Wi-Fi, Apolo 11), edificio de oficinas genérico (Zelda Kioto, "aquí vive Nintendo"), regla de medir, mapa de fantasía genérico.
+8. **Más objetos para los temas pendientes** (temas.md; para los 4 temas "pendiente" de secretos de juegos: red de atrapar genérica para "apretar B" (nunca una esfera de captura de un juego), elevador genérico, cofre de premios gacha): cartas/naipes genéricos (Nintendo 1889), placa de circuito y chip (2038, Wi-Fi, Apolo 11), edificio de oficinas genérico (Zelda Kioto, "aquí vive Nintendo"), regla de medir, mapa de fantasía genérico.
 9. **Personas en RETRO:** caras dibujadas a la medida del píxel (ojos de 2×2) para que a `tam` < 400 no se pierdan.
 10. ~~Pixel art limpio, criaturas con gestos, sprites de animales, escenarios, árbol/roca, objetos de Pikachu, desarma, sonidos~~ (15 dic), ~~Cámara viva, cámara con revelación, entradas animadas, dragón/serpiente/abeja, bota/pinchos/planta~~ (14 dic; terminan la PRIORIDAD de animación A-B-C), ~~Glitch~~, ~~modo RETRO~~, ~~personas por oficio~~, ~~reloj de arena, templo, pin~~ (13 dic), ~~Suelo visible en fondos de color~~ (12 dic, `SUELO`), ~~Objetos listos con acabado~~ (11 dic: cartucho, consola, moneda, cofre, trofeo), ~~Criatura original con volumen~~ (10 dic, `criatura()`), ~~más vida en la mascota~~ (9 dic, `VIDA`), ~~luz de contorno~~ y ~~sombra para asentar objetos~~ (8 dic, `VOLUMEN`), ~~fondo de pantalla llena automático~~ (7 dic), ~~capa de primer plano con paralaje~~ y ~~transición con empuje de cámara~~ (6 dic): hechas.
 
@@ -400,3 +432,5 @@ Enlace: https://youtube.com/shorts/Y0j5ivGCaBk · Captura: `shorts/ilustracion/r
 - Personajes chibi (13 dic, solo títulos y resúmenes): [Clip Studio Tips: General guide to drawing chibis](https://tips.clip-studio.com/en-us/articles/4863), [Chibi: Simplify and Adorable](https://tips.clip-studio.com/en-us/articles/4973), [Tuts+: How to draw a chibi](https://design.tutsplus.com/tutorials/how-to-draw-a-chibi--cms-30282).
 - Pixel art y animales en píxeles (15 dic, solo títulos y enlaces de la búsqueda; no leí las guías): [Lospec: outlines using color](https://lospec.com/articles/pixel-art-outlines-part-2-using-color), [SLYNYRD Pixelblog 36: 8-bit adventure](https://www.slynyrd.com/blog/2022/1/25/pixelblog-36-8-bit-adventure), [ModDB: eight ways to improve your pixel art characters](https://www.moddb.com/games/innkeep/tutorials/eight-ways-to-improve-your-pixel-art-characters). Las decisiones de hoy salen de comparar nuestros propios cuadros.
 - Búsqueda sobre el estilo de canales de Shorts animados en español (15 dic): otra vez sin descripciones útiles (generadores con IA y cursos).
+- [Pixune: 2D con aspecto 3D](https://pixune.com/blog/how-to-make-2d-art-look-3d/) (18 dic, leída con un resumen automático): nitidez y contraste cerca, tonos suaves lejos. La página de BINUS sobre fondos salió vacía.
+- [WLOS: GTA VI regresa a Vice City, inspirada en Florida](https://wlos.com/news/offbeat/rockstar-games-grand-theft-auto-vi-brings-series-back-florida-inspired-vice-city-leonida-everglades-miami-florida-keys-wetland-video-game-xbox-playstation-jason-duval-lucia-caminos) (18 dic, solo el título): de ahí la costa tropical genérica.
