@@ -33,4 +33,4 @@ Video largo:
 
 Video relacionado (para Dany): Pac-Man tiene un nivel que no se puede pasar 👾 (https://www.youtube.com/watch?v=ffbuyhMXIOk)
 
-Subido con Zapier: pendiente
+Subido con Zapier (youtube_upload_video) el 2026-12-18 10:37 CST (16:37 UTC, 11:37 America/New_York): ID `FkPSWfIDvBk` · https://www.youtube.com/watch?v=FkPSWfIDvBk (público, Educación). Metricool no se usó.
