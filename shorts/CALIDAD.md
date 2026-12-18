@@ -1,80 +1,80 @@
 # Calidad de los Shorts — Pixel Diario
 
-Revisión: **2026-12-17** (analista automático). Ritmo medido con `shorts/medir_ritmo.sh` en los 67 .mp4 de `shorts/` (tabla en `METRICAS-POR-VIDEO.md`). Cuadros de los dos Minecraft (17 dic) en los s 0, 1, 2, 3, 4, 5, 6.5, 8, 10, 12, 15, 17, 20, 22, 25 y el último, más otros 5–8 cada uno; de Yoshi y Pikachu, su caída más fuerte (s 4–8) y, en Pikachu, también el s 20–23 y el final. Todos a un tercio o la mitad de su tamaño, en tiras. Volumen con `volumedetect`; duración con `ffprobe`. Curvas de retención de YouTube Analytics: 4 hoy (25 en total).
+Revisión: **2026-12-18** (analista automático). Ritmo medido con `shorts/medir_ritmo.sh` en los 69 .mp4 de `shorts/` (tabla en `METRICAS-POR-VIDEO.md`). Cuadros de Ms. Pac-Man y Tetris (18 dic) en los s 0, 1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 18, 20, 22, 25 y el último, más otros 8 cada uno; de Mario canción y Sonic Santa, su caída más fuerte (s 4–8), el tramo s 8–25 y el final. Todos reducidos (un cuarto a un tercio de su tamaño), en tiras. Volumen con `volumedetect`; duración con `ffprobe`. 25 curvas de retención leídas hoy.
 
-Revisados hoy: los **2 Shorts publicados desde la revisión anterior** (Minecraft Parte 1, 17 dic 11:32; Parte 2, 16:37), los **2 que entran a contar** (Yoshi y Pikachu) y, en cuadros chicos de repaso (s 0, 2, 5, 8, 15, 25), los 3 mejores y 3 peores por % visto que tienen .mp4: Space Invaders, Pac-Man fantasmas, Mario 64 / Zelda nombre, Doom traición, Tetris creador. BioShock, Creeper y bug con alas no tienen .mp4.
+Revisados hoy: los **2 Shorts publicados desde la revisión anterior** (Ms. Pac-Man, 11:38; Tetris bolsa, 16:26), los **2 que entran a contar** (Mario canción y Sonic Santa) y, en cuadros chicos de repaso (s 0, 2, 5, 8, 15, 25), los mejores y peores por % visto que tienen .mp4: Space Invaders, Pac-Man fantasmas y Mario 64 / Zelda nombre, Doom traición y Tetris creador. BioShock, Creeper y bug con alas no tienen .mp4.
 
-## Dónde se va la gente (curvas de retención, 25 Shorts)
+## Dónde se va la gente (25 curvas, todas medidas igual)
 
-Caída = cuánto baja la curva en el tramo, en veces la audiencia inicial. "Se va" = esa caída como parte de los que seguían viendo al empezar el tramo.
+**Corrección:** hasta ayer la caída de cada Short se medía con ventanas distintas (2, 3 o 4 s) y se comparaban entre sí. Hoy se midieron todos en los mismos dos tramos: de los que seguían viendo al empezar el tramo, qué parte se fue. El resultado de la regla 7 no cambia. Ordenados por el s 8–16:
 
-| Short | % visto | Caída más fuerte (después del s 3) | Qué pasa en pantalla y en la voz justo ahí |
-|---|---|---|---|
-| **Yoshi (nuevo)** | 56 % | s 4–8, **−0.44** (se va 40 %) | "Y no es un rumor: lo dijo Nintendo en una entrevista oficial". La silla sigue ahí, pero **el dinosaurio está quieto** con "NO ES RUMOR" y "LO DIJO NINTENDO"; la grúa entra hasta el s 6. En el s 7.5 queda la silla sola. |
-| **Pikachu (nuevo)** | 65 % | s 4–8, **−0.34** (se va 30 %) | Mismo "no es un rumor", pero la silueta crece (s 5) y le caen rayos (s 6.5). Después casi plana del s 8 al s 20 (0.77 → 0.58). Segunda bajada en el s 20–23 (0.58 → 0.51): el cartucho lleno y 9 criaturas chicas en tres filas. |
-| Mario 3 Parte 1 | 67 % | s 4–8, −0.43 (se va 37 %) | El bloque blanco del gancho desaparece y queda un cuarto casi negro. |
-| Mario 3 Parte 2 | 58 % | s 4–8, −0.34 (se va 31 %) | La bota sigue en los pinchos, pero sigue bajando hasta el s 16 (cómo quitársela al enemigo). |
-| Zelda Kioto | 52 % | s 4–8, −0.44 (se va 40 %) | "Es Kioto, en Japón": mapa estirado y edificio. |
-| Mario ladrillos | 53 % | s 4–8, −0.28 (se va 26 %) | El bloque se rompe (bien); después ya no vuelve a verse el juego. |
-| Minecraft gripe | 65 % | s 6–10, −0.37 | "Daniel Rosenfeld, el compositor del juego". |
-| BioShock | 109 % | s 4–8, −0.37 | Sin .mp4. Desde el s 10 casi no baja. |
-| Creeper | 97 % | s 4–8, −0.39 | Sin .mp4. Desde el s 11 la curva queda plana. |
-| Bug con alas | 39 % | s 4–8, −0.51 | Sin .mp4. En el s 10 ya queda 0.47. |
-| Pokémon ballena | 53 % | s 4–8, −0.42 | "Se llama Wailord" + ficha; la báscula se va. |
-| Zelda Ocarina | 58 % | s 4–8, −0.47 | "Nintendo armaba su primer Zelda en 3D". |
-| Mario 64 | 83 % | s 5–7, −0.22 | ★70 del gancho en el letrero del juego. |
-| Mario 3 | 63 % | s 4–7, −0.25 | Sigue el teatro del gancho. |
-| Space Invaders | 128 % | s 4–6, −0.22 | Sigue el juego; el número cuenta. |
-| Pac-Man 256 | 81 % | s 4–6, −0.14 | "NIVEL ???" → "256" gigante. |
-| Mario reloj | 76 % | s 4–6, −0.15 | Pantalla del juego y flecha al reloj. |
-| Pac-Man fantasmas | 84 % | s 24–29, −0.18 | Creador + año al final. |
-| Mario cuaderno | 47 % | s 4–7, −0.40 | "Es 1985…". |
-| Bowser buey | 57 % | s 4–8, −0.42 | "Es 1985, y Miyamoto dibuja…". |
-| Doom traición | 43 % | s 4–6, −0.39 | "Es 1993." con mirilla sola. |
-| Zelda nombre | 35 % | s 4–6, −0.46 | "Mediados de los ochenta…". |
-| Tetris creador | 43 % | s 4–8, −0.60 | "Alexey Pajitnov… en Moscú". |
-| Pokémon ataque al revés | 47 % | s 4–7, −0.51 (37 personas) | "Se llama Foco Energía…". |
+| Short | % visto | Se va s 4–8 | Se va s 8–16 | Qué hay en pantalla |
+|---|---|---|---|---|
+| Space Invaders | 128 % | 16 % | 7 % | El juego sigue; el contador 55 → 52 baja |
+| BioShock | 109 % | 21 % | 8 % | Sin .mp4 |
+| Pac-Man 256 | 81 % | 18 % | 13 % | La mitad de la pantalla se rompe |
+| Pac-Man fantasmas | 84 % | 13 % | 14 % | Cada fantasma en el laberinto (su bajada más fuerte es el s 24–29, con el creador y el año) |
+| Mario reloj | 76 % | 17 % | 15 % | El reloj del juego contra un cronómetro |
+| Mario 64 | 83 % | 23 % | 16 % | Escalera que no acaba |
+| **Mario canción (nuevo)** | 77 % | 25 % | 17 % | Cronómetro que corre a 2:30 y "nada" |
+| Zelda Ocarina | 58 % | 43 % | 20 % | Quita el objeto; idea de Miyamoto |
+| Pikachu | 65 % | 30 % | 21 % | La silueta crece, le caen rayos |
+| Creeper | 97 % | 23 % | 22 % | Sin .mp4 |
+| Mario 3 Parte 1 | 67 % | 36 % | 24 % | El bloque se va a un cuarto casi negro; luego, reloj 5 → 0 |
+| Bowser buey | 57 % | 38 % | 24 % | "Es 1985…"; película |
+| Mario 3 | 63 % | 31 % | 25 % | Teatro; tornillos y sombras |
+| Tetris creador | 43 % | 56 % | 27 % | Moscú; mundo |
+| Yoshi | 56 % | 41 % | 28 % | Dinosaurio quieto |
+| Doom traición | 43 % | 48 % | 30 % | "Es 1993."; mirilla sola |
+| Mario cuaderno | 47 % | 43 % | 32 % | "Es 1985…"; los creadores |
+| Zelda Kioto | 52 % | 41 % | 37 % | Ciudad y oficina |
+| Mario ladrillos | 53 % | 27 % | 38 % | El manual; deja de verse el juego que rompes |
+| Pokémon ballena | 53 % | 36 % | 41 % | Ficha, cinta de medir y autobús |
+| Minecraft gripe | 65 % | 26 % | 41 % | El compositor y sus aparatos |
+| Bug con alas | 39 % | 47 % | 41 % | Sin .mp4 |
+| Zelda nombre | 35 % | 55 % | 42 % | Años 80, Miyamoto, libro |
+| Mario 3 Parte 2 | 58 % | 30 % | 45 % | Cómo quitarle la bota al enemigo |
+| **Sonic Santa (nuevo)** | 60 % | 32 % | 46 % | Pantalla partida con "?", disco y bota de Michael Jackson |
 
-**Lo que se repite:** en casi todas las curvas la caída fuerte empieza entre el s 4 y el s 6.5, cuando se va el texto del gancho (la excepción es Pac-Man fantasmas). Los **10** que ahí quitan el objeto del gancho caen en promedio **−0.44** y tienen **52 % visto**; los **9** que lo dejan caen **−0.26** y tienen **74 %** (67 % sin Space Invaders). **Lo nuevo:** Yoshi es la primera excepción; dejó el objeto y cayó igual que los que lo quitan. Comparado con Pikachu, que dice casi la misma frase, lo que cambia es que a Pikachu le pasa algo. Son 2 videos: es una pista, no una prueba.
+**Lo que se repite**
+- **s 4–8 (la caída más fuerte en casi todos):** los 10 que quitan el objeto del gancho pierden 42 %; los 11 que siguen con él, 26 %. (BioShock, Creeper, bug con alas y fantasmas no entran en esa comparación.)
+- **s 8–16 (nuevo):** los 9 que se salen del juego pierden 34 % y tienen 51 % visto; los 13 que se quedan, 23 % y 72 % (67 % sin Space Invaders). La separación se hizo a mano según el guion; BioShock, Creeper y ballena quedan fuera por dudosos o sin .mp4.
+- **Mario canción contra Sonic Santa, el mismo día, mismo motor, misma duración y casi los mismos cambios de imagen (21 y 23):** hasta el s 8 van parecidos (0.87 y 0.76). Entre el s 8 y el s 16, Mario canción se queda con el cronómetro y baja a 0.72; Sonic pasa a un disco y una bota y baja a 0.41.
 
-**"No es un rumor / no es un error":** 5 Shorts, 58 % visto vs 60 % del resto; caída −0.39 vs −0.35 de los otros 14 comparados. No hace diferencia; sale de la lista de corregir.
+## Medidor de ritmo (69 .mp4)
 
-## Medidor de ritmo (67 .mp4)
-
-- **36 PASAN y 31 NO PASAN; los 25 últimos PASAN.** Minecraft Parte 1: 17 cambios, hueco 4.5 s, 1.er render (después se corrigió un brazo). Parte 2: 12 cambios, hueco 4.6 s; la nota trae la salida, pero no dice cuántos renders.
-- **En los dos, el hueco más largo es el gancho:** del s 0 al s ~4.5 el medidor no ve ningún cambio grande.
-- Prueba de ritmo (80 Shorts con 48 h+, 63 medidos): PASA 61.7 % visto (32) vs NO PASA 56.7 % (31); mismo motor: 60.8 % (21) vs 56.0 % (13). **No llega a 10 puntos.** 15 cambios o más: 68 % vs 57 %, pero sin Space Invaders, 62 % vs 57 %.
+- **38 PASAN y 31 NO PASAN; los 27 últimos PASAN.** Ms. Pac-Man: 28 cambios, hueco 2.4 s, 2.º render (el 1.º también pasó). Tetris: 12 cambios, hueco 4.3 s, 1.er render.
+- Prueba de ritmo (82 Shorts con 48 h+, 65 medidos): PASA 62.1 % visto (34) vs NO PASA 56.6 % (31); mismo motor: 61.5 % (23) vs 56.0 % (13). **No llega a 10 puntos.**
 
 ## Shorts nuevos
 
-**Minecraft Parte 1, nombre mal escrito (17 dic, 32.5 s).** **El cuadro 0 se entiende sin sonido:** los cubos dicen MINCERAFT y arriba "MINECRAFT ESCRIBE MAL SU NOMBRE". En el s 2 un lápiz encierra la C y la E, y los mismos cubos siguen hasta el s ~8 con lupa, cubos apagados y letreros que suman ("9 LETRAS", "POSICIÓN 4 Y 5"). El "¿qué tan rara?" llega en el s ~21 y el calendario que corre hasta 10,000 con la persona que envejece (s 25–28) es muy claro. Problemas: los cubos llegan a un 2–3 % de la orilla (s 4–5 y 12.5); "la E cambiaron de lugar." ocupa ~90 % del ancho (s 10); el subtítulo tapa el borde de la copa (s 17); la copa tapa la T del nombre (s 20); el puntito rojo entre los 10,000 casi no se ve en un teléfono (s 24, lo salva el círculo). Bucle bien, con "PARTE 2 HOY →". Volumen −16.5 / −1.4 dB.
+**Ms. Pac-Man con patas (18 dic, 28.1 s).** **El mejor s 0–6 hasta ahora:** cuadro 0 claro y chistoso (bolita con piernas largas y "MS. PAC-MAN TENÍA PATAS"), cambio fuerte de fondo y de cara en el s ~2, y en el s 3–6 a la misma bolita se le encogen las piernas, le vuelven a salir y le llega el gafete "OTTO". El giro es la bolita con las piernas gigantes (s 18), no un "?". El porqué llega en el s ~19. Bucle redondo. Problemas: el letrero más grande del s 4 es "1981"; "una bolita de piernas", "Para que no los demandaran:" y "A LA VENTA: ENERO 1982" ocupan ~91 % del ancho. En el s 12–16 habla de los dueños y los estudiantes (fuera del juego): habrá que ver su curva. Volumen −16.4 / −1.4 dB.
 
-**Minecraft Parte 2, de cabeza (17 dic, 30.3 s).** **El mejor bucle hasta ahora:** el cerdo del gancho regresa y la etiqueta "?????" ya trae el nombre. Cuadro 0 claro y divertido; s 3–8 siguen los animales de cabeza (el cerdo falta solo en el s ~6.5, con el zombi). El porqué llega en el s ~20 y el nombre real del programador después, en un letrero. Problemas: el cerdo solo se balancea del s 0 al s 3.5; el subtítulo tapa el cordón de la etiqueta (s 12), los zapatos del programador (s 20) y su cabeza mientras gira (s 24.5); "SOLO CAMBIA EL DIBUJO" (86 %) y "que en el juego también." (~90 %) muy anchos; s 26.5 se lee "Por esoMinecraft", pegado. Voz: "Dínerboun" lleva ayuda. Volumen −16.6 / −1.4 dB.
+**Tetris bolsa de siete (18 dic, 27.1 s).** Cuadro 0 claro (bolsa, piezas y dado tachado), dado gigante en el s 2 y un conteo 1 → 7 sobre la misma bolsa en el s 3–6: es justo lo que pide la regla 7. La "duda" (¿por qué nunca llega la larga?) y el conteo hasta 12 se quedan dentro del juego (regla 9). Problemas: en el s 8 la bolsa se achica a la mitad y las piezas quedan chicas; piezas a un 3 % de la orilla (s 4–6); en el s 20, la revelación, el subtítulo (~91 % de ancho) tapa la boca de la bolsa y la mascota tapa piezas; s 11 la pieza que cae pasa por detrás del subtítulo y Glitch tapa la base de la torre. Volumen −16.5 / −1.5 dB.
 
-Chip "PARTE N/2" visible en las dos. Frase más larga: 13 palabras en las dos. Los guiones no tienen frases largas ni pausas raras a la vista (la voz no se escuchó, solo se leyó el guion y se midió el volumen).
+Los guiones no tienen frases largas (13 palabras la más larga en pantalla de una vez) ni pausas raras a la vista; "Creisi Oto" y "Mis Pac Man" llevan ayuda de pronunciación. La voz no se escuchó: solo se leyó el guion y se midió el volumen. Nada se ve borroso ni pixelado sin querer.
 
 ## Problemas que se repiten
 
-- **Subtítulo encima de la parte de arriba del dibujo:** 7 de los últimos 8 Shorts. Es el más constante; llega a pasar cuando el dibujo entra, gira o hace zoom.
-- **Textos y dibujos de orilla a orilla:** Mario canción y los dos Minecraft.
-- **Gancho sin un cambio grande:** los dos Minecraft (s 0–4.5).
+- **Subtítulos y letreros de orilla a orilla (~91 %):** Mario canción, los dos Minecraft, Ms. Pac-Man y Tetris. Es el más constante.
+- **Subtítulo encima de la parte de arriba del dibujo:** bajó mucho hoy (solo dos momentos de Tetris).
+- **Personajes del canal tapando lo que se explica:** Tetris s 11, 20 y 25.
 
 ## Ya corregido
 
-- Cuadro 0 con el personaje y el objeto: bien en los dos de hoy (Sonic y Yoshi no).
-- El giro sin "?" sobre fondo liso: bien en los dos de hoy.
-- Letreros que no repiten la voz; animales y personas por lo que son (regla 18); sin golpes de luz; volumen parejo. Nada se ve borroso ni pixelado sin querer.
+- Cambio grande antes del s 2.5: los dos de hoy (los Minecraft del 17 no lo tenían).
+- Giro con dibujo y no con "?": los dos de hoy. Cuadro 0 con el personaje y el objeto: los dos.
+- Palabras pegadas ("Por esoMinecraft") y nombres de juego partidos: no aparecen en los cuadros de hoy; el guion de Ms. Pac-Man ya lo cuida a propósito.
 
 ## Qué tienen los mejores y les falta a los peores
 
-- Space Invaders, Pac-Man fantasmas y Mario 64 muestran el mismo juego o el mismo número en el s 0, en el s 5 y en el s 8, y ese objeto se mueve o cuenta todo el tiempo.
-- Zelda nombre, Doom traición y Tetris creador cambian todo en el s 5: un nombre, un año o una ciudad sobre una pantalla casi vacía.
+- Space Invaders, Pac-Man fantasmas y Mario 64 muestran el mismo juego o el mismo número en el s 0, 5 y 8, y siguen dentro del juego hasta el s 16.
+- Zelda nombre, Doom traición y Tetris creador cambian todo en el s 5 (un nombre, un año o una ciudad), y Zelda y Tetris ya no vuelven al juego.
 
 ## Qué mejorar (va a "Calidad: corregir en los próximos Shorts" de la guía)
 
-1. El objeto del gancho sigue en el s 3–8 y hace algo nuevo desde el s 3–4.
-2. Un cambio grande antes del s 2.5.
-3. El cuadro 0 enseña al personaje y el objeto del que habla la primera frase.
-4. El subtítulo no tapa la parte de arriba del dibujo, tampoco mientras gira o hace zoom.
-5. Nada pasa del 85 % del ancho; palabras sin pegarse; nombre del juego sin partir.
-6. El giro lleva un dibujo grande, no un "?".
+1. El objeto del gancho sigue en el s 3–8, del mismo tamaño, sin desaparecer ni un segundo.
+2. En el s 3–8, ni año ni fuente en un letrero.
+3. Nada pasa del 85 % del ancho.
+4. El subtítulo no tapa la parte de arriba del dibujo.
+5. Ni la mascota ni Glitch tapan lo que se explica.

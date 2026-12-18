@@ -707,3 +707,43 @@ Más subs: Creeper iba a ser un cerdo (6; 97 % vista media), Pac-Man (3; 84 %), 
 **Cambios aplicados:** GUIA-GANCHOS "Aprendizajes de mis propios videos": regla 7 completada ("le pasa algo nuevo desde el s 3–4" y "lo dijo Nintendo" entre lo que no va ahí); reglas 1–6 y 8 con números nuevos; "no es un rumor" pasa de calidad a prueba medida sin diferencia. Calidad: entra "un cambio grande antes del s 2.5"; se juntan ancho, palabras pegadas y nombre partido; "frases de 14 palabras" pasa a "mantenlo". INSTRUCCIONES: números nuevos. Horas de las tareas sin cambios.
 
 **Próxima revisión:** Mario canción y Sonic Santa con 48 h (prueba corta con 5 Shorts; ¿el control que no sale de pantalla retiene más?).
+
+## 2026-12-18 — Revisión automática (YouTube Analytics vía Zapier)
+
+**Fuentes:** YouTube Analytics API (`youtube_make_api_get_request`) por video (6 nov–17 dic; llega hasta el **16 dic**), por día, fuentes de tráfico, suscriptores por tipo de contenido y **25 curvas de retención** (nuevas: Mario canción y Sonic Santa; las demás releídas para medirlas todas igual); Data API para vistas y likes (18 dic, ~18:45 ET). Medidor de ritmo sobre los 69 .mp4. Tablas: `shorts/METRICAS-POR-VIDEO.md`; calidad: `shorts/CALIDAD.md`.
+
+**Canal:**
+- **Pasó de 100,000 vistas totales** (100,953).
+- Últimos 7 días con datos (10–16 dic): **18,462 vistas · 206 likes · 15 subs ganados · 3 perdidos** vs 3–9 dic: **21,707 vistas · 226 likes · 16 ganados · 5 perdidos** → **−15 % vistas, −9 % likes, neto +12 vs +11**. La semana anterior tenía a Mario 3 y Pac-Man 256. Días: 2,678 (10 dic) → 2,556 → 2,850 → 2,220 → 2,199 → 2,754 → **3,205 (16 dic, con 4 subs; el mejor día desde el 6 dic)**.
+- **% que se queda:** 47.1 % en 10–16 dic vs 47.0 % la semana anterior; 45 % en 30 días (30,951 de 68,259).
+- **Suscriptores:** hoy **59 (61 ayer)**: se fueron al menos 2 entre el 17 y el 18 dic; Analytics todavía no trae esos días. 30 días: 51 ganados y 15 perdidos (neto +36). 10–16 dic: 0.81 por cada 1,000 vistas (0.74 la semana anterior).
+- **De dónde llegan (30 días):** feed de Shorts 95 % (64,586), búsqueda 3 % (2,254), página del canal 792, otras 392, notificaciones 128, suscripciones 87.
+
+**Rankings (82 Shorts con 48 h+):**
+- Vistas: Mario 3 3,439 · Pac-Man 256 2,913 · Mario reloj 2,193 · **Mario canción 2,116 (nuevo)** · GTA policías 1,727. Peores: Pokémon ataque al revés 136 · Assassin's Creed 291 · Metal Gear 452 · TLOU 487 · Los Sims 504.
+- Likes: Cleopatra 44 · RE4 41 · Mario reloj 37 · BioShock 34 · Mario 3 28. Por cada 100 vistas, peores: **Sonic Santa 0.4 (nuevo)** · ballena 0.5 · Zelda nombre 0.6 · Pokémon número 1 0.7 · Pokémon ataque al revés 0.7.
+- % visto: Space Invaders 128 % · BioShock 109 % · Creeper 97 % · Pac-Man fantasmas 84 % · Mario 64 83 %. Peores: Zelda nombre 35 % · bug con alas 39 % · Doom traición 43 % · Tetris creador 43 % · Los Sims 44 %.
+- % que se queda: "November 10" 60 % · 23 personas 59 % · Mario cuaderno 58 % · Minecraft gripe 56 % · Fortnite zombis 55 %. Peores: Zelda nombre 23 % · Assassin's Creed 24 % · Metal Gear 25 % · Metroid 28 % · WoW 28 %.
+- Subs: Creeper 6 · Pac-Man fantasmas 3 · Eggman 3 · Minecraft biblioteca 3 · **Mario canción 3 (nuevo)**.
+- Entran a contar (1 día de Analytics): **Mario canción** (2,116 · 45 % se queda · 77 % visto · 3 subs) · Sonic Santa (1,235 · 43 % · 60 % · 1 sub · 5 likes).
+- Muy nuevos: Minecraft Parte 1 1,325 en ~31 h · Parte 2 1,258 en ~26 h · Ms. Pac-Man 996 en ~7 h · Tetris bolsa 726 en ~2 h.
+
+**Hallazgos:**
+1. **Nuevo: la segunda fuga está en el s 8–16, cuando el Short se sale del juego.** 9 Shorts que se van a un disco, una película, una ciudad o los aparatos de un estudio pierden 34 % de los que seguían (51 % visto); 13 que se quedan en el juego pierden 23 % (72 %; 67 % sin Space Invaders). El caso más limpio es el del 16 dic: Mario canción (cronómetro, −17 %) y Sonic Santa (disco de Michael Jackson, −46 %), mismo día, motor y duración. La separación es a mano y en parte puede ser el tema.
+2. **Corrección de método:** las caídas del s 4–8 se comparaban con ventanas de distinto tamaño. Medidas todas igual, la regla 7 se confirma: los 10 que quitan el objeto pierden 42 %, los 11 que lo dejan, 26 %.
+3. **"Secreto de diseño" ya pasa el 30 % en suscriptores:** 18 Shorts, 1.28 vs 0.86 (+49 %) y +17 % vistas.
+4. **70 % visto o más:** 12 Shorts, 1.83 subs vs 0.80 (×2.3).
+5. **Duración corta:** 5 contra 5 (12–16 dic): 66 % vs 56 % visto, 1,408 vs 1,273 vistas, 7 vs 5 subs, 46 % vs 47 % se queda. Pero los dos grupos se ven ~18 s: los 10 puntos son aritmética. Sin ganador todavía.
+6. **Series:** 2 partes con 48 h: 0.41 subs por cada 1,000 vistas vs 0.63 de los 21 sueltos del 6–16 dic. El 14 dic (día de serie) el canal ganó 1 y perdió 1; los otros 6 días de la semana promedian 2.3. Con 1 suscriptor no se concluye nada; mañana se completan 4 partes.
+7. **Títulos con cifra:** 9 vs 73 → −3 % vistas, 59 % vs 61 % visto, −20 % subs. Sin diferencia clara.
+8. **Ritmo:** PASA 62.1 % vs NO PASA 56.6 % (34 vs 31); mismo motor 61.5 % (23) vs 56.0 % (13). No llega a 10.
+9. Se confirman las reglas 1–6: franquicia conocida 1,352 vistas vs nicho 688; "iba a ser otra cosa" 1.45 subs vs 0.87; "error que se volvió genial" 0.14; nombres/creadores 42 % visto.
+10. Hora: antes de las 14:00 1,274 vs 1,139 vistas; 62 % vs 59 % visto. Sin diferencia clara; sin cambio en las tareas.
+11. **Calidad:** Ms. Pac-Man tiene el mejor s 0–6 hasta ahora. Se repiten los subtítulos de ~91 % del ancho; en Tetris la mascota y Glitch tapan lo que se explica (s 11, 20 y 25); "1981" en el s 4 de Ms. Pac-Man.
+12. **Proceso:** los 2 Shorts salieron a la hora (11:38 y 16:26) por Zapier, medidor en PASA y notas completas.
+
+**¿Mejoró lo del 16–17 dic?** En producción, sí: cambio grande antes del s 2.5, giro sin "?" y objeto del gancho que hace algo nuevo en el s 3–4 (los dos Shorts); el subtítulo tapa mucho menos. En números se empieza a ver el 20 dic, cuando estos dos cumplan 48 h.
+
+**Cambios aplicados:** GUIA-GANCHOS "Aprendizajes de mis propios videos": **regla 9 nueva** (s 8–16 dentro del juego); regla 7 con la misma medida para todos y "lo contó el que lo dibujó" entre lo que no va ahí; reglas 1–3 y 6 con números nuevos. Calidad: salen "cambio grande antes del s 2.5", "cuadro 0" y "giro sin ?" (ya corregidos, pasan a "mantenlo"); entran "ni año ni fuente en letrero en el s 3–8" y "la mascota y Glitch no tapan lo que se explica". INSTRUCCIONES: números nuevos y regla 6 con el s 8–16. Horas de las tareas sin cambios.
+
+**Próxima revisión:** serie de Minecraft con 48 h (4 partes: primer resultado de la prueba de series).
