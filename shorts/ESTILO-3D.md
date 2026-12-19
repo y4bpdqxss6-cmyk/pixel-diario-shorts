@@ -30,7 +30,7 @@ Seguimiento propio del 3D, igual que `ESTILO-ILUSTRACION.md` para el dibujo 2D. 
 | Luz y cámara | `L.luces_cine()`, `L.camara(pos, mira, lente, foco, f)`, `L.brillo_final()` | 19 dic |
 | Mundo retro de cubitos | `tomas/retro_cubitos.py` (de 8 bits plano a 3D; falta pasarlo a funciones) | 19 dic |
 
-**Tomas ya renderizadas** (`motor3d/tomas/listas/`): `portal-ladron` (4.8 s: el portal se traga a una persona, la escupe y camina a la cámara), `retro-cubitos` (6 s: juego de 8 bits que se vuelve 3D), `portal-animado` (5 s: la acción del portal con figura de juguete).
+**Tomas ya renderizadas** (`motor3d/tomas/listas/`): `portal-ladron` (4.8 s: el portal se traga a una persona, la escupe y camina a la cámara), `retro-cubitos` (6 s: juego de 8 bits que se vuelve 3D; la favorita de Dany), `portal-animado` (5 s: la acción del portal con figura de juguete).
 
 | Estilo | Toma de ejemplo | Código | Qué tan listo está |
 |---|---|---|---|
@@ -55,6 +55,8 @@ En la nota de cada Short: "Render 3D: sí (toma, segundos) / no". Con 4 o más S
 
 ## Mejoras pendientes (de más a menos impacto)
 
+**PRIORIDAD (Dany, 19 dic): mundo de cubitos como funciones.** Es la animación que más le ha gustado ("se ve muy buena", "incluso mejor que las que has hecho"). Pasar `tomas/retro_cubitos.py` a piezas que se coloquen por mapa: `mundo_cubitos()` (suelo, plataformas, cerros, pinos, nubes), `sprite_cubitos(mapa, paleta)` para cualquier personaje u objeto, y el giro de cámara de plano a 3D. Conservar tal cual el inicio plano en píxeles, la cámara lenta a medio salto y el giro. Agregar 4-5 personajes propios (plomero, explorador, nave, criatura redonda, dragón).
+
 1. **Manos:** quedan como garra en reposo; dedos relajados y pulgar natural.
 2. **Caminar y correr:** el pie resbala un poco; falta que se apoye de verdad (cinemática inversa) y que el peso pase de una pierna a otra.
 3. **Ropa del canal:** sudadera con capucha, chamarra de cuero y uniforme de policía genérico (hoy el ladrón lleva camisa).
@@ -62,7 +64,6 @@ En la nota de cada Short: "Render 3D: sí (toma, segundos) / no". Con 4 o más S
 5. **Más lugares:** playa de día, interior de tienda, oficina, azotea, cuarto de los 90 con consola.
 6. **Objetos para GTA VI:** coche y moto genéricos, helicóptero, maletín, celular (existen en 2D, faltan en 3D).
 7. **Estilo animado como funciones** (`persona_animada("plomero")`…): cuerpo, ojos y ropa de figura de juguete, con 6 a 8 oficios y 3 lugares de colores vivos, sin parecerse a ningún personaje.
-7b. **Mundo de cubitos como funciones** (`cubitos(sprite)`), para armar el gancho de cualquier juego retro.
 8. **Animales en 3D.**
 9. **Gorro:** pegarlo mejor a la cabeza por los lados.
 10. **Velocidad:** 12 s por cuadro; probar menos muestras con buen filtro.

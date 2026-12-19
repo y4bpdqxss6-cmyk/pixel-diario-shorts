@@ -404,6 +404,14 @@ Enlace: https://youtube.com/shorts/Y0j5ivGCaBk · Captura: `shorts/ilustracion/r
 
 ## Mejoras pendientes (de más a menos impacto)
 
+**PRIORIDAD (Dany, 19 dic): que el modo RETRO del motor 2D se vea como la parte plana de la toma `retro-cubitos`.** Dany: "la animación que hiciste de los píxeles incluso es mejor que las que has hecho". Referencia: los primeros 2 s de `noticias-bots/shorts/motor3d/tomas/listas/retro-cubitos.mp4` y `ilustracion/2026-12-19-prueba-3d/retro-blender.jpg`; código y mapas de bloques en `motor3d/tomas/retro_cubitos.py`. Qué tiene y hay que llevar a `motor.RETRO` (que hoy solo pixela un dibujo liso):
+   - **Píxel grande y parejo en todo** (72 de ancho, ~15 px cada uno; hoy 8 px), con personajes, fondo, letrero de puntos y efectos hechos de origen en esa cuadrícula, no pixelados después.
+   - **Colores planos y pocos**, sin degradados, brillos ni sombras suaves; 2-3 tonos por material.
+   - **Mundo de juego completo:** suelo de ladrillo con orilla de pasto, plataformas, cerros escalonados, pinos, nubes, luna y estrellas en capas.
+   - **Se mueve como un juego:** la cámara sigue al personaje que corre y brinca, enemigo que se mece, monedas que giran en 4 dibujos, chispas al tomarlas, contador de puntos; a 12 dibujos por segundo y por píxel entero.
+   - **Rayas suaves de tele vieja** y orillas un poco oscuras.
+   Hacerlo en 2D con cairo (sin Blender), como un `mundo_pixel(...)` reutilizable con personajes y objetos por mapa de bloques. Siempre diseños propios, nunca los del juego.
+
 (Las 6 PRIORIDADES del 15 dic —0, 0b, 0c, 0d, 1b y 2— quedaron hechas la noche del 15 dic; ver "Cambios al motor".)
 
 0. **Para el modo POLÍGONOS:** cambiar sola la cuadrícula neón por el suelo de cuadros cuando el guion no use `escenario()`, y una función para que las figuras hechas a mano también salgan con caras.
