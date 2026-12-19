@@ -336,7 +336,7 @@ Solo reglas respaldadas por 3 outliers o más (ver `shorts/cola/OUTLIERS.md`). M
 
 Detalle, catálogo y mejoras: `shorts/ESTILO-3D.md`. Motor: `noticias-bots/shorts/motor3d/`.
 
-1. **Usa una toma 3D cuando ya exista una que muestre lo mismo que el guion**, en el gancho (s 0-5) o en la revelación. Busca en `noticias-bots/shorts/motor3d/tomas/listas/`: primero una con el nombre del guion de la cola (`AAAA-MM-DD-N-slug.mp4`, la deja lista la tarea de 3D la noche anterior) y, si no hay, una general. Si ninguna encaja, el Short va en 2D como siempre: **nunca fuerces una toma 3D que no tenga que ver**.
+1. **Usa una toma 3D cuando ya exista una que muestre lo mismo que el guion**, en el gancho (s 0-5) o en la revelación. Busca en `noticias-bots/shorts/motor3d/tomas/listas/`: primero una con el nombre del guion de la cola (`AAAA-MM-DD-N-slug.mp4`, si se preparó una la noche anterior) y, si no hay, una general. Si ninguna encaja, el Short va en 2D como siempre: **nunca fuerces una toma 3D que no tenga que ver**.
 2. **No renderices en Blender durante la producción** (tarda 25 min por cada 5 s): solo coloca las tomas que ya están listas.
 3. **Cómo se coloca:** `clip3d(F, "portal-ladron", lt)` = la toma a pantalla completa (devuelve False si no existe: dibuja entonces la versión 2D). `losetas3d(F, "portal-ladron", lt, lambda f: escena_2d(f, t, lt), t, t0=1.2, dur=0.9)` = la escena 2D se parte en losetas y aparece el 3D.
 4. **Transición de 2D a 3D solo si se ve bien:** mismo objeto, mismo lugar en la pantalla y misma acción en los dos lados; máximo una por Short. Mira los cuadros de la mitad de la transición antes del render final; si confunde, usa corte directo. Si el personaje 3D llega hasta los subtítulos, corta la toma antes.
