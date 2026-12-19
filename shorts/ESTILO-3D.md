@@ -1,6 +1,6 @@
 # Estilo y seguimiento del 3D — Pixel Diario
 
-Seguimiento propio del 3D, igual que `ESTILO-ILUSTRACION.md` para el dibujo 2D. La tarea diaria que lo mantendrá ("Shorts — mejorar el modelado 3D") está pendiente de que Dany la apruebe. Motor: `noticias-bots/shorts/motor3d/` (Blender). Pedido de Dany, 19 dic 2026.
+Seguimiento propio del 3D, igual que `ESTILO-ILUSTRACION.md` para el dibujo 2D. Lo mantiene la tarea "Shorts — mejorar el modelado 3D" (lunes, miércoles y viernes, 8:57 pm hora del Este; aprobada por Dany el 19 dic). Motor: `noticias-bots/shorts/motor3d/` (Blender). Pedido de Dany, 19 dic 2026.
 
 ## Lo que pidió Dany (no quitar)
 
