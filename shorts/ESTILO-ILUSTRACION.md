@@ -118,6 +118,14 @@ Referencia actual (Tetris espacio, 12-05, motor de hoy): degradados, brillos y m
 - Ms. Pac-Man (píxeles): se ve limpio y grande; la parte de arriba queda vacía en las tomas sin letrero (s 25 y último).
 - De otros canales: no puedo ver sus videos cuadro por cuadro. Leí Pixune (una sola luz, borde nítido cerca y suave lejos, menos contraste y tonos más fríos a lo lejos, capas con paralaje), que es lo que usan los escenarios nuevos.
 
+## Evidencia 2026-12-19
+
+- METRICAS-POR-VIDEO.md sigue con los datos del 18 dic: mismos 3 mejores con .mp4 (Space Invaders 128 %, fantasmas 84 %, Mario 64 83 %) y 3 peores (Zelda nombre 35 %, Doom traición y Tetris creador 43 %). Saqué sus cuadros (s 0, 2, 5, 10, 15, 20, 25 y último) y miré, en hojas reducidas, Mario 64, Doom traición, Tetris bolsa (18 dic) y Pokémon número cero (19 dic); los otros cuatro ya se habían revisado el 18 dic y no los repetí.
+- **Mario 64 repite el mismo número gigante (70 → 0)** y cambia de color de fondo en cada toma; Doom traición deja el mismo fondo café casi negro todo el video y en el s 5 solo queda una mirilla chica.
+- **Los Shorts de ayer y hoy ya se ven mucho mejor** (objeto grande, cubos 3D, animal real), pero **repiten el fondo de rayos de color**: 6 de 8 cuadros en Tetris bolsa y 4 de 8 en Pokémon cero. Por eso hoy van dos lugares nuevos.
+- La mascota tapa una orilla del protagonista cuando este llega a x < 310 (bolsa de Tetris, s 5, 20 y 25).
+- De otros canales: no puedo ver sus videos cuadro por cuadro. Hoy solo leí títulos y resúmenes de guías sobre portales, discotecas y figuras de pocas caras (ver Fuentes).
+
 ## Qué sirve
 
 1. **Un objeto protagonista grande** (40-80 % del ancho) o un patrón que llene el ancho de borde a borde. (Space Invaders 128 %, Donkey Kong 74 % vs Zelda 35 %, Tetris creador 43 %.)
@@ -363,6 +371,23 @@ Referencia actual (Tetris espacio, 12-05, motor de hoy): degradados, brillos y m
 
 **Prueba de todo junto (18 dic):** Ms. Pac-Man (el Short más reciente) completo con el motor de ayer y el de hoy: **video y audio idénticos** (MD5 de las dos pistas igual), 28,1 s, medidor PASA en los dos (28 cambios, hueco 2,4 s). Los 16 cuadros de prueba de Minecraft Parte 2 salen iguales. O sea: los guiones viejos no cambian; lo nuevo se ve al usar las funciones nuevas. Demostración nueva de 16,5 s (`guion-prueba-tetris-gta.py`) sin errores, -16,5 dB y pico -1,5 dB; también en píxeles y en polígonos (cuadros sueltos). **Ojo:** esa demostración NO PASA el medidor de ritmo (2 cambios, hueco 6,8 s): los fondos que corren y las llantas que giran no cuentan como "algo nuevo", así que cada toma de persecución necesita algo que entre cada 2-4 s. No hay "antes" con el motor viejo (no sabía dibujar estas cosas): el ANTES de la vista previa son nuestros Shorts de Tetris (5 dic) y GTA (21 nov). Todo en `ilustracion/2026-12-18/`.
 
+### 2026-12-19 — portal que se traga personajes (`portal()`, `traga()`) ✅ guardado
+- **Qué:** óvalo de energía con espiral, anillos que se hunden, estelas y chispas; se puede ver otro lugar adentro; la figura se estira, gira y se encoge, o sale disparada y aterriza.
+- **Por qué:** es el objeto del gancho del Short de esta noche (GTA VI, portal a 2002).
+- **Intentos:** (1) las puntas de energía parecían una sierra; ahora son estelas pegadas al aro; (2) el resplandor deslavaba al personaje de enfrente: bajado a un tercio; (3) la espiral salía blanca y tapaba el otro lado.
+
+### 2026-12-19 — figuras de 2002 solo en una parte del Short (`bloques()`) ✅ guardado
+- **Qué:** pocas caras planas, manos de bloque sin dedos, 15 dibujos por segundo e imagen algo borrosa, pero solo para lo que se dibuje adentro. `POLIGONOS` era para todo el video. Con esto la cara ya no tiene "barba" de triángulos.
+
+### 2026-12-19 — discoteca y mirador en `escenario()` ✅ guardado
+- **Qué:** pista que cambia de color con el ritmo, bola de espejos que gira, rayos, ecualizador y bocinas; azotea frente a una ciudad con edificios en perspectiva hasta el horizonte, avenidas y coches. Sirven en liso, píxeles y polígonos.
+- **También:** playa, autopista y mar en polígonos ya usan sus palmeras, hoteles y agua (pendiente 0e).
+
+### 2026-12-19 — objetos, baile y sonidos de GTA VI, segunda tanda ✅ guardado
+- **Qué:** torre eléctrica con botón y cables con corriente, moto con conductor, taxi, sobre con carta, camisa de flores, maletín de billetes, cámara de seguridad; gesto `baila`; cualquier persona con cualquier objeto (`prop="lupa"`); sonidos `portal`, `descarga`, `mensaje`, `ritmo`. Todo genérico.
+
+**Prueba de todo junto (19 dic):** Pokémon número cero (el Short más reciente) completo con el motor de ayer y el de hoy: **video y audio idénticos** (mismo MD5 en las dos pistas), 31.7 s, PASA en los dos (15 cambios, hueco 5.2 s). O sea: los guiones viejos no cambian; lo nuevo se ve al usar las funciones nuevas. Después de esa prueba solo se suavizó el trazo del aro de `portal()`, que ese Short no usa. Demostración de 27 s con las tomas del guion de esta noche (`guion-prueba-portal.py`), hecha con los dos motores: mismo largo y mismo volumen medio (-16.6 dB); ritmo de NO PASA (3 cambios, hueco 12.6 s) a PASA (11 cambios, hueco 5.2 s). En esa demostración el ANTES usa lo que había ayer (aros a mano, sala de arcade, postes a mano), y parte de la mejora de ritmo viene de los cortes y zooms del guion, no solo del dibujo. Primer intento: 9.7 s sin cambio por dejar el mismo mirador en dos tomas seguidas; se arregló con otro lugar por día y un acercamiento al botón. También revisado en píxeles y polígonos (`pixeles-y-poligonos.jpg`). Todo en `ilustracion/2026-12-19/`.
+
 ## Referencias que manda Dany
 
 ### 2026-12-05 · @CeseLabs, "por esto te acorralan los fantasmas de pacman" (~2 mil likes)
@@ -390,9 +415,9 @@ Enlace: https://youtube.com/shorts/Y0j5ivGCaBk · Captura: `shorts/ilustracion/r
 **~~PRIORIDAD 1 (Dany, 12 dic): diseño de criaturas mucho mejor~~:** hecha completa el 15 dic (10 animales, criaturas con brazos, patas, accesorios y gestos). La regla de dibujar siempre el ser real, nunca el personaje, sigue en la guía (regla 7).
 
 0b. **`AIRE` para lo dibujado a mano:** medir también figuras hechas en el guion y zooms con `F.cam` (Pikachu s 5).
-0c. **Semana de GTA VI, segunda tanda** (19-25 dic): moto, taxi, pantera o perro que rescata, tienda de conveniencia, mapa grande, maletín, cámara de seguridad, estadio/cancha.
+0c. **Semana de GTA VI, tercera tanda** (20-25 dic): tienda de conveniencia por dentro, gimnasio, pantano con aerobote, cancha/estadio, mapa con íconos, pelícano e iguana, avión chico. (19 dic: hechos moto, taxi, maletín, cámara de seguridad y ciudad enorme.)
+   **Más fondos de "explicación" que no sean rayos de color** (papel milimétrico, pizarrón, mesa vista de arriba), para no repetir el sunburst.
 0d. **Subtítulo pegado:** cuando la palabra clave aparece, su "salto" se come el espacio con la palabra de al lado durante ~0.1 s ("ciudadtropical"). No lo toqué porque la tarea pide no cambiar los subtítulos; se arregla limitando el salto a 8 px por lado.
-0e. **Playa, autopista y mar en polígonos** con palmeras y agua de verdad.
 1. **Paletas listas** (`PALETA["espacio"]`, `["retro"]`, `["misterio"]`…) con fondo oscuro + 2 acentos saturados.
 2. **Objetos 3/4 con cara superior y lateral** (perspectiva, punto 4 del pedido general): cajas, edificios, consola, cofre. (18 dic: hecho en piezas, torre y dado.)
    ~~Más escenarios: castillo por dentro, espacio, bajo el agua, arcade~~ (17 dic). Faltan sus versiones propias en polígonos.
@@ -409,6 +434,7 @@ Enlace: https://youtube.com/shorts/Y0j5ivGCaBk · Captura: `shorts/ilustracion/r
 (ninguno todavía)
 
 ## Fuentes
+- Portales, discoteca y figuras de 2002 (19 dic, solo títulos y resúmenes): [Godot Shaders: 2D Swirling Vortex Portal](https://godotshaders.com/shader/2d-swirling-vortex-portal/), [School of Motion: squash and stretch](https://schoolofmotion.com/blog/how-to-squash-and-stretch-animations-more-efficiently), [Creative Bloq: creative lighting techniques](https://www.creativebloq.com/computer-arts/creative-lighting-techniques-10089228), [Polycount: Retro 3D Art FAQ](https://polycount.com/discussion/226167/retro-3d-art-faq-everything-you-need-to-know-to-create-ps1-n64-dreamcast-etc-3d-art), [Game Developer: how to make low poly look good](https://gamedeveloper.com/design/how-to-make-low-poly-look-good).
 - Movimientos de cámara (14 dic, solo títulos y resúmenes): [Vyond: 7 types of camera movement](https://www.vyond.com/resources/storytelling-camera-movement/), [Toon Boom Learn: camera moves](https://learn.toonboom.com/modules/the-language-of-storyboards/topic/camera-moves1), [IBM Design: animation tips and techniques](https://www.ibm.com/design/language/animation/tips-and-techniques) (push-in para tensión, pull-out para revelar, nada de planos quietos largos).
 - Dragones y chibi (14 dic, solo títulos y resúmenes): [Wacom: How to draw your dragon](https://community.wacom.com/en-mx/how-to-draw-your-dragon), [Adobe: how to draw a dragon](https://www.adobe.com/uk/creativecloud/illustration/discover/how-to-draw-a-dragon.html), [Clip Studio Tips: How to draw cute characters](https://tips.clip-studio.com/fr-fr/articles/7135?org=1).
 - [Shutterstock: técnicas para dar profundidad a vectores planos](https://www.shutterstock.com/blog/techniques-transform-flat-design-vectors) (degradados de luz y sombra con 2-3 tonos, grano sutil, sombreado puntual).
