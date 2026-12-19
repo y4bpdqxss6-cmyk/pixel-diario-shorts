@@ -33,3 +33,5 @@ Video largo:
 - **Grupo:** Pokémon / Nintendo
 
 Video relacionado (para Dany): Pokémon tiene otro número 1 escondido 🔢 (https://www.youtube.com/watch?v=GmvFUsGnzbM)
+
+Subido con Zapier (youtube_upload_video) el 2026-12-19 10:36 CST (16:36 UTC, 11:36 America/New_York): ID `KKMihZoTQg4` · https://www.youtube.com/watch?v=KKMihZoTQg4 (público, Educación). Metricool no se usó.
