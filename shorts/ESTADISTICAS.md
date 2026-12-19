@@ -747,3 +747,42 @@ Más subs: Creeper iba a ser un cerdo (6; 97 % vista media), Pac-Man (3; 84 %), 
 **Cambios aplicados:** GUIA-GANCHOS "Aprendizajes de mis propios videos": **regla 9 nueva** (s 8–16 dentro del juego); regla 7 con la misma medida para todos y "lo contó el que lo dibujó" entre lo que no va ahí; reglas 1–3 y 6 con números nuevos. Calidad: salen "cambio grande antes del s 2.5", "cuadro 0" y "giro sin ?" (ya corregidos, pasan a "mantenlo"); entran "ni año ni fuente en letrero en el s 3–8" y "la mascota y Glitch no tapan lo que se explica". INSTRUCCIONES: números nuevos y regla 6 con el s 8–16. Horas de las tareas sin cambios.
 
 **Próxima revisión:** serie de Minecraft con 48 h (4 partes: primer resultado de la prueba de series).
+
+## 2026-12-19 — Revisión automática (YouTube Analytics vía Zapier)
+
+**Fuentes:** YouTube Analytics API por video (6 nov–18 dic; llega hasta el **17 dic**), por día, fuentes de tráfico, suscriptores por tipo de contenido y **10 curvas de retención** (nuevas: las 2 de Minecraft); Data API para vistas, likes y comentarios (19 dic, ~18:50 ET). Medidor de ritmo sobre los 71 .mp4. Tablas: `shorts/METRICAS-POR-VIDEO.md`; calidad: `shorts/CALIDAD.md`.
+
+**Canal:**
+- Últimos 7 días con datos (11–17 dic): **18,891 vistas · 177 likes · 16 subs ganados · 4 perdidos** vs 4–10 dic: **22,190 vistas · 249 likes · 14 ganados · 5 perdidos** → **−15 % vistas, −29 % likes, neto +12 vs +9**. La semana anterior tenía a Mario 3 y Pac-Man 256. Los últimos tres días suben: 2,751, 3,205 y 3,110.
+- **% que se queda:** 47.2 % en 11–17 dic vs 47.5 % la semana anterior; 45 % en 30 días (31,342 de 68,985).
+- **Suscriptores:** hoy **61** (59 ayer). 30 días: 51 ganados y 17 perdidos (neto +34). 11–17 dic: 0.85 por cada 1,000 vistas (0.63 la semana anterior). El 17 dic ganó 2 y perdió 2.
+- **De dónde llegan (30 días):** feed de Shorts 95 % (65,289), búsqueda 3 % (2,273), página del canal 790, otras 393, notificaciones 127, suscripciones 90.
+
+**Rankings (84 Shorts con 48 h+):**
+- Vistas: Mario 3 3,439 · Pac-Man 256 2,913 · Mario reloj 2,194 · Mario canción 2,166 · GTA policías 1,727. Peores: Pokémon ataque al revés 136 · Assassin's Creed 291 · Metal Gear 452 · TLOU 487 · Los Sims 504.
+- Likes: Cleopatra 44 · RE4 41 · Mario reloj 37 · BioShock 34 · Mario 3 28. Por cada 100 vistas, peores: Sonic Santa 0.4 · ballena 0.5 · **Minecraft Parte 1 0.5 (nuevo)** · Zelda nombre 0.6 · **Minecraft Parte 2 0.6 (nuevo)**.
+- % visto: Space Invaders 128 % · BioShock 109 % · Creeper 97 % · Pac-Man fantasmas 84 % · Mario 64 83 %. Peores: Zelda nombre 35 % · bug con alas 39 % · Doom traición 43 % · Tetris creador 43 % · Los Sims 44 %.
+- % que se queda: "November 10" 60 % · 23 personas 59 % · Mario cuaderno 58 % · Minecraft gripe 56 % · Fortnite zombis 55 %. Peores: Zelda nombre 23 % · Assassin's Creed 24 % · Metal Gear 25 % · Metroid 28 % · WoW 28 %.
+- Subs: Creeper 6 · Pac-Man fantasmas 3 · Eggman 3 · Minecraft biblioteca 3 · Mario canción 3.
+- Entran a contar (1 día de Analytics): **Minecraft Parte 1** (1,352 · 53 % se queda · 78 % visto · 0 subs · 7 likes) · Minecraft Parte 2 (1,290 · 48 % · 65 % · 2 subs · 8 likes).
+- Muy nuevos: Ms. Pac-Man 1,158 en ~31 h (18 likes) · Tetris bolsa 1,028 en ~27 h · Pokémon número 0 697 en ~7 h · **GTA VI portal 752 en ~2.5 h (11 likes)**, parecido a lo que llevaban Tetris (726) y Minecraft Parte 2 (722) a las ~2 h.
+
+**Hallazgos:**
+1. **Series, primer resultado (4 partes):** 0.59 subs por cada 1,000 vistas (3 subs) vs 0.62 de los 21 sueltos desde el 6 dic y 1.13 de los 4 sueltos de la misma semana; 1,270 vistas vs 1,298; 67 % visto vs 61 %. Parte 2 vs Parte 1: −6 % vistas, 3 subs vs 0. En los dos días de serie el canal quedó en cero (+3 y −3); en los otros cinco, +12. No traen más suscriptores: no subir a 3 por semana. Propuesta: hacer las dos de GTA VI (21 y 24 dic) y, si con 8 partes sigue igual, bajar a 1. Con 3 suscriptores no está cerrado.
+2. **El mejor s 4–8 medido: Minecraft Parte 1, solo se va el 8 %** (mismos cubos, lupa, "Léelo otra vez"). Regla 7: 10 que quitan el objeto, 42 %; 13 que lo dejan, 25 %. Después pierde al 33 % en el s 16–24 (trofeo y pared de cubos): se empieza a mirar ese tramo.
+3. **Ya no sale el primer comentario del canal.** Hasta el 10 dic casi todos los Shorts traían una pregunta del canal como primer comentario (la ponía Metricool). Desde que se sube por Zapier (12 dic), ninguno de los 16 la tiene, y solo 2 tienen algún comentario. No se sabe si cuesta vistas; sí es una invitación a comentar que se perdió, y la guía la pide en las series y en los Shorts de comentarios.
+4. **Los likes bajan más que las vistas:** 1.03 por cada 100 vistas en los 25 Shorts desde el 6 dic vs 1.55 en los 59 anteriores (−34 %). Suscriptores por 1,000 vistas: 0.62 vs 0.87 (−29 %). El % que se queda (47 % vs 43 %) y el % visto (62 % vs 60 %) no bajaron. Causa sin identificar.
+5. **Duración corta:** 5 cortos vs 7 de días impares: 1,423 vs 1,289 vistas, 7 vs 7 subs, 65 % vs 60 % visto, 47 % vs 47 % se queda; 18 vs 20 segundos vistos. Sin ganador.
+6. **Títulos con cifra:** 9 vs 75 → −4 % vistas, 59 % vs 61 % visto, −20 % subs. Sin diferencia clara.
+7. **Ritmo:** PASA 62.6 % vs NO PASA 56.6 % (36 vs 31); mismo motor 62.3 % (25) vs 56.0 % (13). No llega a 10.
+8. Se confirman las reglas 1–6, 8 y 9: franquicia conocida 1,347 vistas vs nicho 688; 70 %+ visto 1.69 subs vs 0.82; "iba a ser otra cosa" 1.45 vs 0.88; "error que se volvió genial" 0.14; "secreto de diseño" 1.32 vs 0.85; nombres/creadores 42 % visto; Minecraft 1.75 vs 0.87; s 8–16 fuera del juego 34 % vs 23 %.
+9. Por categoría (promedio de vistas / % visto / subs): Récords y números 1,470 / 65 % / 1.22 · Comunidad y cultura 1,379 / 63 % / 1.17 · Comparaciones 1,271 / 58 % / 0.60 · Secretos de desarrollo 1,222 / 63 % / 0.86 · Historia u origen 1,062 / 56 % / 1.05 · Conexión con el mundo real 1,037 / 56 % / 0.80.
+10. Hora: antes de las 14:00 1,277 vs 1,143 vistas; 63 % vs 59 % visto. Sin diferencia clara; sin cambio en las tareas.
+11. **Calidad:** en Pokémon número 0 el 0 gigante desaparece en el s 6 y entran letreros de lugar y fecha; en GTA VI, subtítulos de ~90 % del ancho que tapan el portal, Glitch sobre la lupa y la revelación en inglés sin traducir. Bien: cuadro 0 de los dos, toma 3D que encaja.
+12. **Proceso:** los 2 Shorts salieron a la hora (11:36 y 16:26) por Zapier, medidor en PASA (Pokémon al 2.º render, GTA VI al 1.º) y notas completas, con las líneas nuevas "Prueba GTA VI", "Render 3D" y "Respuesta a comentario".
+
+**¿Mejoró lo del 18 dic?** En producción, a medias: GTA VI deja el portal hasta el s ~7 y no pone fechas en el s 3–8; Pokémon saca el objeto en el s 6 y pone el lugar. Ancho y Glitch siguen. En números se ve desde el 21 dic.
+
+**Cambios aplicados:** GUIA-GANCHOS "Aprendizajes de mis propios videos": ninguna regla nueva ni quitada; regla 7 con el ejemplo de Minecraft Parte 1; regla 2 aclarada (70 % visto no siempre trae suscriptores); primer resultado de series; números nuevos en todas. Calidad: "ni año ni fuente en letrero" se amplía al s 3–16 y al lugar; entra "texto en inglés con su significado". INSTRUCCIONES: números nuevos y regla 2 con el primer comentario que falta. Horas de las tareas sin cambios.
+
+**Próxima revisión:** Ms. Pac-Man y Tetris bolsa con 48 h (los dos primeros con la segunda sorpresa en el s 3–7 pensada para la regla 7).
