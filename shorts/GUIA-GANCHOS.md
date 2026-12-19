@@ -332,6 +332,16 @@ Solo reglas respaldadas por 3 outliers o más (ver `shorts/cola/OUTLIERS.md`). M
 
 12. **Juego contra la realidad: pon lado a lado algo del juego y lo mismo en el mundo real** ("The GTA 6 Map in Real Life" ~37×, "¿Distingues GTA 6 de la realidad?" ~19×, "How Accurate Is Red Dead Redemption 2?" ~8.7×). En el canal: un solo lugar, objeto o número comparado (no una lista), con afirmación en el título y dibujos genéricos de los dos lados. Sirve para la categoría Comparaciones. — Agregada 2026-12-18 · 3 outliers.
 
+## Tomas en 3D (regla de Dany, 19 dic; no quitar)
+
+Detalle, catálogo y mejoras: `shorts/ESTILO-3D.md`. Motor: `noticias-bots/shorts/motor3d/`.
+
+1. **Usa una toma 3D cuando ya exista una que muestre lo mismo que el guion**, en el gancho (s 0-5) o en la revelación. Busca en `noticias-bots/shorts/motor3d/tomas/listas/`: primero una con el nombre del guion de la cola (`AAAA-MM-DD-N-slug.mp4`, la deja lista la tarea de 3D la noche anterior) y, si no hay, una general. Si ninguna encaja, el Short va en 2D como siempre: **nunca fuerces una toma 3D que no tenga que ver**.
+2. **No renderices en Blender durante la producción** (tarda 25 min por cada 5 s): solo coloca las tomas que ya están listas.
+3. **Cómo se coloca:** `clip3d(F, "portal-ladron", lt)` = la toma a pantalla completa (devuelve False si no existe: dibuja entonces la versión 2D). `losetas3d(F, "portal-ladron", lt, lambda f: escena_2d(f, t, lt), t, t0=1.2, dur=0.9)` = la escena 2D se parte en losetas y aparece el 3D.
+4. **Transición de 2D a 3D solo si se ve bien:** mismo objeto, mismo lugar en la pantalla y misma acción en los dos lados; máximo una por Short. Mira los cuadros de la mitad de la transición antes del render final; si confunde, usa corte directo. Si el personaje 3D llega hasta los subtítulos, corta la toma antes.
+5. **Todo lo demás no cambia:** texto del gancho desde el cuadro 0, subtítulos, voz y medidor de ritmo. En la nota: "Render 3D: sí (toma, segundos)" o "Render 3D: no".
+
 ## Estilo de ilustración
 
 Lo mantiene el director de arte automático (detalle y evidencia en `shorts/ESTILO-ILUSTRACION.md`). Máximo 8 reglas. Todo dibujo es original y genérico: nada de personajes, logos ni diseños reconocibles.

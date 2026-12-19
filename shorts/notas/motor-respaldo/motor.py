@@ -182,9 +182,9 @@ class Fr:
         sm = g.resize((W // 4, H // 4), Image.BILINEAR)
         g1 = np.asarray(sm.filter(ImageFilter.GaussianBlur(6)).resize((W, H), Image.BILINEAR)).astype(np.float32)
         g2 = np.asarray(sm.filter(ImageFilter.GaussianBlur(22)).resize((W, H), Image.BILINEAR)).astype(np.float32)
-        if VOLUMEN["on"] and not RETRO["on"] and not POLIGONOS["on"]: a = _volumen(a, _T[0])
+        if VOLUMEN["on"] and not RETRO["on"] and not POLIGONOS["on"] and not _C3D[0]: a = _volumen(a, _T[0])
         out = a + g1 * 1.1 + g2 * 0.9
-        if ACABADO["on"]: out = _acabado(out)
+        if ACABADO["on"] and not _C3D[0]: out = _acabado(out)
         return np.clip(out, 0, 255).astype(np.uint8)
 
 # ---------- volumen con una sola luz (8 dic 2026, director de arte) ----------
@@ -197,6 +197,7 @@ class Fr:
 # dibujo sin el resplandor neón, antes del acabado, el logo y los subtítulos. No sale durante el gancho (cuadro 0
 # idéntico); entra suave en 0.6 s después.
 # Para apagarlo en un guion: import motor; motor.VOLUMEN["on"] = False   (o bajar VOLUMEN["fuerza"])
+_C3D = [False]                                             # True mientras el cuadro es un render 3D: no lleva los efectos del dibujo 2D (19 dic)
 VOLUMEN = {"on": True, "fuerza": 1.0, "sombra": 0.50, "borde": 0.34, "interior": 0.14}
 _vol = {}
 _T = [0.0]   # tiempo del cuadro que se está dibujando (lo pone frame())
@@ -2879,17 +2880,18 @@ def _punch(img, t):
 def frame(t):
     i = next((k for k, e in enumerate(ESC) if e["ini"] <= t < e["fin"]), len(ESC) - 1)
     e = ESC[i]; _T[0] = t
-    F = Fr(); _ESCENARIO[0] = False; _dibuja_escena(F, e, t); propio = float(_ESCENARIO[0])   # 15 dic: escenario() trae su propio suelo
-    if MASCOTA: mascota(F, t)
+    F = Fr(); _ESCENARIO[0] = False; _C3D[0] = False; _dibuja_escena(F, e, t); propio = float(_ESCENARIO[0])   # 15 dic: escenario() trae su propio suelo
+    tres = _C3D[0]
+    if MASCOTA and not tres: mascota(F, t)
     gancho(F, t)
     serie(F, t)
-    img = _punch(F.imagen(), t)
+    img = _punch(F.imagen(), t); _C3D[0] = False
     # transición: fundido con zoom desde la escena anterior (0.3 s)
     lt = t - e["ini"]
     if i > 0 and lt < 0.3:
         ep = ESC[i - 1]; F2 = Fr(); _ESCENARIO[0] = False; _dibuja_escena(F2, ep, t); previo = float(_ESCENARIO[0])
-        if MASCOTA: mascota(F2, t)
-        a = eio(lt / 0.3); prev = F2.imagen()
+        if MASCOTA and not _C3D[0]: mascota(F2, t)
+        a = eio(lt / 0.3); prev = F2.imagen(); _C3D[0] = False
         if EMPUJE["on"]:
             img = _zoom_img(img, 1 + EMPUJE["entra"] * (1 - ease(lt / 0.3)))
             prev = _zoom_img(prev, 1 + EMPUJE["sale"] * eio(lt / 0.3))
@@ -2897,7 +2899,7 @@ def frame(t):
     if propio < 0.999:
         lleno = _fondo_lleno(_suelo(img, t), t)
         img = lleno if propio <= 0.001 else (img * propio + lleno.astype(np.float32) * (1 - propio)).astype(np.uint8)
-    img = _luces(img, t)
+    if not tres: img = _luces(img, t)
     if MARCA and not (GANCHO["on"] and t < _gancho_fin() + 0.3):
         mk = _marca(); x0, y0 = 54, 96; h_, w_ = mk.shape[:2]
         al = mk[:, :, 3:4] / 255; reg = img[y0:y0 + h_, x0:x0 + w_].astype(np.float32)
@@ -5962,3 +5964,55 @@ def _s_ritmo():
 SFX.update(portal=_s_portal, descarga=_s_descarga, mensaje=_s_mensaje, ritmo=_s_ritmo)
 for _n in "portal torre_electrica moto camisa sobre maletin camara_seguridad".split(): globals()[_n] = _con_pop(globals()[_n])
 for _n in "moto maletin".split(): globals()[_n] = _con_aire(globals()[_n])
+
+# =====================================================================================================================
+# ---------- 19 dic 2026: TOMAS 3D hechas en Blender (shorts/motor3d/) dentro de un Short, y transición de 2D a 3D ----------
+# =====================================================================================================================
+#   clip3d(F, "portal-ladron", lt, fps=24)             pinta a pantalla completa una toma ya renderizada: nombre de shorts/motor3d/tomas/listas/,
+#        un .mp4 o una carpeta de cuadros (0000.jpg, 0001.jpg, … de 1080 × 1920).
+#        Encima siguen el texto del gancho, chip() y los subtítulos. La mascota 2D no sale en esos cuadros (en 3D va L.Mascota) ni los efectos del dibujo.
+#        Si la toma se acaba, se queda en el último cuadro. Devuelve False si la toma no existe, para dibujar la toma en 2D: if not clip3d(F, …): escena_2d(F)
+#   losetas3d(F, "portal-ladron", lt, lambda f: escena_2d(f), t, t0=1.2, dur=0.9)      la escena 2D llena la pantalla; en t0 se parte en losetas que
+#        se voltean y salen volando, y atrás aparece la toma 3D (que empieza a correr en t0). Úsala solo si la toma 3D muestra LO MISMO que la 2D.
+_C3D_L = {}
+def _cuadros3d(toma):
+    """toma = carpeta con cuadros, un .mp4, o el nombre de una toma guardada en shorts/motor3d/tomas/listas/ ("portal-ladron")"""
+    if toma in _C3D_L: return _C3D_L[toma]
+    d = toma; mp4 = next((p for p in (toma, os.path.join(os.path.dirname(os.path.abspath(__file__)), "motor3d", "tomas", "listas", toma + ".mp4")) if p.endswith(".mp4") and os.path.isfile(p)), None)
+    if mp4:
+        d = os.path.abspath(os.path.join("cuadros3d", os.path.basename(mp4)[:-4])); listo = os.path.join(d, "listo")
+        if not os.path.exists(listo):
+            tmp = d + f".{os.getpid()}"; os.makedirs(tmp, exist_ok=True); subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", mp4, "-fps_mode", "passthrough", "-q:v", "2", "-start_number", "0", os.path.join(tmp, "%04d.jpg")], check=True); open(os.path.join(tmp, "listo"), "w").close()
+            try: os.rename(tmp, d)
+            except OSError: pass                             # otro proceso ya lo sacó
+    _C3D_L[toma] = sorted(os.path.join(d, f) for f in os.listdir(d) if re.match(r"\d+\.(jpg|png)$", f)) if os.path.isdir(d) else []; return _C3D_L[toma]
+def _pinta_rgb(c, img):
+    b = np.empty((H, W, 4), np.uint8); b[:, :, 0], b[:, :, 1], b[:, :, 2], b[:, :, 3] = img[:, :, 2], img[:, :, 1], img[:, :, 0], 255; sup = cairo.ImageSurface.create_for_data(b, cairo.FORMAT_ARGB32, W, H, W * 4); c.save(); c.identity_matrix(); c.set_source_surface(sup, 0, 0); c.paint(); c.restore(); return sup
+def clip3d(F, carpeta, lt, fps=24):
+    L = _cuadros3d(carpeta)
+    if not L: return False
+    if _AIRE["seco"] is not None or F.surf.get_width() != W: return True                                 # ensayo
+    im = Image.open(L[max(0, min(len(L) - 1, int(lt * fps + 1e-6)))]).convert("RGB"); im = im if im.size == (W, H) else im.resize((W, H), Image.LANCZOS); _pinta_rgb(F.c, np.asarray(im)); _C3D[0] = True; _ESCENARIO[0] = True; return True
+def losetas3d(F, carpeta, lt, escena2d, t, t0=1.2, dur=0.9, fps=24, nx=9, ny=16):
+    u = (lt - t0) / dur
+    if u <= 0 or not _cuadros3d(carpeta): return escena2d(F)
+    if not clip3d(F, carpeta, lt - t0, fps) or _AIRE["seco"] is not None or u >= 1 or F.surf.get_width() != W: return
+    f2 = Fr(); _C3D[0] = False; escena2d(f2)
+    if MASCOTA: mascota(f2, t)
+    img = _luces(f2.imagen(), t); _C3D[0] = True; _ESCENARIO[0] = True; b = np.empty((H, W, 4), np.uint8); b[:, :, :3] = img[:, :, ::-1]; b[:, :, 3] = 255; sup = cairo.ImageSurface.create_for_data(b, cairo.FORMAT_ARGB32, W, H, W * 4); c = F.c; w, h = W / nx, H / ny; c.save(); c.identity_matrix(); T = []
+    for i in range(nx):
+        for j in range(ny):
+            x, y = (i + .5) * w, (j + .5) * h; r = math.hypot((x - W / 2) / (W / 2) * .8, (y - H * .52) / (H / 2)); v = max(0.0, min(1.0, (u * 1.75 - r * .55 - .15 * _ez(i, j * 7)) / .6)); T.append((v, i, j, x, y))
+    for v, i, j, x, y in sorted(T):                             # las que ya vienen hacia la cámara se pintan al final
+        if v >= 1: continue
+        e = v * v; z = 1 + 1.5 * e; g = math.cos((2.6 + _ez(i, j)) * e * 1.5); px, py = W / 2 + (x - W / 2) * (1 + .9 * e), H / 2 + (y - H / 2) * (1 + .8 * e) + 90 * e * (_ez(j, i) - .3); rot = (1.6 * _ez(i + 1, j) - .8) * e
+        for paso in (0, 1):
+            if paso == 0 and v < .02: continue
+            c.save(); c.translate(px + (16 * e + 5 if paso == 0 else 0), py + (34 * e + 8 if paso == 0 else 0)); c.rotate(rot); c.scale(z * (g if abs(g) > .04 else .04), z); m_ = .6 if v < .02 else 0; c.rectangle(-w / 2 - m_, -h / 2 - m_, w + 2 * m_, h + 2 * m_)
+            if paso == 0: c.set_source_rgba(0.02, 0, 0.05, .45 * min(1, 6 * v) * (1 - e)); c.fill(); c.restore(); continue
+            al = min(1, (1 - v) * 3.2)
+            if g > 0: c.clip(); c.set_source_surface(sup, -x, -y); c.paint_with_alpha(al); c.rectangle(-w / 2, -h / 2, w, h); c.set_source_rgba(0, 0, 0, .55 * (1 - abs(g)) * al); c.fill()
+            else: c.set_source(lgrad(-w / 2, -h / 2, w / 2, h / 2, [(0, (.36, .27, .62, al)), (1, (.10, .07, .24, al))])); c.fill()
+            if v > .02: c.rectangle(-w / 2, -h / 2, w, h); c.set_source_rgba(1, 1, 1, .35 * al * (1 - abs(g) * .5)); c.set_line_width(2.5 / z); c.stroke()
+            c.restore()
+    c.restore()
