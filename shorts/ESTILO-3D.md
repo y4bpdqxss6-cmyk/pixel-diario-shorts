@@ -5,7 +5,8 @@ Seguimiento propio del 3D, igual que `ESTILO-ILUSTRACION.md` para el dibujo 2D. 
 ## Lo que pidió Dany (no quitar)
 
 1. **Empezar a usar render 3D** y guardar lo que se use seguido, para solo colocarlo en los siguientes videos.
-2. **Personajes menos caricatura y menos infantiles:** personas adultas con proporciones reales, ropa de tela y gestos discretos. Nada de ojos gigantes, cabezas enormes ni colores de juguete.
+2. **El estilo depende del juego (19 dic, tarde):** *cubitos* para juegos de píxeles (8 y 16 bits); *realista* para GTA, Resident Evil, Mass Effect y parecidos; *animado* para juegos animados o para toda la familia, como los de Nintendo en 3D. Un solo estilo por Short.
+   **En el estilo realista, nada infantil:** personas adultas con proporciones reales, ropa de tela y gestos discretos. Nada de ojos gigantes, cabezas enormes ni colores de juguete.
 3. **Transición de 2D limpio a 3D**: se ve muy bien, pero **solo cuando se vea bien** (la toma 3D muestra lo mismo que la 2D). Nunca por costumbre ni más de una por Short.
 4. El modelado 3D lleva **su propio seguimiento de mejoras**.
 
@@ -29,7 +30,13 @@ Seguimiento propio del 3D, igual que `ESTILO-ILUSTRACION.md` para el dibujo 2D. 
 | Luz y cámara | `L.luces_cine()`, `L.camara(pos, mira, lente, foco, f)`, `L.brillo_final()` | 19 dic |
 | Mundo retro de cubitos | `tomas/retro_cubitos.py` (de 8 bits plano a 3D; falta pasarlo a funciones) | 19 dic |
 
-**Tomas ya renderizadas** (`motor3d/tomas/listas/`): `portal-ladron` (4.8 s: el portal se traga a una persona, la escupe y camina a la cámara), `retro-cubitos` (6 s: juego de 8 bits que se vuelve 3D).
+**Tomas ya renderizadas** (`motor3d/tomas/listas/`): `portal-ladron` (4.8 s: el portal se traga a una persona, la escupe y camina a la cámara), `retro-cubitos` (6 s: juego de 8 bits que se vuelve 3D), `portal-animado` (5 s: la acción del portal con figura de juguete).
+
+| Estilo | Toma de ejemplo | Código | Qué tan listo está |
+|---|---|---|---|
+| Cubitos | `retro-cubitos` | `tomas/retro_cubitos.py` | falta pasarlo a funciones |
+| Realista | `portal-ladron` | `lib3d.py` + `tomas/portal_ladron.py` | 8 personas, calle, portal, mascota |
+| Animado | `portal-animado` | `tomas/portal_animado.py` | un solo personaje (ladrón); falta pasarlo a funciones |
 
 ## Cómo se usan en un Short
 
@@ -54,12 +61,16 @@ En la nota de cada Short: "Render 3D: sí (toma, segundos) / no". Con 4 o más S
 4. **Piel y pelo:** poros, barba corta y brillo natural; el pelo son láminas y de cerca se nota.
 5. **Más lugares:** playa de día, interior de tienda, oficina, azotea, cuarto de los 90 con consola.
 6. **Objetos para GTA VI:** coche y moto genéricos, helicóptero, maletín, celular (existen en 2D, faltan en 3D).
-7. **Mundo de cubitos como funciones** (`cubitos(sprite)`), para armar el gancho de cualquier juego retro.
+7. **Estilo animado como funciones** (`persona_animada("plomero")`…): cuerpo, ojos y ropa de figura de juguete, con 6 a 8 oficios y 3 lugares de colores vivos, sin parecerse a ningún personaje.
+7b. **Mundo de cubitos como funciones** (`cubitos(sprite)`), para armar el gancho de cualquier juego retro.
 8. **Animales en 3D.**
 9. **Gorro:** pegarlo mejor a la cabeza por los lados.
 10. **Velocidad:** 12 s por cuadro; probar menos muestras con buen filtro.
 
 ## Registro de cambios
+
+### 2026-12-19 (tarde) — tres estilos según el juego ✅ guardado
+- Dany decidió conservar los tres. La prueba animada quedó guardada como toma reutilizable.
 
 ### 2026-12-19 — primera versión ✅ guardado
 - **Antes:** ladrón de esferas y cilindros, cabeza de un tercio del cuerpo, ojos de caricatura. **Ahora:** persona adulta con esqueleto de 163 huesos, ropa, piel y gestos (`ilustracion/2026-12-19-prueba-3d/personajes-antes-despues.jpg`).
