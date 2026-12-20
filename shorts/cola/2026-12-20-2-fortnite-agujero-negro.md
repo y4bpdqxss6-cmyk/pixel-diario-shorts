@@ -56,3 +56,6 @@ Un día Fortnite se quedó en negro, y nadie sabía si iba a volver. Fuente: NPR
 ## Inspiración
 - Regla 2 de outliers (dos cosas que no deberían ir juntas: un juego que se borra a sí mismo y millones mirando) y regla 1 de mis propios videos (franquicia que un chico de 12-20 años reconoce al instante).
 - Mismo tipo de gancho que "Pac-Man tiene un nivel que no se puede pasar 👾" (2,913 vistas): el juego famoso hace algo que no debería.
+
+## Piezas listas del motor (director de arte, 20 dic; no cambia el guion)
+`hoyo_negro(F, 560, 900, 400, t=t)` en vez de `portal()`; `fuerza=0` para "solo quedó un círculo negro". `isla()` + `despedaza()` (cuadro 0 con la isla a medio romper), `autobus()` + `traga()`, `muro_pantallas()` dentro de `camara(desde=7, hasta=1)` para los siete millones, `isla(tipo="nueva")` para el final. Ejemplo que ya corre: `shorts/ilustracion/2026-12-20/guion-prueba-hoyo.py`. Las tomas negras necesitan los chips y el contador del guion para pasar el medidor de ritmo.

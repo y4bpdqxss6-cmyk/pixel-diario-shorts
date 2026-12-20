@@ -182,7 +182,7 @@ class Fr:
         sm = g.resize((W // 4, H // 4), Image.BILINEAR)
         g1 = np.asarray(sm.filter(ImageFilter.GaussianBlur(6)).resize((W, H), Image.BILINEAR)).astype(np.float32)
         g2 = np.asarray(sm.filter(ImageFilter.GaussianBlur(22)).resize((W, H), Image.BILINEAR)).astype(np.float32)
-        if VOLUMEN["on"] and not RETRO["on"] and not POLIGONOS["on"] and not _C3D[0]: a = _volumen(a, _T[0])
+        if VOLUMEN["on"] and not _MUNDO[0] and not RETRO["on"] and not POLIGONOS["on"] and not _C3D[0]: a = _volumen(a, _T[0])
         out = a + g1 * 1.1 + g2 * 0.9
         if ACABADO["on"] and not _C3D[0]: out = _acabado(out)
         return np.clip(out, 0, 255).astype(np.uint8)
@@ -197,6 +197,7 @@ class Fr:
 # dibujo sin el resplandor neón, antes del acabado, el logo y los subtítulos. No sale durante el gancho (cuadro 0
 # idéntico); entra suave en 0.6 s después.
 # Para apagarlo en un guion: import motor; motor.VOLUMEN["on"] = False   (o bajar VOLUMEN["fuerza"])
+_MUNDO = [0]                                              # tamaño del píxel si la toma usa mundo_pixel() (20 dic); 0 = no
 _C3D = [False]                                             # True mientras el cuadro es un render 3D: no lleva los efectos del dibujo 2D (19 dic)
 VOLUMEN = {"on": True, "fuerza": 1.0, "sombra": 0.50, "borde": 0.34, "interior": 0.14}
 _vol = {}
@@ -2350,7 +2351,7 @@ _RETRO_PAL = {
 _BAYER4 = (np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]], np.float32) + 0.5) / 16 - 0.5
 
 def _retro_px():
-    p = int(RETRO.get("pixel", 10))
+    p = int(_MUNDO[0] or RETRO.get("pixel", 10))          # en una toma con mundo_pixel() todo usa la misma cuadrícula (20 dic)
     ok = [d for d in (6, 8, 10, 12, 15, 20, 24, 30) if W % d == 0 and H % d == 0]
     return min(ok, key=lambda d: abs(d - p))
 
@@ -2481,6 +2482,7 @@ def _retro(F, e=None):
 def _dibuja_escena(F, e, t):
     """dibuja la escena e en F en el tiempo t (en modo RETRO: a saltos y en píxeles)"""
     _AHORA[0], _AHORA[1] = e, t
+    _MUNDO[0] = 0
     if POLIGONOS["on"] and not RETRO["on"]: return _escena_poligonos(F, e, t)
     if RETRO["on"]:
         tq = math.floor(t * RETRO["fps"] + 1e-6) / RETRO["fps"]
@@ -2493,6 +2495,7 @@ def _dibuja_escena(F, e, t):
             _NITIDO[0] = None
             if z != 1.0 or dx: F.restore()
         _retro(F, e)
+        if _MUNDO[0]: _rayas_tele(F)
         F.c.save(); F.c.identity_matrix(); F.c.set_source_surface(ov, 0, 0); F.c.paint(); F.c.restore()
     else:
         z, dx = _cam_auto(e, t); cx, cy = CAMARA["centro"]   # cámara viva (14 dic)
@@ -2500,6 +2503,7 @@ def _dibuja_escena(F, e, t):
         try: _llama_escena(F, e, t)
         finally:
             if z != 1.0 or dx: F.restore()
+        if _MUNDO[0]: _rayas_tele(F)
 
 # ---------- objetos para los próximos Shorts (13 dic 2026, director de arte; guion de la cola: Zelda y Kioto) ----------
 #   reloj_arena(F, x, y_suelo, tam=320, t=0.0, avance=None, k=1.0, a=1.0, col="madera")   avance 0→1 = arena que ya cayó
@@ -2881,7 +2885,7 @@ def frame(t):
     i = next((k for k, e in enumerate(ESC) if e["ini"] <= t < e["fin"]), len(ESC) - 1)
     e = ESC[i]; _T[0] = t
     F = Fr(); _ESCENARIO[0] = False; _C3D[0] = False; _dibuja_escena(F, e, t); propio = float(_ESCENARIO[0])   # 15 dic: escenario() trae su propio suelo
-    tres = _C3D[0]
+    tres = _C3D[0]; mundo = _MUNDO[0]
     if MASCOTA and not tres: mascota(F, t)
     gancho(F, t)
     serie(F, t)
@@ -2899,7 +2903,7 @@ def frame(t):
     if propio < 0.999:
         lleno = _fondo_lleno(_suelo(img, t), t)
         img = lleno if propio <= 0.001 else (img * propio + lleno.astype(np.float32) * (1 - propio)).astype(np.uint8)
-    if not tres: img = _luces(img, t)
+    if not tres and not mundo: img = _luces(img, t)
     if MARCA and not (GANCHO["on"] and t < _gancho_fin() + 0.3):
         mk = _marca(); x0, y0 = 54, 96; h_, w_ = mk.shape[:2]
         al = mk[:, :, 3:4] / 255; reg = img[y0:y0 + h_, x0:x0 + w_].astype(np.float32)
@@ -6016,3 +6020,598 @@ def losetas3d(F, carpeta, lt, escena2d, t, t0=1.2, dur=0.9, fps=24, nx=9, ny=16)
             if v > .02: c.rectangle(-w / 2, -h / 2, w, h); c.set_source_rgba(1, 1, 1, .35 * al * (1 - abs(g) * .5)); c.set_line_width(2.5 / z); c.stroke()
             c.restore()
     c.restore()
+
+# =====================================================================================================================
+# ---------- 20 dic 2026 (director de arte): hoyo negro que se traga una isla, autobús escolar, muro de pantallas (Short de Fortnite) ----------
+# =====================================================================================================================
+#   hoyo_negro(F, x, y_centro, r=380, col="cielo", t, k, a, fuerza=1.0)      r = radio del disco completo. fuerza 0 = solo el círculo negro con un
+#        aro delgado que late ("no hay nada más"); 1 = disco de luz que gira, un lado más brillante, polvo y piedras que caen en espiral.
+#   isla(F, x, y_pasto, tam=760, t, k, tipo="vieja"|"nueva", a)              isla flotante inventada (árboles, casas, torre); "nueva" = otros colores, con río y cascada.
+#        y_pasto = centro de la parte de arriba; la roca cuelga 0.45 × tam.
+#   with despedaza(F, lt, (cx, cy), (px, py), t0, dur, radio=400, n=13, hasta=1.0, al_reves=False):  isla(F, cx, cy, …)
+#        lo de adentro se rompe en pedazos que vuelan en espiral hacia (px, py) y se encogen (el hoyo, una aspiradora, un portal).
+#        hasta=0.45 con lt=9 = ya a medio romper desde el cuadro 0. al_reves=True = los pedazos salen y se arma.
+#   autobus(F, x, y_suelo, tam=760, t, k, vel=1, voltea=False, pasajeros=4)  autobús escolar común, sin letras
+#   muro_pantallas(F, t, pantalla, cols=7, filas=11, centro=True)            cientos de teles de borde a borde con lo mismo; pantalla(F, x, y, w, h) se dibuja
+#        una vez. Con `with camara(F, lt, desde=6.0, hasta=1.0, centro=(540, 960)):` empieza en una sola y se abre.
+def hoyo_negro(F, x, y, r=380, col="cielo", t=0.0, k=1.0, a=1.0, fuerza=1.0):
+    if k <= 0.01 or a <= 0.01: return
+    b = _ob_col(col); b = _mezcla(b, (0.15, 0.45, 1.0), 0.35); cl = _mezcla(b, (1, 1, 1), 0.6); bl = _mezcla(b, (1, 1, 1), 0.92); osc = tuple(v * 0.30 for v in b); mo = hx("8A4DFF")[:3]; c = F.c
+    kk = back(k) if k < 1 else 1.0; f = max(0.0, min(1.0, fuerza)); s = r * kk * (1 + 0.012 * math.sin(t * 2.7)); R0 = lerp(0.60, 0.46, f)
+    F.save(); [(q.translate(x, y), q.rotate(-0.16 * f), q.scale(s, s * (1 - 0.10 * f))) for q in F.both()]; c.push_group(); c.set_line_cap(cairo.LINE_CAP_ROUND)
+    if f > 0.01:
+        for q, al in ((c, 0.75), (F.g, 0.16)): q.set_source(rgrad(0, 0, R0 * 0.98, 1.75, [(0, (*b, 0 if q is F.g else al * f)), (0.12, (*b, al * f)), (0.4, (*mo, al * 0.42 * f)), (1, (*mo, 0))])); q.arc(0, 0, 1.75, 0, 6.3); q.fill()
+        for i in range(7):                                     # brazos anchos que se enrollan
+            iz, de = [], []
+            for j in range(26):
+                u = j / 25; ro = 0.42 + 0.98 * u ** 1.15; th = 2 * math.pi * i / 7 - t * 1.5 + 3.3 * (1 - u) ** 1.4; w = 0.36 * math.sin(math.pi * min(1, 0.25 + 0.75 * u)) * (1 - u * 0.25)
+                iz.append((ro * math.cos(th), ro * math.sin(th))); de.append((ro * math.cos(th + w), ro * math.sin(th + w)))
+            c.new_path(); [c.line_to(*q) for q in iz + de[::-1]]; c.close_path(); c.set_source(rgrad(0, 0, 0.44, 1.4, [(0, (*(b if i % 2 else cl), 0.95 * f)), (0.35, (*(b if i % 2 else mo), 0.75 * f)), (1, (*mo, 0))])); c.fill()
+        for i in range(150):                                   # hilos del disco: los de adentro giran más rápido
+            ro = 0.48 + 0.62 * _ez(1, i) ** 1.3 + 0.05 * _ez(2, i * 3); an = 6.283 * _ez(3, i * 7 + 1) + i * 0.7 - t * (2.9 / (0.35 + ro)); L = 0.22 + 0.75 * _ez(4, i + 5); u = (ro - 0.48) / 0.65
+            lado = 0.62 + 0.38 * math.cos(an + L / 2 - 2.6); cc = _mezcla(_mezcla(bl, b, min(1, u * 1.5)), mo, max(0, u - 0.55)); c.arc(0, 0, ro, an, an + L); c.set_source_rgba(*cc, min(1, (1.0 - 0.55 * u) * lado * 1.15) * f); c.set_line_width(0.010 + 0.024 * _ez(5, i)); c.stroke()
+        for i in range(44):                                    # piedras y chispas que caen en espiral
+            u = (t * (0.22 + 0.25 * _ez(6, i)) + _ez(0, i * 5 + 2)) % 1; ro = lerp(1.75, 0.46, u ** 1.5); an = 6.283 * _ez(1, i * 9) - 4.2 * u ** 1.4 - t * 0.25; q = (0.012 + 0.030 * _ez(2, i)) * (1 - 0.65 * u); al = min(1, 6 * u) * f
+            c.save(); c.translate(ro * math.cos(an), ro * math.sin(an)); c.rotate(an + 1.2)
+            if i % 3: c.scale(1 + 3.2 * u, 0.55); c.arc(0, 0, q, 0, 6.3); c.set_source_rgba(*bl, al); c.fill()
+            else:
+                c.rotate(t * 2 + i); [c.line_to(q * 1.7 * (0.75 + 0.35 * _ez(3, i + j)) * math.cos(j * 1.047), q * 1.7 * (0.75 + 0.35 * _ez(4, i + j)) * math.sin(j * 1.047)) for j in range(6)]; c.close_path(); c.set_source_rgba(*_mezcla(hx("6A6AA8")[:3], b, 0.4), al); c.fill_preserve(); c.set_source_rgba(*osc, al); c.set_line_width(0.010); c.stroke()
+            c.restore()
+        c.set_source(rgrad(0, 0, R0 * 0.94, R0 * 1.34, [(0, (*bl, 1.0 * f)), (0.25, (*cl, 0.85 * f)), (1, (*b, 0))])); c.arc(0, 0, R0 * 1.34, 0, 6.3); c.fill()
+    c.arc(0, 0, R0, 0, 6.3); c.set_source(rgrad(0, 0, R0 * 0.55, R0, [(0, (0, 0, 0.005, 1)), (0.8, (0.005, 0.0, 0.03, 1)), (1, (*tuple(v * 0.10 for v in b), 1))])); c.fill()
+    late = 0.5 + 0.5 * math.sin(t * 3.0)
+    for w_, al, cc in ((0.10, 0.22 + 0.12 * late, b), (0.045, 0.75, cl), (0.018, 1.0, (1, 1, 1))): c.arc(0, 0, R0 * 1.005, 0, 6.3); c.set_source_rgba(*cc, al); c.set_line_width(w_ * lerp(0.75, 1, f)); c.stroke()
+    c.arc(0, 0, R0 * 1.005, 2.2, 4.6); c.set_source_rgba(1, 1, 1, 0.95); c.set_line_width(0.034); c.stroke()
+    c.pop_group_to_source(); c.paint_with_alpha(a); F.g.arc(0, 0, R0 * 1.01, 0, 6.3); F.g.set_source_rgba(*b, (0.35 + 0.15 * late) * a); F.g.set_line_width(0.05); F.g.stroke(); F.restore()
+
+_ISLA_COL = {"vieja": ("58CF6E", "2F9E5B", "B07BE0", "7A4FB8", "FF7A5C"), "nueva": ("FFC04A", "E8843A", "4FB7D9", "2F7CB0", "FF5F9E")}      # pasto, árboles, roca clara, roca oscura, techos
+def isla(F, x, y, tam=760, t=0.0, k=1.0, tipo="vieja", a=1.0, flota_=1.0):
+    if k <= 0.01 or a <= 0.01: return
+    pa, ar, r1, r2, te = [hx(v)[:3] for v in _ISLA_COL.get(tipo, _ISLA_COL["vieja"])]; s = tam / 200.0; c = _ob_inicio(F, x, y + 6 * s * math.sin(t * 1.3) * 0.5 * flota_, s, k, a); nueva = tipo == "nueva"; li = _ob_tonos(r2)[2]
+    # roca colgante con caras
+    xs = [-92, -74, -52, -30, -8, 14, 38, 60, 80, 93]; pr = [10, 34, 52, 76, 92, 84, 66, 46, 28, 8]
+    ro = lambda q: (q.move_to(-99, 0), [q.line_to(v, 8 + p_) for v, p_ in zip(xs, pr)], q.line_to(99, 0), q.close_path()); _pieza(c, ro, r1, (-99, 0, 99, 100), lw=2.2, brillo=False)
+    c.save(); ro(c); c.clip()
+    for i in range(len(xs) - 1):
+        for cc, al, dx in ((r2, 0.55, 0), (_mezcla(r1, (1, 1, 1), 0.35), 0.55, -9)): c.move_to(xs[i] + dx, 0); c.line_to(xs[i] + 7 + dx, 8 + pr[i] * 0.55); c.line_to(xs[i + 1] + dx, 8 + pr[i + 1]); c.line_to(xs[i] + 15 + dx, 0); c.close_path(); c.set_source_rgba(*cc, al if i % 2 == (dx == 0) else al * 0.35); c.fill()
+    for i, (px, py) in enumerate(((-60, 26), (-18, 48), (24, 38), (56, 24))): _estrella_camino(c, px, py, 5.5 + i % 2 * 2, 0.3 * i, 0.42); c.set_source_rgba(*hx("7DF3FF" if nueva else "FFE36A")[:3], 0.95); c.fill()
+    c.restore()
+    if nueva:                                                  # cascada que cae por el borde
+        c.rectangle(13, 10, 17, 92); c.set_source(lgrad(0, 10, 0, 104, [(0, hx("5FD8FF")), (0.6, (0.75, 0.96, 1, 0.9)), (1, (1, 1, 1, 0))])); c.fill()
+        for j in range(5): yy = 14 + ((t * 60 + j * 18) % 86); c.move_to(16 + j * 2.8, yy); c.line_to(16 + j * 2.8, yy + 9); c.set_source_rgba(1, 1, 1, 0.8 * (1 - yy / 110)); c.set_line_width(1.6); c.stroke()
+    # pasto: plataforma con orilla que escurre
+    pas = lambda q: (q.save(), q.scale(100, 27), q.arc(0, 0, 1, math.pi, 2 * math.pi), q.restore(), [q.curve_to(100 - i * 20, 9 + 7 * (i % 2), 88 - i * 20, 20 + 6 * ((i + 1) % 2), 80 - i * 20, 14 + 4 * (i % 3)) for i in range(9)], q.curve_to(-82, 22, -100, 12, -100, 0), q.close_path()); _pieza(c, pas, pa, (-100, -27, 100, 24), lw=2.2, brillo=False)
+    c.save(); pas(c); c.clip(); c.save(); c.translate(0, -2); c.scale(94, 23); c.arc(0, 0, 1, 0, 6.3); c.restore(); c.set_source(lgrad(-90, -24, 60, 24, [(0, (*_mezcla(pa, (1, 1, 1), 0.42), 1)), (1, (*pa, 1))])); c.fill()
+    if nueva:                                                  # río
+        for w_, cc in ((24, _mezcla(pa, (0.5, 0.2, 0.1), 0.35)), (18, hx("38BDF0")[:3]), (7, hx("9BEBFF")[:3])): c.move_to(-46, -24); c.curve_to(-10, -18, -40, -4, -6, -2); c.curve_to(24, 0, 12, 10, 21, 28); c.set_source_rgba(*cc, 1); c.set_line_width(w_); c.stroke()
+    else:                                                      # camino de tierra
+        c.move_to(-70, 2); c.curve_to(-30, 14, 0, -4, 34, 4); c.curve_to(50, 8, 60, 2, 78, -4); c.set_source_rgba(*hx("F2D08A")[:3], 1); c.set_line_width(7); c.stroke()
+    for i in range(16): px = -82 + i * 11; py = -16 + 30 * _ez(2, i) * (1 - (px / 100) ** 2); c.move_to(px, py); c.line_to(px + 2, py - 4); c.line_to(px + 4, py); c.set_source_rgba(*ar, 0.8); c.set_line_width(1.5); c.stroke()
+    c.restore()
+    def copa(px, py, e, n):
+        m = math.sin(t * 2 + n) * 1.2; _pieza(c, _pe_traza_rr(px - 2.4 * e, py - 16 * e, 4.8 * e, 17 * e, 1.5), hx("9A623E"), (px - 3, py - 16 * e, px + 3, py), lw=1.5, brillo=False)
+        if nueva: [_pieza(c, _pe_elipse(px + dx * e + m, py + dy * e, rr * e, rr * e * 0.9), _mezcla(ar, (1, 0.5, 0.3), 0.15 * j), (px - 14 * e, py - 40 * e, px + 14 * e, py - 12 * e), lw=1.5, brillo=False) for j, (dx, dy, rr) in enumerate(((-7, -20, 9), (8, -21, 9), (0, -29, 11)))]
+        else: [_pieza(c, lambda q, j=j: (q.move_to(px + m * j * 0.5, py - (26 + 9 * j) * e), q.line_to(px + (13 - 2.6 * j) * e, py - (10 + 9 * j) * e), q.line_to(px - (13 - 2.6 * j) * e, py - (10 + 9 * j) * e), q.close_path()), _mezcla(ar, (1, 1, 0.6), 0.07 * j), (px - 13 * e, py - 45 * e, px + 13 * e, py - 10 * e), lw=1.5, brillo=False) for j in range(3)]
+    def casa(px, py, e, cc, tc):
+        _pieza(c, _pe_traza_rr(px - 13 * e, py - 20 * e, 26 * e, 20 * e, 1.5), cc, (px - 13 * e, py - 20 * e, px + 13 * e, py), lw=1.6, brillo=False); c.move_to(px + 5 * e, py - 19 * e); c.line_to(px + 13 * e, py - 19 * e); c.line_to(px + 13 * e, py); c.line_to(px + 5 * e, py); c.set_source_rgba(0.15, 0.05, 0.25, 0.22); c.fill()
+        _pieza(c, lambda q: (q.move_to(px - 17 * e, py - 18 * e), q.line_to(px - 9 * e, py - 33 * e), q.line_to(px + 9 * e, py - 33 * e), q.line_to(px + 17 * e, py - 18 * e), q.close_path()), tc, (px - 17 * e, py - 33 * e, px + 17 * e, py - 18 * e), lw=1.6, brillo=False)
+        rrect(c, px - 4 * e, py - 11 * e, 8 * e, 11 * e, 1.5); c.set_source_rgba(*hx("5A3350")); c.fill(); rrect(c, px - 11 * e, py - 14 * e, 5 * e, 5 * e, 0.8); c.set_source_rgba(*hx("FFF3A6")); c.fill(); rrect(c, px + 6 * e, py - 14 * e, 5 * e, 5 * e, 0.8); c.set_source_rgba(*hx("FFF3A6")); c.fill()
+    te2 = hx("4C9BFF" if not nueva else "8E63FF")[:3]; copa(-72, -8, 0.9, 1); copa(70, -10, 0.95, 2); casa(44, -8, 0.95, hx("FFF1DA")[:3], te)
+    _pieza(c, lambda q: (q.move_to(-10, -12), q.line_to(-6, -58), q.line_to(14, -58), q.line_to(18, -12), q.close_path()), hx("E6E9F8")[:3], (-10, -58, 18, -12), lw=1.8, brillo=False)                     # torre de vigía
+    for i in range(3): c.rectangle(-8.5 + i * 0.6, -26 - 13 * i, 25 - i * 1.6, 5); c.set_source_rgba(*te2, 0.9); c.fill()
+    _pieza(c, _pe_traza_rr(-12, -71, 32, 14, 2.5), te2, (-12, -71, 20, -57), lw=1.8, brillo=False); rrect(c, -8, -68, 24, 7, 1.5); c.set_source_rgba(*hx("FFF3A6")); c.fill(); _pieza(c, lambda q: (q.move_to(-15, -70), q.line_to(4, -84), q.line_to(23, -70), q.close_path()), te, (-15, -84, 23, -70), lw=1.8, brillo=False)
+    c.move_to(4, -84); c.line_to(4, -100); c.set_source_rgba(*li, 1); c.set_line_width(1.8); c.stroke(); m = 3 * math.sin(t * 6); _pieza(c, lambda q: (q.move_to(4, -100), q.curve_to(12, -103 + m, 16, -97 - m, 24, -99 + m), q.line_to(24, -90 + m), q.curve_to(16, -88 - m, 12, -94 + m, 4, -91), q.close_path()), hx("FFD23E"), (4, -103, 24, -88), lw=1.3, brillo=False)
+    casa(-46, 6, 1.12, hx("FFE0E6")[:3], te2); copa(-18, 12, 0.85, 3); copa(80, 4, 0.8, 4); copa(50, 14, 0.72, 5); _ob_fin(c, a)
+
+@contextmanager
+def despedaza(F, lt, centro, hacia, t0=0.0, dur=1.2, radio=400, n=13, hasta=1.0, al_reves=False):
+    u = max(0.0, min(1.0, (lt - t0) / max(1e-3, dur))) * hasta
+    if al_reves: u = 1 - u
+    if u <= 0.002 or _AIRE["seco"] is not None: yield u; return
+    c0 = F.c; sup = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); c1 = cairo.Context(sup); c1.set_matrix(c0.get_matrix()); F.c = c1; g0 = F.g; F.g = cairo.Context(cairo.ImageSurface(cairo.FORMAT_ARGB32, 4, 4)); F.g.set_matrix(g0.get_matrix()); s0 = _SIN_SOMBRA[0]; _SIN_SOMBRA[0] = True
+    try: yield u
+    finally: F.c = c0; F.g = g0; _SIN_SOMBRA[0] = s0
+    m = c0.get_matrix(); cx, cy = m.transform_point(*centro); px, py = m.transform_point(*hacia); ra = radio * math.hypot(m.yx, m.yy); semi = [(cx, cy)]
+    for i in range(1, n): an = i * 2.39996; rr = ra * math.sqrt(i / n) * 0.92; semi.append((cx + rr * math.cos(an), cy + rr * math.sin(an) * 0.8))
+    piezas = []
+    for i, (sx, sy) in enumerate(semi):                        # celda de Voronoi de cada semilla, recortada contra las demás
+        pol = [(sx - 3 * ra, sy - 3 * ra), (sx + 3 * ra, sy - 3 * ra), (sx + 3 * ra, sy + 3 * ra), (sx - 3 * ra, sy + 3 * ra)]
+        for j, (qx, qy) in enumerate(semi):
+            if i == j or not pol: continue
+            mx, my, nx, ny = (sx + qx) / 2, (sy + qy) / 2, qx - sx, qy - sy; d = [(vx - mx) * nx + (vy - my) * ny for vx, vy in pol]; nu = []
+            for a_ in range(len(pol)):
+                b_ = (a_ + 1) % len(pol)
+                if d[a_] <= 0: nu.append(pol[a_])
+                if d[a_] * d[b_] < 0: z = d[a_] / (d[a_] - d[b_]); nu.append((lerp(pol[a_][0], pol[b_][0], z), lerp(pol[a_][1], pol[b_][1], z)))
+            pol = nu
+        piezas.append((math.hypot(sx - px, sy - py), i, sx, sy, pol))
+    dm = max(1.0, max(v[0] for v in piezas)); dn = min(v[0] for v in piezas); c0.save(); c0.identity_matrix()
+    for d, i, sx, sy, pol in sorted(piezas, reverse=True):     # primero se van los que están más cerca del hoyo
+        v = max(0.0, min(1.0, (u * 1.75 - 0.75 * (d - dn) / max(1, dm - dn + 1)) )); e = v ** 1.8
+        if v >= 0.985: continue
+        an = math.atan2(sy - py, sx - px) + 2.2 * e; rr = d * (1 - e) + 46 * math.sin(math.pi * min(1, v * 1.5)) * (1 - e); z = 1 - 0.88 * e; qx, qy = px + rr * math.cos(an), py + rr * math.sin(an); gi = (1.0 + 1.6 * _ez(2, i)) * (1 if i % 2 else -1) * e * 2
+        c0.save(); c0.translate(qx, qy); c0.rotate(gi); c0.scale(z, z); c0.translate(-sx, -sy); ab = 1 - 0.05 * min(1, v * 8)                     # las grietas se abren
+        c0.translate(sx, sy); c0.scale(ab, ab); c0.translate(-sx, -sy); c0.new_path(); [c0.line_to(*q) for q in pol]; c0.close_path(); c0.clip(); c0.set_source_surface(sup, 0, 0); c0.paint(); c0.restore()
+    c0.restore()
+
+def autobus(F, x, y, tam=760, t=0.0, k=1.0, a=1.0, vel=1.0, voltea=False, pasajeros=4, col="oro"):
+    if k <= 0.01 or a <= 0.01: return
+    b = _ob_col(col); b = _mezcla(b, (1, 0.72, 0.08), 0.6); lu, os_, li = _ob_tonos(b); s = tam / 200.0; c = F.c; _ob_sombra(c, x, y, tam * 0.55 * k, tam * 0.055 * k, a); sx, sy, ro = _entrada(k); v = min(1, abs(vel)); sal = v * (0.9 * math.sin(t * 16) + 0.5 * math.sin(t * 27))
+    F.save(); [(q.translate(x, y), q.rotate(ro), q.scale(s * sx * (-1 if voltea else 1), s * sy)) for q in F.both()]; neg = hx("2E2A4A")[:3]; P = lambda fn, cc, caja, lw=1.8, br=False: _pieza(c, fn, hx(cc)[:3] if isinstance(cc, str) else cc, caja, lw=lw, brillo=br)
+    for q, al in ((c, 0.30), (F.g, 0.22)): q.move_to(98, -32); q.line_to(190, -46); q.line_to(196, 0); q.line_to(98, -22); q.close_path(); q.set_source(lgrad(98, 0, 190, 0, [(0, (1, 0.95, 0.6, al)), (1, (1, 0.95, 0.6, 0))])); q.fill()
+    for xx in (-56, 66): c.arc(xx, -17, 21, 0, 6.3); c.set_source_rgba(0.06, 0.04, 0.11, 1); c.fill()
+    F.save(); [q.translate(0, sal) for q in F.both()]
+    cof = lambda q: (q.move_to(56, -58), q.line_to(84, -56), q.curve_to(96, -54, 100, -46, 100, -34), q.line_to(100, -14), q.line_to(56, -14), q.close_path()); P(cof, b, (56, -58, 100, -14), 2.2)
+    caj = lambda q: (q.move_to(-98, -14), q.line_to(-98, -88), q.curve_to(-98, -98, -90, -103, -80, -103), q.line_to(48, -103), q.curve_to(60, -103, 64, -97, 65, -88), q.line_to(68, -56), q.line_to(68, -14), q.close_path()); P(caj, b, (-98, -103, 68, -14), 2.4)
+    c.save(); caj(c); c.clip(); c.rectangle(-100, -104, 170, 8); c.set_source_rgba(1, 1, 1, 0.55); c.fill()
+    for yy in (-50, -40, -26): c.rectangle(-100, yy, 172, 2.6); c.set_source_rgba(*neg, 1); c.fill()
+    _ob_brillo_pasa(c, (-98, -103, 68, -14), t, periodo=2.4, al=0.4); c.restore()
+    for i in range(6):                                         # ventanas con gente
+        px = -92 + i * 22.6; P(_pe_traza_rr(px, -90, 19.4, 31, 3.5), "2B3F78", (px, -90, px + 19, -59), 1.5); c.save(); _pe_traza_rr(px, -90, 19.4, 31, 3.5)(c); c.clip()
+        if i < pasajeros + 1 and i != 2:
+            pi = list(PIEL.values())[(i * 3) % 4][:3]; m = 1.3 * math.sin(t * 7 + i * 1.7); c.arc(px + 9.7, -68 + m, 7, 0, 6.3); c.set_source_rgba(*pi, 1); c.fill(); c.arc(px + 9.7, -70 + m, 7.4, math.pi * 0.95, math.pi * 2.05); c.close_path(); c.set_source_rgba(*list(PELO.values())[(i * 2) % 6][:3], 1); c.fill(); [(c.arc(px + 9.7 + dx, -67 + m, 1.1, 0, 6.3), c.set_source_rgba(0.08, 0.06, 0.15, 1), c.fill()) for dx in (-1, 4)]
+            rrect(c, px + 1.5, -61 + m, 16.4, 10, 3); c.set_source_rgba(*hx(("FF7A5C", "3FE0C8", "FFD23E", "9D7BFF", "FF6FB0", "6BD45A")[i])); c.fill()
+        c.move_to(px - 2, -58); c.line_to(px + 11, -92); c.line_to(px + 17, -92); c.line_to(px + 4, -58); c.close_path(); c.set_source_rgba(0.8, 0.95, 1, 0.28); c.fill(); c.restore()
+    P(_pe_traza_rr(46, -90, 17, 72, 3), "2B3F78", (46, -90, 63, -18), 1.6); c.rectangle(53.6, -89, 2, 70); c.set_source_rgba(*b, 1); c.fill(); c.move_to(48, -50); c.line_to(58, -88); c.line_to(62, -88); c.line_to(52, -50); c.close_path(); c.set_source_rgba(0.8, 0.95, 1, 0.3); c.fill()
+    P(_pe_traza_rr(88, -20, 17, 9, 3), neg, (88, -20, 105, -11), 1.5); P(_pe_traza_rr(-104, -20, 14, 9, 3), neg, (-104, -20, -90, -11), 1.5); P(_pe_elipse(96, -36, 5.5, 6.5), "FFF6C2", (90, -43, 102, -29), 1.5); F.g.arc(96, -36, 6, 0, 6.3); F.g.set_source_rgba(1, 0.95, 0.6, 0.8); F.g.fill()
+    P(_pe_traza_rr(-101, -44, 6, 10, 2), "FF3048", (-101, -44, -95, -34), 1.3); z = int(t * 4) % 2
+    for i, px in enumerate((-88, 40)): P(_pe_elipse(px, -105, 5, 4.5), "FF5A4A" if i == z else "8C2A3A", (px - 5, -110, px + 5, -100), 1.4); (F.g.arc(px, -105, 6, 0, 6.3), F.g.set_source_rgba(1, 0.3, 0.2, 0.9), F.g.fill()) if i == z else None
+    F.restore(); [_llanta(c, xx, -16, 16, t * 12 * vel, v) for xx in (-56, 66)]; F.restore()
+
+def muro_pantallas(F, t, pantalla=None, cols=7, filas=11, centro=True, a=1.0):
+    _ESCENARIO[0] = True; c = F.c; ew = W / cols; eh = H / filas; R = 6                          # la pantalla se dibuja UNA vez y se repite
+    c.set_source(lgrad(0, 0, 0, H, [(0, hx("0A0724")), (1, hx("1B0F45"))])); c.rectangle(-W, -H, 3 * W, 3 * H); c.fill(); tw_, th_ = ew * 0.90, eh * 0.80; f2 = _FM(int(tw_ * R), int(th_ * R)); [q.scale(R, R) for q in f2.both()]
+    (pantalla or (lambda f, x, y, w, h: (f.c.set_source_rgba(0, 0, 0, 1), f.c.paint(), hoyo_negro(f, x + w / 2, y + h / 2, min(w, h) * 0.62, t=t, fuerza=0))))(f2, 0, 0, tw_, th_); f2.surf.flush(); ce = (cols // 2, filas // 2)
+    for j in range(-1, filas + 1):
+        for i in range(-1, cols + 1):
+            x, y = (i + 0.05) * ew, (j + 0.08) * eh; n = (i * 7 + j * 13) % 50; cc = hx(("3F4C9E", "7A3FB0", "B0407E", "2F7F9E", "4E3A8E")[n % 5])[:3]
+            rrect(c, x - ew * 0.03, y - eh * 0.04, tw_ + ew * 0.06, th_ + eh * 0.10, ew * 0.07); c.set_source(lgrad(x, y, x + tw_, y + th_, [(0, (*_mezcla(cc, (1, 1, 1), 0.35), a)), (0.5, (*cc, a)), (1, (*_mezcla(cc, (0, 0, 0.1), 0.55), a))])); c.fill()
+            c.save(); rrect(c, x, y, tw_, th_, ew * 0.05); c.clip(); c.translate(x, y); c.scale(1 / R, 1 / R); c.set_source_surface(f2.surf, 0, 0); c.paint_with_alpha(a); c.restore()
+            c.save(); rrect(c, x, y, tw_, th_, ew * 0.05); c.clip(); c.move_to(x, y + th_ * 0.7); c.line_to(x + tw_ * 0.45, y); c.line_to(x + tw_ * 0.62, y); c.line_to(x, y + th_); c.close_path(); c.set_source_rgba(1, 1, 1, 0.07 * a); c.fill(); c.restore()
+            c.rectangle(x + tw_ * 0.42, y + th_ + eh * 0.06, tw_ * 0.16, eh * 0.07); c.set_source_rgba(*_mezcla(cc, (0, 0, 0.1), 0.6), a); c.fill()
+            if int(t * 3 + n) % 4 == 0 and not (centro and (i, j) == ce): c.arc(x + tw_ * 0.94, y + th_ + eh * 0.028, ew * 0.012, 0, 6.3); c.set_source_rgba(0.4, 1, 0.6, a); c.fill()
+for _n in "hoyo_negro isla autobus".split(): globals()[_n] = _con_pop(globals()[_n])
+globals()["autobus"] = _con_aire(autobus)
+
+# ---------- 20 dic 2026: MUNDO DE JUEGO EN PÍXELES (PRIORIDAD de Dany: "como la parte plana de retro-cubitos"), hecho de origen en la cuadrícula ----------
+#   m = mundo_pixel(F, t, lt, lugar="bosque"|"dia"|"cueva"|"desierto"|"nieve"|"castillo"|"espacio", quien="robot", accion="corre", …)
+#     Todo se dibuja con mapas de bloques en 72 × 128 píxeles de 15 px (pixel=15; 20 o 24 = más de cerca): suelo de ladrillo con orilla, plataformas,
+#     cerros, árboles, nubes y luna en capas que se mueven distinto; el personaje corre, brinca enemigos y hoyos y toma monedas; 12 dibujos por segundo.
+#     quien   = "robot" "plomero" "explorador" "caballero" "ninja" "princesa" "mago" "nino" (personas por oficio) · "erizo" "raton" "rana" "tortuga"
+#               "gato" "dragon" (el animal real, en sus colores) · None = solo el lugar
+#     accion  = "corre" (recorre el nivel solo) · "quieto" (espera y parpadea: "¿qué pasa si no tocas nada?") · "salta" · "festeja" · "cae" (pierde)
+#     enemigo = "gelatina" "murcielago" "fantasma" "caracol" "huesos" | None        vel = píxeles por segundo (22)     x0 = en qué parte del nivel empieza
+#     hud     = "PUNTOS" (o None); valor = None (suma solo) o un número o texto      letrero = "GAME OVER" (grande, en letra de píxel) y letrero_y (0-128)
+#     extras  = [("cofre", 40, 0), ("puerta", 60, 0), …] en la pantalla: (objeto, x, altura sobre el suelo) en píxeles del mundo: moneda gema corazon
+#               llave cofre cofre_abierto puerta bandera bloque ladrillo pinchos letrero cartucho reloj calavera estrella antorcha  + cualquier personaje o enemigo
+#     piso    = y (px de pantalla) del suelo: 1290 (así la mascota queda sobre los ladrillos). Devuelve {"x", "y", "arriba", "monedas"} del personaje en px.
+#   Sirve con o sin motor.RETRO["on"]; con RETRO, persona() y los demás dibujos de la MISMA toma salen en la misma cuadrícula. Trae rayas de tele vieja.
+#   No uses camara() encima: para acercarte, cambia pixel=15 → 24 de golpe.
+def _rayas_tele(F):
+    """rayas suaves de tele vieja y orillas un poco oscuras"""
+    F.surf.flush(); d = np.ndarray((H, W, 4), np.uint8, F.surf.get_data())
+    if "f" not in _MP_CACHE:
+        f = np.ones(H, np.float32); f[4::5] = 0.80; f[3::5] = 0.92; yy = np.abs(np.linspace(-1, 1, H)) ** 4 * 0.09; xx = np.abs(np.linspace(-1, 1, W)) ** 4 * 0.09; _MP_CACHE["f"] = ((f * 1.05 - yy)[:, None] - xx[None]).clip(0, 1.05)[:, :, None]
+    d[:, :, :3] = np.minimum(255, d[:, :, :3] * _MP_CACHE["f"]).astype(np.uint8); F.surf.mark_dirty()
+_MP_CACHE = {}
+def _mp_hex(h): return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), 255)
+_MP_PAL = dict(k="171233", w="FFFFFF", p="F2B98A", q="C97F55", r="E8475F", y="FFD23F", o="FF9A3D", g="4FC46A", v="2C8A55", b="4F8BFF", n="2C3C8C", c="3FE8FF", l="B9A4F5", u="6A3FD0", m="FF6FC8",
+               t="B98A5A", z="7A5236", s="C4CEE6", d="7F8BB0", e="4A4F78", i="F4E3B8", f="E8843A", a="2EB8A6", j="1F7F80", x="57606F", h="8C3F2E")
+def _mp(filas, pal=None, orilla=True, voltea=False):
+    """mapa de letras → imagen con contorno oscuro de un píxel"""
+    key = (tuple(filas), tuple(sorted((pal or {}).items())), orilla, voltea)
+    if key in _MP_CACHE: return _MP_CACHE[key]
+    P = dict(_MP_PAL, **(pal or {})); w = max(map(len, filas)); a = np.zeros((len(filas), w, 4), np.uint8)
+    for j, f in enumerate(filas):
+        for i, ch in enumerate(f):
+            if ch not in ". ": a[j, i] = _mp_hex(P[ch])
+    if orilla:
+        b = np.zeros((a.shape[0] + 2, w + 2, 4), np.uint8); b[1:-1, 1:-1] = a; op = b[:, :, 3] > 0; q = np.zeros_like(op); q[1:] |= op[:-1]; q[:-1] |= op[1:]; q[:, 1:] |= op[:, :-1]; q[:, :-1] |= op[:, 1:]; b[q & ~op] = _mp_hex(P["k"]); a = b
+    if voltea: a = a[:, ::-1]
+    _MP_CACHE[key] = a; return a
+def _mp_pon(M, a, x, y):
+    """pega a con su centro de abajo en (x, y)"""
+    h, w = a.shape[:2]; x0, y0 = int(round(x - w / 2)), int(round(y - h)); X0, Y0, X1, Y1 = max(0, x0), max(0, y0), min(M.shape[1], x0 + w), min(M.shape[0], y0 + h)
+    if X1 <= X0 or Y1 <= Y0: return
+    s = a[Y0 - y0:Y1 - y0, X0 - x0:X1 - x0]; m = s[:, :, 3] > 0; M[Y0:Y1, X0:X1][m] = s[m][:, :3]
+# personas: cabeza (8 filas) + cuerpo (6) + piernas (4) según el paso
+_MP_PIER = {"para": ("...ooo.ooo...", "...ooo.ooo...", "...ooo.ooo...", "...zzzzzzzz.."), "p0": ("...ooooooo...", "..ooo..ooo...", ".zooo..oooz..", ".zz......zz.."), "p1": ("....ooooo....", "....ooooo....", "....oooo.....", "....zzzzz...."),
+            "salto": ("..oooooooo...", ".oooo..oooz..", ".zoo....zzz..", ".zz.........."), "falda": (".yuuuuuuuuuy.", ".uuuuuuuuuuu.", "uuuuuuuuuuuuu", "...zz...zz...")}
+_MP_CARA = ("..ppkpppkpp..", ".pppkpppkppp.", ".ppppppppppp.", "..pppkkpppp..")
+_MP_CAB = {"plomero": ("....yyyyy....", "..yywwyyyyy..", "..yyyyyyyyy..", ".fffffffffff."), "explorador": ("....iiiii....", "...iiiiiii...", "..hhhhhhhhh..", "iiiiiiiiiiiii"), "ninja": ("...nnnnnnn...", "..nnnnnnnnn..", ".nnnnnnnnnnn.", ".rrrrrrrrrrr."),
+           "princesa": ("......c......", "...sswssss...", "..hhhhhhhhh..", ".hhhpppppphh."), "mago": ("......u......", ".....uuu.....", "....uyuuu....", ".uuuuuuuuuuu."), "nino": ("....hhhhh....", "..hhhhhhhhh..", "..hhhhhhhhh..", "..hhhppphph.."),
+           "caballero": ("......r......", "....srrrs....", "..sssssssss..", "..ssswsssss..")}
+_MP_CUE = {"plomero": ("...iiaiaii...", "..iiiaaaiii..", ".iiiayayaiii.", ".pp.aaaaa.pp.", "....aaaaa....", "....aaaaa...."), "explorador": ("...tttittt...", "..tttttttht..", ".ttttttthtt..", ".pp.ttthttpp.", "....hhyhh....", "....ttttt...."),
+           "ninja": ("...nnnnnnn...", "..nnnnnnnnn..", ".nnnnnnnnnnn.", ".pp.nnnnn.pp.", "....rrrrr....", "....nnnnn...."), "princesa": ("..hlllllllh..", "..lllllllll..", ".lllwlwlwlll.", ".pp.lllll.pp.", "....uuuuu....", "...lllllll..."),
+           "mago": ("...sssssss...", "..uusssssuu..", ".uuuusssuuuu.", ".pp.uusuu.pp.", "....yyyyy....", "....uuuuu...."), "nino": ("...ggggggg...", "..ggggggggg..", ".gggwwwwwggg.", ".pp.ggggg.pp.", "....ggggg....", "....ggggg...."),
+           "caballero": ("...ddddddd...", "..sssssssss..", ".sssdsssdsss.", ".dd.sssss.dd.", "....zzyzz....", "....ddddd....")}
+_MP_BRA = {"arriba": ("pp.........pp", "..")}
+_MP_PANT = {"plomero": "a", "explorador": "t", "ninja": "n", "princesa": "l", "mago": "u", "nino": "b", "caballero": "d"}
+def _mp_persona(q, pose, t, parp):
+    """13 × 18 píxeles"""
+    cara = list(_MP_CARA); cu = list(_MP_CUE[q]); pi = {"princesa": "p", "caballero": "d"}.get(q)
+    if parp: cara[0] = "..ppppppppp.."
+    if q == "ninja": cara[2] = ".nnnnnnnnnnn."; cara[3] = "..nnnnnnnnn.."
+    if q == "mago": cara[2] = ".pppsssssppp."; cara[3] = "..sssssssss.."
+    if q == "caballero": cara = ["..sekkkkkes..", "..ssskekess..", "..sssssssss..", "...ddddddd..."]
+    if q == "princesa": cara = [".hppkpppkpph."] + [".hppkpppkpph.", ".hppppppppph.", ".hhpprrrpphh."]; cara[0] = ".hppppppppph." if parp else cara[0]
+    cab = list(_MP_CAB[q]) + cara; pn = pose if pose in _MP_PIER else "para"; pier = [f.replace("o", _MP_PANT[q]) for f in _MP_PIER[pn]]
+    if q in ("princesa", "mago") and pn == "para": pier = [f.replace("u", _MP_PANT[q]) for f in _MP_PIER["falda"]]
+    if pose in ("salto", "festeja", "cae"): cu[3] = cu[3].replace("p", ".").replace("dd", "..") if q != "caballero" else "....sssss...."; cab[7] = "pp" + cab[7][2:11] + "pp"; cab[6] = "pp" + cab[6][2:11] + "pp" if pose != "cae" else cab[6]
+    elif pose == "p0": cu[3] = "pp" + cu[3][2:]; cu[2] = cu[2][:-2] + "pp"; cu[3] = cu[3][:-2] + ".."
+    if pose == "p1": cab = ["." * 13] + cab[:]; cu = cu[:5]                         # el cuerpo baja un píxel al pasar
+    return _mp(cab + cu + pier)
+_MP_ROBOT = [".......y......", ".......l......", ".llllllllllll.", "llllllllllllll", "llkkkkkkkkkkll", "llkkcckkcckkll", "llkkcckkcckkll", "llkkkkkkkkkkll", "llkckkkkkkckll", "llkkcccccckkll", "llkkkkkkkkkkll", "llllllllllllll", ".llllllllllll.", "...uuuuuuuu...", ".l.ubuoumuu.l.", ".l.uuuuuuuu.l.", ".m.uuuuuuuu.m."]
+_MP_ROBP = {"para": ("...ll....ll...", "...mm....mm..."), "p0": ("..ll......ll..", "..mm......mm.."), "p1": (".....llll.....", ".....mmmm....."), "salto": ("..ll....ll....", "..mm....mm....")}
+_MP_FIG = {   # (mapa, mapa 2) → dos dibujos de andar
+ "erizo": ((".....tztz........", "..tzztzztzz......", ".zztzztzztzzz....", "tzztzztzztzzii...", "zztzztzztzziiiii.", "tzztzztzztziikiii", "zztzztzztzziiiiik", ".tzztzztzziiiiii.", "..zziiiiiiiiii...", "...qq..qq..qq...."), ("...qq....qq.qq...",)),
+ "raton": ((".........mm..mm..", "........mmsssmms.", ".........sssssss.", "...ssssssskssksss", ".ssssssssssssssmm", "ssssssssssssssss.", "sssssssiiiissss..", "msssssssiiisss...", "m.mm..mm...mm....", "mm..............."), ("m..mm...mm.mm....", "mm...............")),
+ "rana": (("...gww....gww....", "...gwk....gwk....", "..gggggggggggg...", ".gggggggggggggg..", ".gvvvvvvvvvvvvg..", ".ggiiiiiiiiiigg..", "gggiiiiiiiiiiggg.", "ggvgiiiiiiiigvgg.", "gggggg....gggggg."), ("gggg..........ggg",)),
+ "tortuga": (("......zzzz.......", "....zzttttzz.....", "...zttzttzttz....", "..zttzttttzttz.gg", "..ztzttttttztzggg", ".zttzttzztzttzgkg", ".zzzzzzzzzzzzzggg", "..iiiiiiiiiiigggg", "...ggg.....ggg..."), ("..ggg.......ggg..",)),
+ "gato": ((".........o...o...", ".o.......oo.oo...", "o........ooooooo.", "o........okookoo.", "oo..ooooooooomoo.", ".oooofoofooowwww.", "..ooofoofoooowwo.", "..ooooooooooooo..", "..oo.oo..oo.oo...", "..ww.ww..ww.ww..."), ("..oo.oo..oo.oo...", ".ww...ww.ww..ww..")),
+ "dragon": (("..........ii..ii.", "...aa......aaaa..", "..aaaa....aaaaaa.", ".ajajaa...akaaka.", ".j.jaaa...aaaaaaa", "....aaaaaaaaaaaaa", "aa..aaaiiiaaakkkk", ".aa.aaiiiiiaaa...", "..aaaaiiiiiaaa...", "....aaaiiiaaa....", "....aa....aa....."), ("...aa......aa....",)),
+ "gelatina": (("....ffff....", "..ffffffff..", ".fowwffwwff.", ".ffwkffwkff.", "ffffffffffff", "ffffkkkkffff", "ffffffffffff", "ffffffffffff"), None),
+ "murcielago": (("u....u..u....u", "uu..uuuuuu..uu", "uuuuuyuuyuuuuu", "uuuuuuuuuuuuuu", "u.uuuwuuwuuu.u", "....uuuuuu...."), ("u....u..u....u", "....uuuuuu....", "..uuuyuuyuuu..", ".uuuuuuuuuuuu.", "uuuuuwuuwuuuuu", "uu..uuuuuu..uu")),
+ "fantasma": (("....wwww....", "..wwwwwwww..", ".wwwwwwwwww.", ".wwkkwwkkww.", ".wwkkwwkkww.", "wwwwwwwwwwww", "wwwwkkkkwwww", "wwwwwkkwwwww", "sswwwwwwwwss", "ssssssssssss", "ss.sss.sss.s"), ("s.sss.sss.ss",)),
+ "caracol": (("....rrrrr.....", "..rrooooorr...", ".rroorrroorr.i", ".rorrooorror.i", ".roroorrorrori", ".rorrrrorrorii", ".rroooorrriiki", "..rrrrrriiiiii", "iiiiiiiiiiiii."), (".iiiiiiiiiiiii",)),
+ "huesos": (("..wwwwwww..", ".wwwwwwwww.", ".wkkwwwkkw.", ".wkkwwwkkw.", ".wwwwkwwww.", "..wwwwwww..", "..wkwkwkw..", ".....w.....", ".wwwwwwwww.", "w...www...w", "w..wwwww..w", "....www....", "...w...w...", "...w...w...", "..ww...ww.."), ("....w..w...", "....w..w...", "...ww..ww..")),
+ "gema": (("...mmmmm...", "..mwmmmmm..", ".mwwmmmmum.", "mwwmmmmmuum", ".mmmmmmuuu.", "..mmmmuuu..", "...mmuuu...", "....muu....", ".....u....."), None), "corazon": ((".rrr...rrr.", "rwwrr.rrrrr", "rwrrrrrrrrr", "rrrrrrrrrrr", ".rrrrrrrrh.", "..rrrrrhh..", "...rrrhh...", "....rhh....", ".....h....."), None),
+ "llave": ((".yyy.......", "yy.yy......", "y...yyyyyyy", "yy.yy..y.yy", ".yyy...y..y"), None), "estrella": ((".....y.....", "....yyy....", "....yyy....", "yyyywyyyyyy", ".yyykykyyy.", "..yykykyy..", "..yyyyyyy..", ".yyyyoyyyy.", ".yyo...oyy.", ".o.......o."), None),
+ "cofre": ((".hhhhhhhhhhhh.", "hzzzzzzzzzzzzh", "hzzzzzzzzzzzzh", "yyyyyyyyyyyyyy", "hzzzzywwyzzzzh", "hzzzzykkyzzzzh", "hzzzzzyyzzzzzh", "hzzzzzzzzzzzzh", "hhhhhhhhhhhhhh"), None),
+ "cofre_abierto": (("hhhhhhhhhhhhhh", "hzzzzzzzzzzzzh", "hzzzzzzzzzzzzh", "h.y.wy..yw.y.h", "hyyyyywyyyyyyh", "yyyyyyyyyyyyyy", "hzzzzywwyzzzzh", "hzzzzzyyzzzzzh", "hzzzzzzzzzzzzh", "hhhhhhhhhhhhhh"), None),
+ "puerta": (("...ssssssss...", "..sszzzzzzss..", ".sszzhzzhzzss.", "sszzzhzzhzzzss", "szzzzhzzhzzzzs", "szzzzhzzhzzzzs", "szzzzhzzhzzzzs", "szzzzhzzhyyzzs", "szzzzhzzhyyzzs", "szzzzhzzhzzzzs", "szzzzhzzhzzzzs", "szzzzhzzhzzzzs", "szzzzhzzhzzzzs", "szzzzhzzhzzzzs", "szzzzhzzhzzzzs", "ssssssssssssss"), None),
+ "bandera": (("yy...........", "yywwwwww.....", ".dmmwwmmwwmm.", ".dmmwwmmwwmm.", ".dwwmmwwmmww.", ".dwwmmwwmmww.", ".dmmwwmmwwmm.", ".d....mmwwmm.") + (".d...........",) * 14 + ("eee..........",), None),
+ "bloque": (("llllllllllll", "luuuuuuuuuul", "luyuuuuuuyul", "luuuuyyuuuul", "luuuyyyyuuul", "luyyyyyyyyul", "luuyyyyyyuul", "luuyyyyyyuul", "luuyyuuyyuul", "luyuuuuuuyul", "luuuuuuuuuul", "llllllllllll"), None),
+ "ladrillo": (("ooooooozoooo", "ffffffozffff", "ffffffozffff", "zzzzzzzzzzzz", "ooozoooooooo", "ffozffffffff", "ffozffffffff", "zzzzzzzzzzzz", "ooooooozoooo", "ffffffozffff", "ffffffozffff", "zzzzzzzzzzzz"), None),
+ "pinchos": (("...w....w....w..", "...w....w....w..", "..wsd..wsd..wsd.", "..wsd..wsd..wsd.", ".wssdd.wssdd.wsd", ".wssdd.wssdd.wsd", "eeeeeeeeeeeeeeee"), None),
+ "letrero": (("ttttttttttttttt", "tiiiiiiiiiiiiit", "tizzzzizzzizzit", "tiiiiiiiiiiiiit", "tizzizzzzizziit", "tiiiiiiiiiiiiit", "ttttttttttttttt", "......zzz......", "......zzz......", "......zzz......", "......zzz......"), None),
+ "cartucho": (("ddddddddddddd", "dsssssssssssd", "dsdsdsdsdsdsd", "dsssssssssssd", "dsnnnnnnnnnsd", "dsncnnnynnnsd", "dsnnnnyyynnsd", "dsnnnnnynnnsd", "dsncnnnnncnsd", "dsnnnnnnnnnsd", "dsssssssssssd", "dddsdsdsdsddd", "..dsdsdsdsd.."), None),
+ "reloj": (("....yyy....", "...rrrrr...", ".rrwwwwwrr.", ".rwwwkwwwr.", "rwwwwkwwwwr", "rwwwwkwwwwr", "rwwwwkkkwwr", "rwwwwwwwwwr", ".rwwwwwwwr.", ".rrwwwwwrr.", "...rrrrr..."), None),
+ "calavera": ((".wwwwwww.", "wwwwwwwww", "wkkwwwkkw", "wkkwwwkkw", "wwwwkwwww", ".wwwwwww.", ".wkwkwkw."), None),
+ "antorcha": (("...y...", "..yoy..", ".yoroy.", ".yorry.", "..yry..", "..zzz..", "..zhz..", "...z...", "...z..."), ("..y....", ".yoy...", ".yoroy.", ".yrroy.", "..yry..", "..zzz..", "..zhz..", "...z...", "...z..."))}
+_MP_MON = [("..yyyy..", ".yywwyy.", "yyywwyyy", "yywyywyy", "yywyywyy", "yyywwyyo", ".yywwyo.", "..yyoo.."), ("..yyy..", ".yywyy.", ".ywywy.", ".ywywy.", ".ywywy.", ".ywywy.", ".yywyo.", "..yoo.."), (".yo.", ".yo.", ".yo.", ".yo.", ".yo.", ".yo.", ".yo.", ".yo.")]
+def _mp_fig(q, pose="para", t=0.0, parp=False, voltea=False):
+    if q == "moneda": i = int(t * 8) % 4; return _mp(_MP_MON[(0, 1, 2, 1)[i]], voltea=i == 3)
+    if q == "robot":
+        f = list(_MP_ROBOT)
+        if parp: f[5] = f[7]
+        if pose in ("salto", "festeja", "cae"): f[14], f[15], f[16] = "...ubuoumuu...", "...uuuuuuuu...", "...uuuuuuuu..."; f[10] = "m" + f[10][1:-1] + "m"; f[11] = "l" + f[11][1:]
+        a = _mp(f + list(_MP_ROBP.get(pose, _MP_ROBP["para"]))); return a[:, ::-1] if voltea else a
+    if q in _MP_CAB: a = _mp_persona(q, pose, t, parp); return a[:, ::-1] if voltea else a
+    f1, f2 = _MP_FIG[q]; f1 = list(f1)
+    if f2 and (pose in ("p1", "salto") if q not in ("murcielago", "fantasma", "caracol", "huesos", "antorcha") else int(t * (8 if q in ("murcielago", "antorcha") else 4)) % 2): f1 = f1[:len(f1) - len(f2)] + list(f2)
+    if q in ("gelatina",) and int(t * 4) % 2: f1 = f1[:4] + f1[5:]
+    if parp and q in ("erizo", "raton", "rana", "gato", "tortuga", "dragon"): f1 = [r.replace("k", {"erizo": "i", "raton": "s", "rana": "g", "gato": "o", "tortuga": "g", "dragon": "a"}[q]) if j < 6 else r for j, r in enumerate(f1)]
+    return _mp(f1, voltea=voltea)
+_MP_GL = {c_: f.split() for c_, f in {"0": "111 101 101 101 111", "1": "010 110 010 010 111", "2": "111 001 111 100 111", "3": "111 001 111 001 111", "4": "101 101 111 001 001", "5": "111 100 111 001 111", "6": "111 100 111 101 111", "7": "111 001 001 010 010", "8": "111 101 111 101 111", "9": "111 101 111 001 111",
+          "A": "010 101 111 101 101", "B": "110 101 110 101 110", "C": "011 100 100 100 011", "D": "110 101 101 101 110", "E": "111 100 110 100 111", "F": "111 100 110 100 100", "G": "011 100 101 101 011", "H": "101 101 111 101 101", "I": "111 010 010 010 111", "J": "001 001 001 101 010", "K": "101 101 110 101 101", "L": "100 100 100 100 111",
+          "M": "10001 11011 10101 10001 10001", "N": "1001 1101 1011 1001 1001", "Ñ": "1111 0000 1101 1011 1001", "O": "111 101 101 101 111", "P": "111 101 111 100 100", "Q": "111 101 101 111 001", "R": "110 101 110 101 101", "S": "011 100 010 001 110", "T": "111 010 010 010 010", "U": "101 101 101 101 111", "V": "101 101 101 101 010",
+          "W": "10001 10001 10101 11011 10001", "X": "101 101 010 101 101", "Y": "101 101 010 010 010", "Z": "111 001 010 100 111", " ": "00 00 00 00 00", "!": "1 1 1 0 1", "?": "111 001 011 000 010", "-": "000 000 111 000 000", ":": "0 1 0 1 0", "/": "001 001 010 100 100", "+": "000 010 111 010 000", "%": "101 001 010 100 101", ".": "0 0 0 0 1"}.items()}
+def _mp_texto(M, s, x, y, col="w", esc=1, centro=False):
+    s = "".join(ch if ch == "Ñ" else unicodedata.normalize("NFD", ch)[0] for ch in str(s).upper()); L = [_MP_GL.get(ch, _MP_GL[" "]) for ch in s]; an = (sum(len(g[0]) + 1 for g in L) - 1) * esc; x = int(round(x - an / 2)) if centro else int(x); y = int(y)
+    for dx, dy, cc in (((1, 1, "k"), (0, 1, "k"), (1, 0, "k"), (0, 0, col)) if esc == 1 else ((esc, esc, "k"), (0, esc, "k"), (-1, 0, "k"), (0, -1, "k"), (esc, 0, "k"), (0, 0, col))):
+        rgb = _mp_hex(_MP_PAL.get(cc, cc))[:3]; q = x
+        for g in L:
+            for j, f in enumerate(g):
+                for i, v in enumerate(f):
+                    if v == "1": X, Y = q + i * esc + dx, y + j * esc + dy; M[max(0, Y):max(0, Y + esc), max(0, X):max(0, X + esc)] = rgb
+            q += (len(g[0]) + 1) * esc
+    return an
+_MP_LUG = {   # cielo (bandas de arriba a abajo), cerros lejos (claro, oscuro), cerca, árbol (hoja clara, hoja, tronco), orilla (2), ladrillo (claro, medio, junta), plataforma (arriba, cuerpo, junta)
+ "bosque": (("1B1458", "241A6E", "2E2484"), ("5A6BD0", "3F4FB0"), ("525AC0", "3A3F9C"), ("2FC890", "1FA37A", "8A5A44"), ("4FE08A", "35B870"), ("8F5ED0", "7A4BB8", "5B3590"), ("5FD8FF", "4F7BE6", "3B5FC4")),
+ "dia": (("3C9DF0", "62B8FA", "93D4FF"), ("B7E3F7", "97CFEE"), ("7CCB8E", "63B57C"), ("6FD668", "3FAE58", "8A5A44"), ("7FE05A", "4FB648"), ("F0A860", "D98545", "A85A34"), ("FFE08A", "F0A860", "C07038")),
+ "cueva": (("0B1030", "101840", "162252"), ("22356E", "1B2A5C"), ("2B4684", "223A70"), ("5FE8E0", "2FA8C0", "2B4684"), ("5FE8E0", "3FB8C8"), ("4A66A8", "3A5290", "283A6C"), ("5FE8E0", "4A66A8", "33497E")),
+ "desierto": (("3B1A66", "8A3A86", "F0786A"), ("B0506E", "94406A"), ("D97A58", "BC6050"), ("6CC070", "3F9A60", "3F9A60"), ("FFD888", "F0B45C"), ("E89A58", "D07E48", "A05A3C"), ("FFD888", "E89A58", "B0683C")),
+ "nieve": (("1A2A6A", "28439A", "4A72C8"), ("A8C8F4", "86A8E0"), ("C8DEFA", "A0BEEA"), ("E8F4FF", "5FA8B8", "6A5A7A"), ("FFFFFF", "CFE4FA"), ("8FA8DC", "7890C8", "566AA4"), ("FFFFFF", "9FC0F0", "7090D0")),
+ "castillo": (("140A26", "1E1038", "2A1648"), ("3E2A62", "322052"), ("4A3474", "3A2860"), None, ("B9C2E6", "8C96C4"), ("6E78A8", "5A6392", "3C4470"), ("C87060", "A04A50", "702E40")),
+ "espacio": (("06061C", "0A0A2A", "120F3C"), ("5A4A8E", "45387A"), ("6E5CA8", "54458C"), None, ("D8DCF4", "AEB4DC"), ("8A90C0", "747AAC", "555A88"), ("FF8FC8", "C858A0", "943A7C"))}
+_mpr = np.random.default_rng(20).random((9, 97))
+def _mp_h(a, i): return float(_mpr[a % 9][int(i) % 97])
+def _mp_c(h): return _mp_hex(h)[:3]
+def _mp_nivel(x):
+    """recorrido del personaje: altura de los pies sobre el suelo y si va en el aire, según lo que ha avanzado (se repite cada 120)"""
+    u = x % 120.0; par = lambda a, b, h0, h1, alto: (h0 + (h1 - h0) * (u - a) / (b - a) + 4 * alto * ((u - a) / (b - a)) * (1 - (u - a) / (b - a)), True)
+    if 14 <= u < 34: return par(14, 34, 0, 0, 19)                # brinca al enemigo (en 24)
+    if 44 <= u < 56: return par(44, 56, 0, 17, 8)                # sube a la plataforma (54-78)
+    if 56 <= u < 76: return 17.0, False
+    if 76 <= u < 86: return par(76, 86, 17, 0, 3)
+    if 92 <= u < 110: return par(92, 110, 0, 0, 15)              # brinca el hoyo (97-105)
+    return 0.0, False
+_MP_MONX = ((17, 24), (24, 31), (31, 24), (60, 30), (66, 30), (72, 30), (101, 27))
+def mundo_pixel(F, t, lt=None, lugar="bosque", quien="robot", accion="corre", enemigo="gelatina", vel=22.0, x0=0.0, hud="PUNTOS", valor=None, letrero=None, letrero_y=60, letrero_col="w",
+                extras=(), pixel=15, piso=1290, monedas=True, plataformas=True, hoyos=True, px=None, voltea=False, nubes=True):
+    lt = t if lt is None else lt; n = min((10, 12, 15, 20, 24, 30), key=lambda d: abs(d - pixel)); w, h = W // n, H // n; g_ = int(round(piso / n)); px = int(w * 0.36) if px is None else int(px)
+    if _AIRE["seco"] is not None or F.surf.get_width() != W: return {"x": px * n, "y": piso, "arriba": piso - 18 * n, "monedas": 0}
+    _ESCENARIO[0] = True; _MUNDO[0] = n; tq = math.floor(t * 12 + 1e-6) / 12; lq = max(0.0, math.floor(lt * 12 + 1e-6) / 12); anda = accion == "corre"; av = x0 + (vel * lq if anda else 0.0); cam = int(av) - px
+    ci, c1, c2, ar, pa, la, pl = _MP_LUG.get(lugar, _MP_LUG["bosque"]); M = np.zeros((h, w, 3), np.uint8); Y, X = np.mgrid[0:h, 0:w]
+    cor = [int(g_ * 0.42), int(g_ * 0.72)]; M[:] = _mp_c(ci[0])                                              # cielo en bandas con orilla tramada
+    for y_, cc in zip(cor, ci[1:]): M[y_:] = _mp_c(cc); M[y_ - 2:y_][(X[y_ - 2:y_] + Y[y_ - 2:y_]) % 2 == 0] = _mp_c(cc); M[y_ - 4:y_ - 2][(X[y_ - 4:y_ - 2] % 4 == 0) & (Y[y_ - 4:y_ - 2] % 2 == 0)] = _mp_c(cc)
+    if lugar != "dia" and lugar != "castillo":
+        for i in range(46 if lugar != "cueva" else 18):
+            xx, yy = int(_mp_h(0, i) * w * 1.6 - cam * 0.04) % w, int(_mp_h(1, i) * g_ * 0.62)
+            if lugar != "desierto" or yy < g_ * 0.35: M[yy, xx] = _mp_c(("FFFFFF", "BFE8FF", "FFD0F0")[i % 3]) if int(tq * 3 + i) % 7 else M[yy, xx]
+    def disco(cx, cy, r, cc, c_2=None, man=()):
+        m = (X - cx) ** 2 + (Y - cy) ** 2 <= r * r + r * 0.6; M[m] = _mp_c(cc)
+        for dx, dy, q in man: M[m & ((X - cx - dx) ** 2 + (Y - cy - dy) ** 2 <= q * q + 1)] = _mp_c(c_2)
+    lx, ly = int(w * 0.74 - cam * 0.03) % (w + 40) if anda else int(w * 0.74), int(g_ * 0.33)
+    if lugar in ("bosque", "nieve"): disco(lx, ly, 10 if n <= 15 else 8, "FFE9A0" if lugar == "bosque" else "EAF4FF", "E9C86A" if lugar == "bosque" else "B8CCEE", ((4, -3, 2), (-4, 4, 1.6), (-2, -4, 1)))
+    elif lugar == "dia": disco(lx, ly, 9, "FFF6B8"); disco(lx, ly, 7, "FFD84A")
+    elif lugar == "desierto": disco(w // 2 + 10, int(g_ * 0.72), 15, "FFD07A"); [M.__setitem__((slice(int(g_ * 0.72) + 2 + j * 4, int(g_ * 0.72) + 3 + j * 4 + j // 2)), np.where(np.all(M[int(g_ * 0.72) + 2 + j * 4:int(g_ * 0.72) + 3 + j * 4 + j // 2] == _mp_c("FFD07A"), -1, keepdims=True), _mp_c("F0786A"), M[int(g_ * 0.72) + 2 + j * 4:int(g_ * 0.72) + 3 + j * 4 + j // 2])) for j in range(3)]
+    elif lugar == "espacio": disco(lx - 6, ly, 12, "FF8A6A", "D9605E", ((4, 5, 4), (-5, 2, 3), (0, -6, 3))); M[ly:ly + 2, max(0, lx - 23):max(0, lx + 12)] = _mp_c("FFE0A0"); disco(int(w * 0.16), int(g_ * 0.56), 5, "6AD8E8", "3FA0C8", ((2, 2, 3),))
+    def cerros(v, paso, al, an, cc, sem, nieve_):                # montañas escalonadas con cuadros
+        d = int(cam * v)
+        for i in range((d - an) // paso - 1, (d + w + an) // paso + 2):
+            cx = i * paso + int(paso * 0.5 * _mp_h(sem, i)) - d; H_ = int(al * (0.72 + 0.5 * _mp_h(sem + 1, i)))
+            for y in range(H_):
+                wi = int(an * (1 - (y / H_) ** 1.5)); wi -= wi % 3; yy = g_ - 1 - y; a_, b_ = max(0, cx - wi), min(w, cx + wi + 1)
+                if b_ <= a_ or yy < 0 or yy >= h: continue
+                xs = np.arange(a_, b_); M[yy, a_:b_] = np.where((((xs - cx + 400) // 4 + y // 4) % 4 == 0)[:, None], _mp_c(cc[0]), _mp_c(cc[1]))
+                if nieve_ and y > H_ - 8: ni = y > H_ - 6 - ((xs - cx) % 3); M[yy, a_:b_][ni] = _mp_c("EAF2FF")
+                if y > 2: M[yy, a_:min(b_, a_ + 1)] = _mp_c(cc[0])
+    if lugar == "castillo":                                     # muro con ventanas, columnas y estandartes
+        d = int(cam * 0.35); jy = Y % 6 == 5; jx = (X + d + (Y // 6 % 2) * 6) % 12 == 0; M[:] = np.where(((Y // 6 + (X + d) // 12) % 5 == 0)[:, :, None], _mp_c(c1[0]), _mp_c(c1[1])); M[jy | jx] = _mp_c(ci[1]); d = int(cam * 0.5)
+        for i in range(d // 46 - 1, (d + w) // 46 + 2):
+            cx = i * 46 + 8 - d; col_ = (X >= cx) & (X < cx + 9); M[col_] = _mp_c(c2[0]); M[(X >= cx + 6) & (X < cx + 9)] = _mp_c(c2[1]); M[(X >= cx - 1) & (X < cx + 10) & (Y > g_ - 5)] = _mp_c(c2[0]); vx = cx + 22; ve = (X >= vx) & (X < vx + 12) & (Y > g_ - 62) & (Y < g_ - 38); M[ve] = _mp_c("3F5FC8"); M[ve & ((X - vx == 6) | ((Y - g_) % 8 == 0))] = _mp_c("140A26"); M[ve & (Y < g_ - 59) & ((X - vx < 2) | (X - vx > 9))] = _mp_c(c1[1]); _mp_pon(M, _mp_fig("antorcha", t=tq + i * 0.3), cx + 4, g_ - 28)
+            es = (X >= vx + 1) & (X < vx + 11) & (Y >= g_ - 34) & (Y < g_ - 16 - np.abs(X - vx - 5.5).astype(int) * -1 // 2 - 2); M[es] = _mp_c("C83A5E"); M[es & ((X - vx == 1) | (X - vx == 10) | (Y == g_ - 34))] = _mp_c("FFD23F")
+    elif lugar == "cueva":
+        cerros(0.15, 34, 30, 24, c1, 2, False); cerros(0.3, 30, 18, 16, c2, 4, False); d = int(cam * 0.4)
+        for i in range(d // 11 - 1, (d + w) // 11 + 2):         # estalactitas y cristales
+            L = int(8 + 22 * _mp_h(6, i)); cx = i * 11 - d
+            for y in range(L): r = int(5 * (1 - y / L)); M[y, max(0, cx - r):max(0, cx + r + 1)] = _mp_c(c2[1]); M[y, max(0, cx - r):max(0, cx - r + 1)] = _mp_c(c2[0])
+    else: cerros(0.12, 46, int(g_ * 0.52), 36, c1, 2, lugar in ("bosque", "nieve")); cerros(0.25, 40, int(g_ * 0.33), 28, c2, 4, False)
+    if nubes and lugar in ("bosque", "dia", "nieve"):
+        for i in range(5):
+            cx, cy = int((_mp_h(5, i) * 110 + i * 34 + tq * 2.4 - cam * 0.08) % (w + 50)) - 25, int(g_ * (0.12 + 0.30 * _mp_h(7, i)))
+            for dx, dy, r in ((-8, 0, 4), (0, -3, 6), (8, -1, 5), (14, 1, 3), (-14, 1, 3)):
+                m = ((X - cx - dx) ** 2 + (Y - cy - dy) ** 2 <= r * r + 1) & (Y <= cy + 2); M[m] = _mp_c("FFFFFF"); M[m & (Y > cy)] = _mp_c("C9C4FF" if lugar != "dia" else "CFE8FF")
+    def en_hoyo(q): return hoyos and 97 <= (q % 120) < 105
+    if ar:                                                      # árboles, cactus o pinos nevados
+        d = int(cam * 0.6)
+        for i in range(d // 23 - 1, (d + w) // 23 + 2):
+            cx = i * 23 + int(9 * _mp_h(3, i)) - d; H_ = int(20 + 13 * _mp_h(8, i))
+            if lugar == "desierto":
+                if _mp_h(3, i) < 0.45: continue
+                for a_, b_, y0, y1 in ((-2, 2, 0, H_), (-7, -4, 8, 16), (-4, -2, 8, 11), (4, 7, 12, 20), (2, 4, 12, 15)): q_ = (X >= cx + a_) & (X < cx + b_) & (Y <= g_ - 1 - y0) & (Y > g_ - 1 - y1); M[q_] = _mp_c(ar[1]); M[q_ & (X == cx + a_)] = _mp_c(ar[0])
+                continue
+            M[(X >= cx - 1) & (X < cx + 2) & (Y < g_) & (Y >= g_ - 6)] = _mp_c(ar[2])
+            if lugar == "dia":                                  # copa redonda
+                for dx, dy, r in ((-4, 0, 5), (4, 0, 5), (0, -4, 6)): m = (X - cx - dx) ** 2 + (Y - (g_ - 12) - dy) ** 2 <= r * r + 1; M[m] = _mp_c(ar[1]); M[m & ((X - cx - dx + 2) ** 2 + (Y - (g_ - 12) - dy + 2) ** 2 <= (r - 2) ** 2)] = _mp_c(ar[0])
+            else:
+                for y in range(5, H_):
+                    r = max(0, int((H_ - y) * 0.36) - (1 if (y % 6) > 3 else 0)) + 1; yy = g_ - 1 - y
+                    if 0 <= yy < h: M[yy, max(0, cx - r):max(0, min(w, cx + r + 1))] = _mp_c(ar[0] if (y % 6 == 0 if lugar != "nieve" else y % 6 < 2) else ar[1])
+    Xm = X + cam; suelo = Y >= g_; fuera = (Xm % 120 >= 97) & (Xm % 120 < 105) if hoyos else np.zeros_like(suelo)          # suelo de ladrillo con orilla
+    M[suelo] = _mp_c(la[1]); yy_ = Y - g_ - 3; ju = (yy_ % 6 == 5) | ((Xm + (yy_ // 6 % 2) * 6) % 12 == 0); M[suelo & ju] = _mp_c(la[2]); M[suelo & ~ju & (((Xm * 7 + Y * 13) % 41) == 0)] = _mp_c(la[0]); M[suelo & ~ju & (yy_ % 6 == 0)] = _mp_c(la[0])
+    M[suelo & (Y >= g_ + int(18 * 15 / n)) & ((yy_ // 6) % 2 == 1)] = (M[suelo & (Y >= g_ + int(18 * 15 / n)) & ((yy_ // 6) % 2 == 1)] * 0.86).astype(np.uint8)
+    esc_ = 2 + ((Xm * 7) % 5 == 0) + ((Xm // 3) % 4 == 0); ori = suelo & (Y < g_ + esc_); M[ori] = _mp_c(pa[1]); M[suelo & (Y == g_)] = _mp_c(pa[0]); M[suelo & (Y == g_ + 1) & ((Xm // 3) % 2 == 0)] = _mp_c(pa[0])
+    if hoyos: ho = suelo & fuera; os_h = [np.array(_mp_c(la[2])) * q_ for q_ in (0.62, 0.45, 0.30)]; M[ho] = os_h[2]; M[ho & (Y < g_ + 8)] = os_h[1]; M[ho & (Y < g_ + 4)] = os_h[0]; bo = suelo & hoyos & (((Xm % 120) == 96) | ((Xm % 120) == 105)); M[bo & (Y > g_ + 2)] = _mp_c(la[2])
+    bl = 12; i0 = (cam // 120) - 1
+    for k in range(i0, i0 + w // 120 + 4):
+        b0 = k * 120 - cam
+        if plataformas:                                         # plataforma flotante que se adelgaza abajo
+            m = (X >= b0 + 52) & (X < b0 + 80) & (Y >= g_ - 17) & (Y < g_ - 10) & (np.minimum(X - b0 - 52, b0 + 79 - X) >= Y - g_ + 13); M[m] = _mp_c(pl[1]); M[m & (((X - b0) % 7 == 0) | (Y == g_ - 12))] = _mp_c(pl[2]); M[m & (Y <= g_ - 16)] = _mp_c(pl[0])
+        if enemigo and b0 + 24 > -14 and (anda or k * 120 + 24 - cam > px + 12): volador = enemigo in ("murcielago", "fantasma"); _mp_pon(M, _mp_fig(enemigo, "p" + str(int(tq * 6) % 2), tq, voltea=enemigo in ("caracol",)), b0 + 24 + int(tq * 3) % 3 - 1, g_ - (3 + int(2 * math.sin(tq * 4)) if volador else 0) + (1 if not volador else 0))
+        if monedas:
+            for mx, my in _MP_MONX:
+                if k * 120 + mx > av + 1 or not anda and k * 120 + mx > av + 12: _mp_pon(M, _mp_fig("moneda", t=tq), b0 + mx, g_ - my + 8)
+                elif anda and 0 <= av - k * 120 - mx < 8:          # chispas al tomarla
+                    r = 3 + (av - k * 120 - mx) * 0.9
+                    for j in range(8): xx, yy = int(round(b0 + mx + r * math.cos(j * 0.785))), int(round(g_ - my + 4 + r * math.sin(j * 0.785))); (M.__setitem__((yy, xx), _mp_c("FFF2A0")) if 0 <= xx < w and 0 <= yy < h else None)
+    for q in extras:                                            # objetos puestos a mano
+        nom, ex, ey = q[:3]
+        if nom in _MP_FIG or nom in _MP_CAB or nom in ("robot", "moneda"): _mp_pon(M, _mp_fig(nom, t=tq, voltea=len(q) > 3 and bool(q[3])), ex, g_ - ey + 1)
+    alto = 0.0; pose = "para"; ch = 20
+    if quien:
+        parp = (tq + 0.4) % 2.4 < 0.17; ex = px
+        if anda: alto, aire = _mp_nivel(av); alto = alto if (plataformas or not 44 <= av % 120 < 86) else 0.0; pose = "salto" if aire and alto > 1 else ("p0", "p1", "p0", "para")[int(av / 3.2) % 4]
+        elif accion == "salta": u = (lq * 1.25) % 1; alto = 4 * 20 * u * (1 - u); pose = "salto" if alto > 1 else "para"
+        elif accion == "festeja": u = (lq * 2.2) % 1; alto = 4 * 5 * u * (1 - u); pose = "festeja"; parp = False
+        elif accion == "cae": alto = 55 * lq - 95 * lq * lq; pose = "cae"
+        sp = _mp_fig(quien, pose, tq, parp, voltea); ch = sp.shape[0]
+        if accion == "quieto" and int(tq * 1.4) % 2: sp = np.concatenate([np.zeros_like(sp[:1]), sp[:ch - 7], sp[ch - 6:]], 0)                          # respira bajando un píxel
+        _mp_pon(M, sp[::-1] if accion == "cae" and lq > 0.35 else sp, ex, g_ - int(round(alto)) + 1)
+        if anda and alto < 1 and int(av / 3.2) % 2 == 0 and vel > 0: xx = ex - 9 - int(tq * 12) % 3; M[g_ - 2:g_, max(0, xx):max(0, xx + 2)] = _mp_c(pa[0])          # polvito
+    gan = 0
+    if anda: gan = sum(1 for k in range(int(av // 120) + 1) for mx, _ in _MP_MONX if k * 120 + mx <= av) - sum(1 for k in range(int(x0 // 120) + 1) for mx, _ in _MP_MONX if k * 120 + mx <= x0)
+    if hud:                                                     # arriba del letrero (chip en y 450) y debajo del logo
+        hy = int(math.ceil(212 / n)); an_h = _mp_texto(M, hud, 4, hy); va = f"{gan * 100:04d}" if valor is None else valor; cabe = 8 + an_h + 4 * len(str(va)) <= w; _mp_texto(M, va, 8 + an_h if cabe else 4, hy if cabe else hy + 7, "y")
+    if letrero:
+        an_ = lambda z: _mp_texto(np.zeros((1, 1, 3), np.uint8), z, 0, 0) * 2; L_ = str(letrero).split("\n"); L_ = [q for z in L_ for q in ([z] if an_(z) <= w - 3 else z.split(" "))]; e_ = 2 if max(an_(z) for z in L_) <= w - 2 else 1
+        for j, z in enumerate(L_): _mp_texto(M, z, w // 2, letrero_y * 15 / n + j * 7 * e_, letrero_col, e_, centro=True)
+    if _SPR_BUF[0] is None or _SPR_BUF[0].shape[0] < h: _SPR_BUF[0] = np.zeros((h + 4, w + 4, 4), np.uint8)
+    _SPR_BUF[0][:h, :w, :3] = M[:, :, ::-1]; _SPR_BUF[0][:h, :w, 3] = 255                                      # con RETRO, estos colores no se tocan
+    _pinta_rgb(F.c, np.repeat(np.repeat(M, n, 0), n, 1)); y_ = (g_ - int(round(alto))) * n; return {"x": px * n, "y": y_, "arriba": y_ - ch * n, "monedas": gan}
+mundo_pixel = _fuera_de_aire(mundo_pixel)
+
+# ---------- 20 dic 2026: GTA VI, tercera tanda: tienda, gimnasio, pantano y pizarrón; pelícano e iguana; aerobote, avioneta y moto de agua ----------
+#   escenario(F, t, "tienda")    tienda de esquina por dentro: refrigeradores con luz, anaqueles llenos, lámparas y piso de cuadros (sin marcas)
+#   escenario(F, t, "gimnasio")  pesas, costal que se mece, espejos y tapete · "pantano" = agua verde con cipreses, niebla, juncos y ojos que se asoman (piso = línea
+#                                de agua del aerobote) · "pizarron" = pizarrón verde de escuela con gises y madera, para EXPLICAR algo (en vez de los rayos de color)
+#   animal(…, "pelicano") y animal(…, "iguana")  (camina=1 los mueve)
+#   aerobote(F, x, y_agua, tam=720, t, k, vel=1, quien=…, copiloto=…)          lancha plana con hélice gigante en jaula
+#   avioneta(F, x, y_centro, tam=680, t, k, col="rojo", quien=…, voltea, manta="texto corto")      avión chico de hélice; manta = letrero que arrastra
+#   moto_agua(F, x, y_agua, tam=760, t, k, vel=1, quien=…, copiloto=…)         la del Short del perro (20 dic), ahora en el motor. quien(F, x, y, tam)
+_ESC_PAL.update(tienda=("241B52", "6A4FB8", "FFF3C4", "3B2F7E", "2C2362", "1C1546", "8E86C8", "C9C2F2"), gimnasio=("1E1238", "A0405E", "FFD0A0", "4A2458", "381A48", "241034", "3A3F62", "FF8A5C"),
+                pantano=("08231F", "5C9A5A", "F2F0A0", "2C6A58", "1C4C44", "0E2E2C", "1F5A48", "9BD86A"), pizarron=("1D4A3C", "2F6E57", "FFFFFF", "2F6E57", "2F6E57", "8A5A3A", "8A5A3A", "D9A066"))
+_PLG_PROPIO.update({"tienda", "gimnasio", "pantano", "pizarron"})
+def _es_tienda(F, c, g, t, x, piso, rep, loma, p):
+    X0 = -500; top = piso - 760; c.set_source(lgrad(0, top - 300, 0, piso, [(0, hx("2A2060")), (1, hx("5B479E"))])); c.rectangle(X0, -900, W + 1000, piso + 900); c.fill()
+    for n, q in rep(310, 0.45):                                # refrigeradores con puertas de vidrio
+        rrect(c, q, top + 60, 296, 720, 16); c.set_source(lgrad(q, 0, q + 296, 0, [(0, hx("F3F5FF")), (1, hx("A9B2DC"))])); c.fill(); rrect(c, q + 16, top + 130, 264, 630, 10); c.set_source(lgrad(0, top + 130, 0, piso, [(0, hx("CFF6FF")), (0.5, hx("6FC2E8")), (1, hx("2F6EA8"))])); c.fill()
+        rrect(c, q + 16, top + 74, 264, 44, 8); c.set_source_rgba(*hx(("FF5F8F", "FFC23A", "3FD8B0", "5F8FFF")[n % 4])); c.fill()
+        for j in range(4):
+            yy = top + 278 + j * 152; c.rectangle(q + 16, yy, 264, 12); c.set_source_rgba(*hx("E8F4FF")); c.fill()
+            for i in range(7):
+                cc = hx(("FF5A5F", "FFD23F", "4FC46A", "4F8BFF", "FF9A3D", "B07CFF", "FF8FC8")[int(_ez(j + n, i + n * 7) * 7) % 7])[:3]; bx = q + 26 + i * 36; h_ = 78 + 30 * _ez(n + 3, j * 7 + i // 2); lata = _ez(n, j * 5 + i // 3) > 0.5
+                if lata: rrect(c, bx, yy - 62, 30, 62, 6); c.set_source(lgrad(bx, 0, bx + 30, 0, [(0, (*_mezcla(cc, (1, 1, 1), 0.45), 1)), (1, (*_mezcla(cc, (0, 0, 0.1), 0.35), 1))])); c.fill(); c.rectangle(bx, yy - 40, 30, 16); c.set_source_rgba(1, 1, 1, 0.7); c.fill()
+                else: rrect(c, bx + 2, yy - h_ * 0.72, 26, h_ * 0.72, 7); c.set_source(lgrad(bx, 0, bx + 30, 0, [(0, (*_mezcla(cc, (1, 1, 1), 0.5), 1)), (1, (*cc, 1))])); c.fill(); c.rectangle(bx + 10, yy - h_, 10, h_ * 0.32); c.fill(); c.rectangle(bx + 9, yy - h_ - 8, 12, 12); c.set_source_rgba(1, 1, 1, 1); c.fill()
+        c.save(); rrect(c, q + 16, top + 130, 264, 630, 10); c.clip()
+        for dx in (40, 150): c.move_to(q + dx, piso + 40); c.line_to(q + dx + 190, top + 100); c.line_to(q + dx + 240, top + 100); c.line_to(q + dx + 50, piso + 40); c.close_path(); c.set_source_rgba(1, 1, 1, 0.16); c.fill()
+        c.restore(); rrect(c, q + 258, top + 380, 12, 190, 6); c.set_source_rgba(*hx("5A628C")); c.fill()
+    for n, q in rep(420, 0.45):                                # lámparas largas
+        rrect(c, q, top - 60, 300, 26, 13); c.set_source_rgba(*hx("FFFBE0")); c.fill(); g.rectangle(q, top - 60, 300, 26); g.set_source_rgba(1, 0.95, 0.75, 0.42); g.fill(); c.move_to(q, top - 34); c.line_to(q - 90, top + 260); c.line_to(q + 390, top + 260); c.line_to(q + 300, top - 34); c.close_path(); c.set_source(lgrad(0, top - 34, 0, top + 260, [(0, (1, 0.96, 0.8, 0.22)), (1, (1, 0.96, 0.8, 0))])); c.fill()
+    c.set_source(lgrad(0, piso, 0, H, [(0, hx("B8B2E8")), (1, hx("5A5098"))])); c.rectangle(X0, piso, W + 1000, H + 900 - piso); c.fill()
+    ys = [piso, piso + 46, piso + 112, piso + 206, piso + 340, piso + 530, piso + 800]                        # piso de cuadros en perspectiva
+    for j in range(6):
+        z0, z1 = [(y_ - piso + 150) / 150 for y_ in ys[j:j + 2]]; d = (x * 0.8) % 260
+        for i in range(-8, 10):
+            if (i + j) % 2: continue
+            c.move_to(540 + (i * 130 - d) * z0, ys[j]); c.line_to(540 + (i * 130 + 130 - d) * z0, ys[j]); c.line_to(540 + (i * 130 + 130 - d) * z1, ys[j + 1]); c.line_to(540 + (i * 130 - d) * z1, ys[j + 1]); c.close_path(); c.set_source_rgba(0.23, 0.18, 0.47, 0.55); c.fill()
+    c.rectangle(X0, piso - 8, W + 1000, 22); c.set_source_rgba(*hx("2A2060")); c.fill()
+    for n, q in rep(310, 0.45): c.rectangle(q + 30, piso + 18, 236, 190); c.set_source(lgrad(0, piso + 18, 0, piso + 208, [(0, (0.8, 0.96, 1, 0.34)), (1, (0.8, 0.96, 1, 0))])); c.fill()
+def _es_gimnasio(F, c, g, t, x, piso, rep, loma, p):
+    X0 = -500; top = piso - 720; c.set_source(lgrad(0, top - 300, 0, piso, [(0, hx("24143E")), (1, hx("7E3558"))])); c.rectangle(X0, -900, W + 1000, piso + 900); c.fill()
+    for n, q in rep(520, 0.4):                                 # espejos grandes
+        rrect(c, q, top + 40, 490, 470, 10); c.set_source(lgrad(q, top, q + 490, piso, [(0, hx("F2B8A8")), (0.4, hx("9A6FA8")), (1, hx("4E3A78"))])); c.fill_preserve(); c.set_source_rgba(*hx("FFE0C0")); c.set_line_width(8); c.stroke(); c.save(); rrect(c, q, top + 40, 490, 470, 10); c.clip()
+        for dx in (60, 170, 360): c.move_to(q + dx, top + 520); c.line_to(q + dx + 180, top + 30); c.line_to(q + dx + 220, top + 30); c.line_to(q + dx + 40, top + 520); c.close_path(); c.set_source_rgba(1, 1, 1, 0.16); c.fill()
+        c.restore()
+    c.rectangle(X0, top - 10, W + 1000, 18); c.set_source_rgba(*hx("FF8A5C")); c.fill(); g.rectangle(X0, top - 10, W + 1000, 14); g.set_source_rgba(1, 0.45, 0.3, 0.35); g.fill()
+    for n, q in rep(640, 0.65):                                # estante de mancuernas
+        c.rectangle(q + 20, piso - 190, 14, 200); c.rectangle(q + 406, piso - 190, 14, 200); c.set_source_rgba(*hx("8E9AC8")); c.fill()
+        for j in range(2):
+            yy = piso - 160 + j * 90; rrect(c, q, yy + 26, 440, 14, 6); c.set_source_rgba(*hx("5A6298")); c.fill()
+            for i in range(5): bx = q + 18 + i * 84; cc = hx(("FF5A7A", "FFD23F", "3FD8C0", "7C8CFF", "FF9A4D")[(i + j) % 5])[:3]; rrect(c, bx + 18, yy - 2, 40, 12, 5); c.set_source_rgba(*hx("D8DEF8")); c.fill(); [(rrect(c, bx + dx, yy - 21, 22, 48, 7), c.set_source(lgrad(0, yy - 21, 0, yy + 27, [(0, (*_mezcla(cc, (1, 1, 1), 0.35), 1)), (1, (*_mezcla(cc, (0, 0, 0.1), 0.45), 1))])), c.fill()) for dx in (0, 54)]
+    for n, q in rep(760, 0.8):                                 # costal que se mece
+        c.save(); c.translate(q + 60, top - 400); c.rotate(0.05 * math.sin(t * 2.2 + n)); c.set_source_rgba(*hx("C9D2EC")); c.set_line_width(6); [(c.move_to(0, -300), c.line_to(dx, 520), c.stroke()) for dx in (-48, 48)]; _pieza(c, _pe_traza_rr(-64, 510, 128, 400, 34), hx("E04A5A"), (-64, 510, 64, 910), lw=6); c.rectangle(-64, 590, 128, 18); c.rectangle(-64, 820, 128, 18); c.set_source_rgba(1, 0.95, 0.9, 0.9); c.fill(); c.restore()
+    c.set_source(lgrad(0, piso, 0, H, [(0, hx("4A5080")), (1, hx("1C1E3C"))])); c.rectangle(X0, piso, W + 1000, H + 900 - piso); c.fill(); c.rectangle(X0, piso, W + 1000, 12); c.set_source_rgba(*hx("FF8A5C")); c.fill()
+    for f, yy in enumerate((70, 170, 310, 490)):               # tapete de piezas
+        c.rectangle(X0, piso + yy, W + 1000, 4 + 2 * f); c.set_source_rgba(0.1, 0.1, 0.22, 0.7); c.fill()
+    for i in range(-9, 11): u = i * 130 - (x * 0.8) % 130; c.move_to(540 + u, piso + 12); c.line_to(540 + u * 4.4, piso + 800); c.set_source_rgba(0.1, 0.1, 0.22, 0.7); c.set_line_width(5); c.stroke()
+def _es_pantano(F, c, g, t, x, piso, rep, loma, p):
+    hor = piso - 230; c.set_source(rgrad(700, hor - 120, 20, 620, [(0, (1, 0.98, 0.7, 0.75)), (0.4, (0.85, 0.95, 0.5, 0.28)), (1, (0.5, 0.8, 0.4, 0))])); c.paint(); c.arc(700, hor - 150, 92, 0, 6.3); c.set_source_rgba(*hx("FFF8C8")); c.fill(); g.arc(700, hor - 150, 92, 0, 6.3); g.set_source_rgba(1, 1, 0.6, 0.35); g.fill()
+    def cipres(q, b, h, col, n, e=1.0):
+        c.move_to(q - 46 * e, b); c.curve_to(q - 20 * e, b - 60 * e, q - 15 * e, b - h * 0.4, q - 11 * e, b - h); c.line_to(q + 11 * e, b - h); c.curve_to(q + 15 * e, b - h * 0.4, q + 20 * e, b - 60 * e, q + 46 * e, b); c.curve_to(q + 22 * e, b - 16 * e, q + 10 * e, b, q, b - 18 * e); c.curve_to(q - 10 * e, b, q - 22 * e, b - 16 * e, q - 46 * e, b); c.close_path(); c.set_source_rgba(*col, 1); c.fill()
+        for i in range(5):
+            yy = b - h * (0.62 + 0.11 * i); sd = 1 if (i + n) % 2 else -1; L = (150 - 14 * i) * e; c.move_to(q, yy + 16 * e); c.curve_to(q + sd * L * 0.4, yy - 20 * e, q + sd * L * 0.7, yy - 18 * e, q + sd * L, yy - 30 * e); c.set_source_rgba(*col, 1); c.set_line_width(13 * e); c.set_line_cap(cairo.LINE_CAP_ROUND); c.stroke()
+            for j in range(4): xx = q + sd * L * (0.28 + 0.22 * j); m = 5 * math.sin(t * 1.3 + j + n) * e; l_ = (60 + 60 * _ez(n + i, j)) * e; c.move_to(xx - 12 * e, yy - 22 * e); c.curve_to(xx - 14 * e, yy + l_ * 0.5, xx + m, yy + l_ * 0.8, xx + m, yy + l_); c.curve_to(xx + m + 3 * e, yy + l_ * 0.6, xx + 15 * e, yy + l_ * 0.4, xx + 12 * e, yy - 22 * e); c.close_path(); c.set_source_rgba(*_mezcla(col, p["lz"], 0.13), 1); c.fill()
+        for dx, dy, r in ((-70, 0, 78), (60, -12, 84), (0, -54, 92)): c.save(); c.translate(q + dx * e, b - h + dy * e); c.scale(1, 0.62); c.arc(0, 0, r * e, 0, 6.3); c.restore(); c.set_source_rgba(*_mezcla(col, hx("3FA060")[:3], 0.35), 1); c.fill()
+    for n, q in rep(230, 0.15): cipres(q + 60 * _ez(0, n), hor + 30, 420 + 120 * _ez(1, n), _mezcla(p["le"], p["ca"], 0.45), n, 0.7)
+    for yy, al in ((hor - 60, 0.30), (hor - 10, 0.42)): c.set_source(lgrad(0, yy - 90, 0, yy + 70, [(0, (0.85, 1, 0.8, 0)), (0.6, (0.85, 1, 0.8, al)), (1, (0.85, 1, 0.8, 0))])); c.rectangle(-500, yy - 90, W + 1000, 160); c.fill()
+    c.set_source(lgrad(0, hor + 20, 0, H, [(0, hx("A8CF7A")), (0.18, hx("4E9A6A")), (0.55, hx("1F5E50")), (1, hx("0C2E30"))])); c.rectangle(-500, hor + 20, W + 1000, H + 900); c.fill()
+    for j in range(26):
+        u = j / 26; yy = hor + 34 + 620 * u ** 1.4; xx = (_ez(2, j) * 1800 - x * (0.3 + u) + 22 * math.sin(t + j)) % 1800 - 350; w_ = 60 + 240 * u; rrect(c, xx, yy, w_, 4 + 5 * u, 3); c.set_source_rgba(0.9, 1, 0.75, 0.35); c.fill()
+    for n, q in rep(520, 0.42): cipres(q + 90, hor + 92, 640 + 120 * _ez(3, n), p["me"], n + 1, 1.15)
+    for f, (dy, es) in enumerate(((70, 0.8), (190, 1.15), (390, 1.8))):                                           # lirios con flor y juncos
+        for n, q in rep(330 * es + 90, 0.7 + 0.3 * f):
+            xx = q + 120 * _ez(f, n); yy = piso + dy + 4 * math.sin(t * 1.6 + n); c.save(); c.translate(xx, yy); c.scale(es, es * 0.36); c.arc(0, 0, 62, 0.35, 5.9); c.line_to(0, 0); c.close_path(); c.restore(); c.set_source_rgba(*hx("7CC85A")); c.fill_preserve(); c.set_source_rgba(0.1, 0.3, 0.2, 0.9); c.set_line_width(4 * es); c.stroke()
+            if n % 3 == 0: [(c.save(), c.translate(xx + 8, yy - 10 * es), c.rotate(-0.9 + i * 0.45), c.scale(8 * es, 22 * es), c.arc(0, -0.8, 1, 0, 6.3), c.restore(), c.set_source_rgba(*hx("FF9FCB" if i % 2 else "FFD3E6")), c.fill()) for i in (0, 4, 1, 3, 2)]
+            if n % 3 == 1:
+                for i in range(4): a_ = (i - 1.5) * 16 * es + 5 * math.sin(t * 1.4 + i + n); b0 = xx + 110 * es + i * 15 * es; c.move_to(b0, yy + 20); c.curve_to(b0, yy - 60 * es, b0 + a_, yy - 110 * es, b0 + a_, yy - 170 * es); c.set_source_rgba(*p["ce"], 1); c.set_line_width(6 * es); c.stroke(); rrect(c, b0 + a_ - 8 * es, yy - 206 * es, 16 * es, 54 * es, 8 * es); c.set_source_rgba(*hx("8A5230")); c.fill()
+    u = (t * 0.35) % 1; ap = min(1, 5 * math.sin(math.pi * u)); xx, yy = 880, piso - 70                         # unos ojos que se asoman
+    if ap > 0.05:
+        for sd in (-1, 1): c.arc(xx + sd * 26, yy - 12 * ap, 17, math.pi, 2 * math.pi); c.set_source_rgba(*hx("5E9A48")); c.fill(); c.arc(xx + sd * 26, yy - 14 * ap, 8 * ap, math.pi, 2 * math.pi); c.set_source_rgba(*hx("FFE96A")); c.fill(); c.rectangle(xx + sd * 26 - 1.5, yy - 21 * ap, 3, 7 * ap); c.set_source_rgba(0.05, 0.05, 0.1, 1); c.fill()
+def _es_pizarron(F, c, g, t, x, piso, rep, loma, p):
+    c.set_source(lgrad(0, 0, 0, piso, [(0, hx("E8C48E")), (1, hx("C08A58"))])); c.rectangle(-500, -900, W + 1000, H + 1800); c.fill(); x0, y0, w_, h_ = 26, 190, W - 52, piso - 250
+    rrect(c, x0 - 4, y0 + 10, w_ + 14, h_ + 14, 18); c.set_source_rgba(0.2, 0.08, 0.1, 0.4); c.fill(); rrect(c, x0, y0, w_, h_, 18); c.set_source(lgrad(0, y0, 0, y0 + h_, [(0, hx("C98850")), (1, hx("8A5232"))])); c.fill_preserve(); c.set_source_rgba(*hx("5A3022")); c.set_line_width(6); c.stroke()
+    rrect(c, x0 + 30, y0 + 30, w_ - 60, h_ - 60, 8); c.set_source(lgrad(x0, y0, x0 + w_, y0 + h_, [(0, hx("2F7A60")), (0.5, hx("276552")), (1, hx("1A4A40"))])); c.fill_preserve(); c.set_source_rgba(0.06, 0.15, 0.14, 1); c.set_line_width(5); c.stroke(); c.save(); rrect(c, x0 + 30, y0 + 30, w_ - 60, h_ - 60, 8); c.clip()
+    for i in range(9): c.save(); c.translate(160 + 860 * _ez(0, i), y0 + 80 + (h_ - 160) * _ez(1, i)); c.rotate(-0.3 + 0.5 * _ez(2, i)); c.scale(230, 42); c.set_source(rgrad(0, 0, 0, 1, [(0, (1, 1, 1, 0.10)), (1, (1, 1, 1, 0))])); c.arc(0, 0, 1, 0, 6.3); c.fill(); c.restore()         # borrones de gis
+    c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_source_rgba(1, 1, 1, 0.30); c.set_line_width(5)                  # dibujitos de gis en las orillas
+    for cx, cy, n in ((120, y0 + 150, 3), (960, y0 + 190, 5), (120, piso - 330, 4), (965, piso - 320, 6)): [c.line_to(cx + 44 * math.cos(i * 2 * math.pi / n - 1.57), cy + 44 * math.sin(i * 2 * math.pi / n - 1.57)) for i in range(n)]; c.close_path(); c.stroke()
+    c.restore(); rrect(c, x0 + 20, piso - 84, w_ - 40, 30, 8); c.set_source_rgba(*hx("A86A40")); c.fill_preserve(); c.set_source_rgba(*hx("5A3022")); c.set_line_width(4); c.stroke()
+    for px, cc, L in ((420, "FFFFFF", 70), (510, "FF8FB8", 54), (590, "FFE36A", 64)): rrect(c, px, piso - 98, L, 16, 7); c.set_source_rgba(*hx(cc)); c.fill()
+    rrect(c, 760, piso - 122, 130, 40, 8); c.set_source_rgba(*hx("4F6FD8")); c.fill(); c.rectangle(760, piso - 96, 130, 14); c.set_source_rgba(*hx("F2EDE0")); c.fill()
+    c.set_source(lgrad(0, piso, 0, H, [(0, hx("A86E44")), (1, hx("5A3226"))])); c.rectangle(-500, piso, W + 1000, H + 900); c.fill(); c.rectangle(-500, piso, W + 1000, 12); c.set_source_rgba(*hx("E2AE72")); c.fill()
+    for i in range(-9, 11): c.move_to(540 + i * 120, piso + 12); c.line_to(540 + i * 520, piso + 800); c.set_source_rgba(0.25, 0.1, 0.1, 0.5); c.set_line_width(5); c.stroke()
+
+def _an_pelicano(c, t, base, luz, osc, linea, panza, iris, cara, parp, mira, nada, fase):
+    mov = math.sin(t * 2.0 + fase) * nada; na = hx("FFB03A")[:3]; no = hx("F08A2E")[:3]; bo = _ob_tonos(no); ala = _mezcla(hx("8E9CC4")[:3], base, 0.25)
+    for i, px in enumerate((0.02, 0.28)):
+        with _pata(c, px, 0.5, i, 0.7): _cr_pincel(c, lambda q: (q.move_to(px, 0.5), q.line_to(px + 0.01, 0.9)), 0.07, no, *bo, 0.024); _an_rasgo(c, lambda q: (q.move_to(px - 0.17, 0.98), q.curve_to(px - 0.1, 0.84, px + 0.08, 0.84, px + 0.13, 0.98), q.close_path()), no, (px - 0.17, 0.84, px + 0.13, 0.98), 0.022)
+    _an_rasgo(c, lambda q: (q.move_to(0.5, 0.1), q.line_to(0.94, 0.16 + 0.03 * mov), q.line_to(0.84, 0.28), q.line_to(0.9, 0.38), q.line_to(0.46, 0.46), q.close_path()), ala, (0.46, 0.1, 0.94, 0.46), 0.03)
+    cu = lambda q: (q.move_to(-0.4, 0.1), q.curve_to(-0.36, -0.3, 0.4, -0.3, 0.66, 0.12), q.curve_to(0.66, 0.5, 0.3, 0.64, 0.06, 0.62), q.curve_to(-0.26, 0.6, -0.44, 0.4, -0.4, 0.1), q.close_path()); _pieza(c, cu, base, (-0.4, -0.24, 0.66, 0.64), lw=0.036, brillo=False)
+    _cr_pincel(c, lambda q: (q.move_to(-0.14, 0.2), q.curve_to(-0.42, -0.08, 0.06, -0.3, -0.16, -0.62)), 0.25, base, luz, osc, linea, 0.034)
+    al = lambda q: (q.move_to(-0.06, 0.04), q.curve_to(0.2, -0.18, 0.56, -0.06, 0.8, 0.2), q.curve_to(0.66, 0.24, 0.66, 0.3, 0.6, 0.36), q.curve_to(0.48, 0.34, 0.44, 0.42, 0.34, 0.44), q.curve_to(0.12, 0.44, -0.06, 0.28, -0.06, 0.04), q.close_path()); _an_rasgo(c, al, ala, (-0.06, -0.1, 0.8, 0.44), 0.03)
+    for i in range(3): c.move_to(0.14 + i * 0.14, 0.12); c.curve_to(0.2 + i * 0.14, 0.2, 0.28 + i * 0.13, 0.22, 0.38 + i * 0.12, 0.2); c.set_source_rgba(*_ob_tonos(ala)[1], 0.8); c.set_line_width(0.024); c.set_line_cap(cairo.LINE_CAP_ROUND); c.stroke()
+    ab = 0.10 if cara in ("sorpresa", "contento") else 0.0; inf = 0.05 * mov                                     # bolsa del pico y pico largo
+    _an_rasgo(c, lambda q: (q.move_to(-0.28, -0.66), q.line_to(-1.06, -0.36 + ab), q.curve_to(-0.86, -0.02 + ab + inf, -0.42, 0.02 + ab + inf, -0.24, -0.42), q.close_path()), na, (-1.06, -0.66, -0.24, 0.0), 0.032)
+    for i in range(3): c.move_to(-0.42 - i * 0.16, -0.5 + i * 0.06); c.curve_to(-0.42 - i * 0.17, -0.34, -0.46 - i * 0.16, -0.22, -0.46 - i * 0.14, -0.14 - i * 0.02); c.set_source_rgba(*_ob_tonos(na)[1], 0.55); c.set_line_width(0.02); c.stroke()
+    _an_rasgo(c, lambda q: (q.move_to(-0.26, -0.82), q.curve_to(-0.6, -0.74, -0.9, -0.56, -1.1, -0.42), q.curve_to(-1.14, -0.34, -1.08, -0.26, -1.02, -0.3), q.curve_to(-0.8, -0.44, -0.5, -0.56, -0.24, -0.6), q.close_path()), no, (-1.12, -0.82, -0.24, -0.28), 0.03)
+    _pieza(c, _elipse(-0.12, -0.78, 0.28, 0.25), base, (-0.4, -1.03, 0.16, -0.53), lw=0.034); [(c.save(), c.translate(0.02 + 0.05 * i, -0.99 + 0.05 * i), c.rotate(0.5 + 0.4 * i + 0.08 * mov), _an_rasgo(c, _elipse(0, -0.07, 0.034, 0.10), base, (-0.03, -0.17, 0.03, 0.03), 0.02), c.restore()) for i in range(3)]
+    c.save(); c.translate(-0.15, -0.83); _an_ojos(c, 0.11, 0, 0.09, mira, parp, iris, cara); c.restore()
+def _an_iguana(c, t, base, luz, osc, linea, panza, iris, cara, parp, mira, nada, fase):
+    mov = math.sin(t * 2.2 + fase) * nada; cr = _mezcla(base, hx("FF9A3D")[:3], 0.72); bo = (luz, osc, linea)
+    _cr_pincel(c, lambda q: (q.move_to(0.36, 0.5), q.curve_to(0.8, 0.5, 0.98, 0.72 + 0.03 * mov, 0.86, 0.36), q.curve_to(0.78, 0.12, 0.98, 0.02, 1.04, 0.12 + 0.04 * mov)), 0.15, base, *bo, 0.034)
+    for u in range(4): c.save(); c.translate(0.62 + 0.09 * u, 0.52 + 0.04 * math.sin(u)); c.rotate(0.35 + 0.2 * u); c.restore()
+    for i, (px, py) in enumerate(((-0.36, 0.62), (0.3, 0.62))):                                                    # patas de atrás del cuadro
+        with _pata(c, px, py, i, 0.8): _cr_pincel(c, lambda q: (q.move_to(px, py), q.curve_to(px + 0.12, py + 0.08, px + 0.1, 0.86, px - 0.02, 0.94)), 0.12, _mezcla(base, osc, 0.4), *bo, 0.028)
+    for i in range(9):                                         # cresta de espinas
+        u = i / 8; xx = lerp(-0.42, 0.5, u); yy = 0.2 - 0.16 * math.sin(math.pi * (0.2 + 0.75 * u)) + 0.14 * u; h_ = (0.24 - 0.13 * u) * (1 + 0.06 * math.sin(t * 3 + i)); _an_rasgo(c, lambda q: (q.move_to(xx - 0.06, yy + 0.06), q.line_to(xx + 0.05, yy - h_), q.line_to(xx + 0.075, yy + 0.06), q.close_path()), cr, (xx - 0.06, yy - h_, xx + 0.08, yy + 0.06), 0.022)
+    cu = lambda q: (q.move_to(-0.56, 0.4), q.curve_to(-0.5, 0.06, 0.2, 0.0, 0.52, 0.36), q.curve_to(0.58, 0.6, 0.34, 0.76, 0.0, 0.76), q.curve_to(-0.36, 0.78, -0.58, 0.66, -0.56, 0.4), q.close_path()); _pieza(c, cu, base, (-0.56, 0.04, 0.56, 0.76), lw=0.036, brillo=False)
+    _recorte(c, cu, lambda q: ([(q.move_to(-0.26 + i * 0.22, 0.0), q.curve_to(-0.2 + i * 0.22, 0.2, -0.26 + i * 0.22, 0.4, -0.18 + i * 0.22, 0.56), q.line_to(-0.1 + i * 0.22, 0.54), q.curve_to(-0.16 + i * 0.22, 0.3, -0.12 + i * 0.22, 0.14, -0.14 + i * 0.22, 0.0), q.close_path(), q.set_source_rgba(*osc, 0.5), q.fill()) for i in range(4)], _elipse(0, 0.78, 0.46, 0.16)(q), q.set_source_rgba(*panza, 1), q.fill()))
+    for i, (px, py) in enumerate(((-0.3, 0.6), (0.36, 0.6))):
+        with _pata(c, px, py, i + 1, 0.8):
+            _cr_pincel(c, lambda q: (q.move_to(px, py - 0.04), q.curve_to(px - 0.2, py + 0.06, px - 0.14, 0.88, px - 0.22, 0.93)), 0.135, base, *bo, 0.03)
+            for j in range(3): _an_rasgo(c, _elipse(px - 0.34 + j * 0.085, 0.955, 0.06, 0.028), base, (px - 0.4, 0.92, px, 0.98), 0.016)
+    _an_rasgo(c, lambda q: (q.move_to(-0.62, 0.18), q.curve_to(-0.72, 0.46, -0.6, 0.6 + 0.03 * mov, -0.44, 0.6 + 0.03 * mov), q.curve_to(-0.34, 0.44, -0.34, 0.3, -0.36, 0.16), q.close_path()), cr, (-0.72, 0.16, -0.34, 0.62), 0.03)      # papada
+    ca = lambda q: (q.move_to(-0.24, -0.1), q.curve_to(-0.3, -0.42, -0.72, -0.44, -0.84, -0.18), q.curve_to(-1.04, -0.12, -1.08, 0.06, -1.0, 0.18), q.curve_to(-0.8, 0.32, -0.44, 0.34, -0.26, 0.22), q.curve_to(-0.2, 0.1, -0.2, 0.0, -0.24, -0.1), q.close_path()); _pieza(c, ca, base, (-1.06, -0.4, -0.2, 0.32), lw=0.036)
+    _an_rasgo(c, _elipse(-0.36, 0.14, 0.09, 0.085), _mezcla(base, (1, 1, 0.8), 0.45), (-0.45, 0.05, -0.27, 0.23), 0.02); c.arc(-0.98, 0.0, 0.018, 0, 6.3); c.set_source_rgba(*linea, 1); c.fill()
+    c.move_to(-1.0, 0.13); c.curve_to(-0.84, 0.22, -0.66, 0.2, -0.5, 0.08 if cara in ("feliz", "contento") else 0.2); c.set_source_rgba(*linea, 1); c.set_line_width(0.032); c.set_line_cap(cairo.LINE_CAP_ROUND); c.stroke()
+    for i in range(3): _an_rasgo(c, lambda q: (q.move_to(-0.5 + i * 0.11, -0.28 + i * 0.05), q.line_to(-0.4 + i * 0.1, -0.5 + i * 0.05), q.line_to(-0.36 + i * 0.1, -0.2 + i * 0.06), q.close_path()), cr, (-0.5, -0.5, -0.1, -0.1), 0.022)
+    c.save(); c.translate(-0.64, -0.12); _cr_ojo(c, 0, 0, 0.145, mira, parp, iris, cara if cara in ("contento", "concentrado", "mareado") else "neutral", -1); c.restore()
+_AN_NUEVOS.update(pelicano=_an_pelicano, iguana=_an_iguana); ANIMAL_COLORES.update(pelicano=hx("F4F1EA"), iguana=hx("7FC24A")); _AN_PALETA.update(pelicano=("FFB03A", "F08A2E", "8E9CC4"), iguana=("FF9A3D", "D8E8B0"))
+
+def aerobote(F, x, y, tam=720, col="cielo", t=0.0, k=1.0, a=1.0, vel=1.0, voltea=False, quien=None, copiloto=None):
+    if k <= 0.01 or a <= 0.01: return
+    s = tam / 200.0; c = F.c; b = _ob_col(col); lu, os_, li = _ob_tonos(b); v = min(1.0, abs(vel)); sal = abs(math.sin(t * 3.1)) * 5 * v; sx, sy, ro = _entrada(k); F.save(); [(q.translate(x, y), q.scale(s * sx * (-1 if voltea else 1), s * sy)) for q in F.both()]
+    P = lambda fn, cc, caja, lw=1.8, br=False: _pieza(c, fn, hx(cc)[:3] if isinstance(cc, str) else cc, caja, lw=lw, brillo=br); me = hx("C9D2EC")[:3]
+    for i in range(20): u = (t * 1.6 + i / 20) % 1; c.arc(-92 - 74 * u, -2 - 34 * math.sin(math.pi * u) * (0.4 + _ez(1, i)) * v, 4 + 12 * u, 0, 6.3); c.set_source_rgba(0.93, 1, 0.95, 0.8 * (1 - u)); c.fill()
+    F.save(); [(q.translate(0, -sal), q.rotate(-0.05 * v + 0.02 * math.sin(t * 3.1))) for q in F.both()]; s0 = _SIN_SOMBRA[0]; _SIN_SOMBRA[0] = True
+    c.save(); c.translate(-66, -74); P(_pe_traza_rr(8, -10, 26, 20, 4), "5A6298", (8, -10, 34, 10)); P(_pe_traza_rr(14, 8, 12, 46, 3), me, (14, 8, 26, 54), 1.5)                       # motor y jaula con hélice
+    for w_, cc in ((5.2, li), (2.8, me)):
+        c.save(); c.scale(0.34, 1); c.arc(0, 0, 50, 0, 6.3); c.restore(); c.set_source_rgba(*cc, 1); c.set_line_width(w_); c.stroke()
+    c.save(); c.scale(0.34, 1); c.arc(0, 0, 47, 0, 6.3); c.restore(); c.set_source_rgba(0.85, 0.95, 1, 0.30 + 0.14 * math.sin(t * 40)); c.fill()
+    for i in range(3): an = t * 23 + i * 2.094; c.save(); c.scale(0.34, 1); c.move_to(0, 0); c.arc(0, 0, 45, an, an + 0.34); c.close_path(); c.restore(); c.set_source_rgba(*hx("FF8A3D")); c.fill()
+    for i in range(-2, 3): c.move_to(i * 6.4, -48 * math.cos(i * 0.5)); c.line_to(i * 6.4, 48 * math.cos(i * 0.5)); c.set_source_rgba(*me, 0.9); c.set_line_width(1.2); c.stroke()
+    c.arc(0, 0, 6, 0, 6.3); c.set_source_rgba(*hx("FFC23A")); c.fill_preserve(); c.set_source_rgba(*li, 1); c.set_line_width(1.6); c.stroke(); c.restore()
+    for px in (-88, -78): P(lambda q, px=px: (q.move_to(px, -112), q.line_to(px + 7, -112), q.line_to(px + 10, -38), q.line_to(px - 3, -38), q.close_path()), "FF5A6A", (px - 3, -112, px + 10, -38), 1.5)                 # timones
+    for px, py, h_ in ((-8, -42, 34), (30, -30, 22)): P(_pe_traza_rr(px - 11, py - 24, 9, 28, 4), "FF8A3D", (px - 11, py - 24, px - 2, py + 4), 1.5); P(_pe_traza_rr(px - 8, py, 24, 8, 3.5), "FF8A3D", (px - 8, py, px + 16, py + 8), 1.5); c.rectangle(px + 2, py + 8, 4, h_); c.set_source_rgba(*li, 1); c.fill()
+    for f, px, py in ((quien, -2, -20), (copiloto, 36, -8)):
+        if f:
+            rs = RETRO.get("sprite", True); RETRO["sprite"] = False
+            try: f(F, px, py, 72)
+            finally: RETRO["sprite"] = rs
+    cu = lambda q: (q.move_to(-98, -20), q.line_to(70, -20), q.curve_to(88, -22, 98, -28, 106, -34), q.curve_to(102, -12, 88, 2, 68, 5), q.line_to(-90, 5), q.curve_to(-98, 0, -100, -10, -98, -20), q.close_path()); P(cu, b, (-98, -34, 106, 5), 2.2)
+    _recorte(c, cu, lambda q: (q.rectangle(-110, -13, 230, 5), q.set_source_rgba(1, 1, 1, 0.85), q.fill(), _ob_brillo_pasa(q, (-98, -34, 106, 5), t))); _SIN_SOMBRA[0] = s0; F.restore()
+    for i in range(14): u = (t * 2 + i / 14) % 1; c.arc(78 - 150 * u, 4 - 8 * math.sin(math.pi * u) * v, 3 + 5 * u, 0, 6.3); c.set_source_rgba(0.95, 1, 0.97, 0.85 * (1 - u)); c.fill()
+    rrect(c, -108, 1, 200, 8, 4); c.set_source_rgba(0.9, 1, 0.95, 0.65); c.fill(); F.restore()
+def avioneta(F, x, y, tam=680, col="rojo", t=0.0, k=1.0, a=1.0, voltea=False, quien=None, manta=None):
+    if k <= 0.01 or a <= 0.01: return
+    s = tam / 200.0; c = F.c; b = _ob_col(col); lu, os_, li = _ob_tonos(b); sx, sy, ro = _entrada(k); vo = -1 if voltea else 1; F.save(); [(q.translate(x, y + s * 4 * math.sin(t * 2.1)), q.rotate(ro + vo * (-0.06 + 0.03 * math.sin(t * 1.7))), q.scale(s * sx * vo, s * sy)) for q in F.both()]
+    P = lambda fn, cc, caja, lw=1.9, br=False: _pieza(c, fn, hx(cc)[:3] if isinstance(cc, str) else cc, caja, lw=lw, brillo=br); cr = _mezcla(b, (1, 1, 1), 0.85)
+    if manta:                                                  # manta con letrero que ondea detrás
+        font(c, 30); an = c.text_extents(manta).x_advance + 26; c.move_to(-98, -8); c.line_to(-124, 0); c.set_source_rgba(*li, 1); c.set_line_width(1.6); c.stroke(); on = lambda q: 5 * math.sin(q * 0.05 + t * 6) * min(1, (q + 1) / 40)
+        c.move_to(-124, -20); [c.line_to(-124 - q, -20 + on(q)) for q in range(0, int(an) + 1, 6)]; [c.line_to(-124 - q, 20 + on(q)) for q in range(int(an) - int(an) % 6, -1, -6)]; c.close_path(); c.set_source_rgba(*hx("FFF8E6")); c.fill_preserve(); c.set_source_rgba(*li, 1); c.set_line_width(2.4); c.stroke(); q = 14
+        for ch in (manta if vo > 0 else manta[::-1])[::-1]:
+            ad = c.text_extents(ch).x_advance; q += ad; c.save(); c.translate(-124 - q + ad * 0.5, 10.5 + on(q - ad / 2)); c.scale(vo, 1); c.move_to(-ad / 2, 0); c.text_path(ch); c.set_source_rgba(*hx("D8304E")); c.fill(); c.restore()
+    P(lambda q: (q.move_to(-30, -4), q.line_to(-2, -4), q.line_to(-14, -30), q.line_to(-28, -30), q.close_path()), _mezcla(b, os_, 0.4), (-30, -30, -2, -4))          # ala del otro lado
+    P(lambda q: (q.move_to(-96, -14), q.line_to(-104, -46), q.line_to(-88, -46), q.line_to(-66, -15), q.close_path()), b, (-104, -46, -66, -14)); P(lambda q: (q.move_to(-102, -12), q.line_to(-70, -13), q.line_to(-66, -5), q.line_to(-100, -5), q.close_path()), cr, (-102, -13, -66, -5), 1.5)
+    if quien:
+        rs, s0 = RETRO.get("sprite", True), _SIN_SOMBRA[0]; RETRO["sprite"] = False; _SIN_SOMBRA[0] = True; F.save(); [(q.new_path(), q.rectangle(-60, -120, 120, 106), q.clip()) for q in F.both()]
+        try: quien(F, 4, 14, 64)
+        finally: F.restore(); RETRO["sprite"] = rs; _SIN_SOMBRA[0] = s0
+    vd = lambda q: (q.move_to(24, -19), q.line_to(19, -38), q.line_to(23, -39), q.line_to(42, -18), q.close_path()); vd(c); c.set_source_rgba(0.7, 0.95, 1, 0.65); c.fill_preserve(); c.set_source_rgba(*li, 1); c.set_line_width(2); c.stroke()
+    cu = lambda q: (q.move_to(-100, -12), q.curve_to(-60, -18, -30, -20, -16, -20), q.curve_to(-8, -13, 14, -13, 22, -20), q.curve_to(44, -22, 70, -20, 80, -12), q.curve_to(86, -2, 84, 12, 74, 18), q.curve_to(40, 28, -20, 24, -56, 8), q.curve_to(-80, 0, -96, -4, -100, -12), q.close_path()); P(cu, b, (-100, -20, 84, 24), 2.4, True)
+    _recorte(c, cu, lambda q: (q.move_to(-110, -10), q.curve_to(-40, 4, 30, 6, 90, -2), q.line_to(90, 5), q.curve_to(30, 14, -40, 11, -110, -4), q.close_path(), q.set_source_rgba(*cr, 1), q.fill(), q.rectangle(62, -30, 30, 60), q.set_source_rgba(*hx("FFC23A")), q.fill()))
+    P(lambda q: (q.move_to(-20, 6), q.line_to(30, 6), q.line_to(8, 38), q.curve_to(-2, 44, -22, 44, -30, 38), q.close_path()), _mezcla(b, (1, 1, 1), 0.18), (-30, 6, 30, 42), 2.2); c.move_to(-25, 32); c.line_to(12, 32); c.set_source_rgba(*cr, 1); c.set_line_width(4); c.stroke()
+    for px in (28, 52): c.move_to(40, 18); c.line_to(px, 36); c.set_source_rgba(*li, 1); c.set_line_width(3); c.stroke()
+    _llanta(c, 40, 39, 10, t * 3, 0); P(_pe_elipse(87, 3, 7, 8), "FFC23A", (80, -5, 94, 11), 1.8); c.save(); c.translate(93, 3); c.scale(0.2, 1); c.arc(0, 0, 40, 0, 6.3); c.restore(); c.set_source_rgba(0.9, 0.97, 1, 0.40 + 0.15 * math.sin(t * 43)); c.fill()
+    for i in range(2): h_ = 40 * math.sin(t * 31 + i * math.pi); c.move_to(92, 3); c.line_to(95, 3 + h_); c.set_source_rgba(*hx("5A3A50")); c.set_line_width(5); c.set_line_cap(cairo.LINE_CAP_ROUND); c.stroke()
+    for i in range(5): u = (t * 1.9 + _ez(1, i)) % 1; c.move_to(-108 - 70 * u, -30 + 15 * i); c.line_to(-122 - 84 * u, -30 + 15 * i); c.set_source_rgba(1, 1, 1, 0.5 * math.sin(math.pi * u) * (0 if manta else 1)); c.set_line_width(1.8); c.stroke()
+    F.restore()
+def moto_agua(F, x, y, tam=760, t=0.0, k=1.0, a=1.0, vel=1.0, voltea=False, quien=None, copiloto=None, col="turquesa"):
+    if k <= 0.01 or a <= 0.01: return
+    s = tam / 200.0; c = F.c; b = _ob_col(col); v = min(1.0, abs(vel)); sal = abs(math.sin(t * 3.4)) * 8 * v; sx, sy, ro = _entrada(k); OS, CR = hx("2E3452")[:3], hx("FFF6E4")[:3]; F.save(); [(q.translate(x, y), q.scale(s * sx * (-1 if voltea else 1), s * sy)) for q in F.both()]
+    for i in range(22): u = (t * 1.6 + i / 22) % 1; c.arc(-84 - 60 * u, -2 - 46 * math.sin(math.pi * u) * (0.35 + _ez(1, i)) * v, 4 + 10 * u, 0, 6.3); c.set_source_rgba(0.93, 1, 1, 0.85 * (1 - u) * v); c.fill()
+    F.save(); [(q.translate(0, -sal), q.rotate(-0.07 * v + 0.04 * math.sin(t * 3.4) * v)) for q in F.both()]; c.move_to(26, -46); c.line_to(16, -84); c.set_source_rgba(*OS, 1); c.set_line_width(7); c.set_line_cap(cairo.LINE_CAP_ROUND); c.stroke(); _pieza(c, _pe_traza_rr(-84, -58, 104, 26, 11), OS, (-84, -58, 20, -32), lw=2.4, brillo=False); s0 = _SIN_SOMBRA[0]; _SIN_SOMBRA[0] = True
+    for f, px in ((copiloto, -58), (quien, -10)):
+        if f:
+            rs = RETRO.get("sprite", True); RETRO["sprite"] = False
+            try: f(F, px, -18, 92)
+            finally: RETRO["sprite"] = rs
+    _SIN_SOMBRA[0] = s0; _pieza(c, _pe_traza_rr(6, -90, 26, 9, 4.5), hx("FFD23E"), (6, -90, 32, -81), lw=2.2, brillo=False)
+    cu = lambda c: (c.move_to(-92, -36), c.line_to(20, -36), c.curve_to(26, -60, 40, -64, 52, -62), c.curve_to(76, -56, 94, -44, 104, -32), c.curve_to(92, -10, 70, 2, 42, 6), c.line_to(-78, 6), c.curve_to(-90, -4, -94, -20, -92, -36), c.close_path()); _pieza(c, cu, b, (-92, -64, 104, 6), lw=2.6)
+    _recorte(c, cu, lambda q: (q.move_to(-100, -18), q.curve_to(0, -12, 60, -16, 110, -36), q.line_to(110, 20), q.line_to(-100, 20), q.close_path(), q.set_source_rgba(*CR, 1), q.fill(), q.move_to(-100, -24), q.curve_to(0, -18, 60, -22, 110, -42), q.set_source_rgba(*hx("FFD23E")), q.set_line_width(6), q.stroke())); F.restore()
+    for i in range(22): c.arc(-92 + 178 * i / 21, 6 + 3 * math.sin(t * 9 + i * 1.7), 6 + 4 * _ez(2, i), 0, 6.3); c.set_source_rgba(0.94, 1, 1, 0.9); c.fill()
+    F.restore()
+for _n in "aerobote avioneta moto_agua".split(): globals()[_n] = _con_pop(globals()[_n])
+for _n in "aerobote moto_agua".split(): globals()[_n] = _con_aire(globals()[_n])

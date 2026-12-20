@@ -126,6 +126,13 @@ Referencia actual (Tetris espacio, 12-05, motor de hoy): degradados, brillos y m
 - La mascota tapa una orilla del protagonista cuando este llega a x < 310 (bolsa de Tetris, s 5, 20 y 25).
 - De otros canales: no puedo ver sus videos cuadro por cuadro. Hoy solo leí títulos y resúmenes de guías sobre portales, discotecas y figuras de pocas caras (ver Fuentes).
 
+## Evidencia 2026-12-20
+
+- METRICAS-POR-VIDEO.md (19 dic, datos al 17): mismos 3 mejores con .mp4 (Space Invaders 128 %, fantasmas 84 %, Mario 64 83 %) y 3 peores (Zelda nombre 35 %, Doom traición y Tetris creador 43 %). Saqué sus cuadros (s 0, 2, 5, 10, 15, 20, 25 y último) y los del perro de GTA VI (hoy) y los miré en hojas reducidas, no a tamaño completo.
+- **Puestos juntos, se confirma:** los dos mejores dejan el juego en pantalla de principio a fin (los marcianos, el tablero); Zelda, Doom y Tetris creador cambian en el s 5 a un objeto chico sobre fondo vacío. Son pocos videos y de temas distintos. De ahí sale la mejora principal de hoy: un mundo de juego completo que se puede dejar corriendo.
+- **Perro de GTA VI (hoy):** protagonista enorme y con expresión, colores vivos. Flojo: de las 8 tomas revisadas, 7 son naranja y morado de atardecer; por eso hoy van lugares con otra luz (pantano verde, tienda azul, pizarrón).
+- De otros canales no puedo ver los videos cuadro por cuadro y la búsqueda solo dio títulos. Leí (resumen automático) dos guías de SLYNYRD sobre fondos en píxeles y la página de la NASA sobre cómo se ve un hoyo negro (ver Fuentes).
+
 ## Qué sirve
 
 1. **Un objeto protagonista grande** (40-80 % del ancho) o un patrón que llene el ancho de borde a borde. (Space Invaders 128 %, Donkey Kong 74 % vs Zelda 35 %, Tetris creador 43 %.)
@@ -388,6 +395,17 @@ Referencia actual (Tetris espacio, 12-05, motor de hoy): degradados, brillos y m
 
 **Prueba de todo junto (19 dic):** Pokémon número cero (el Short más reciente) completo con el motor de ayer y el de hoy: **video y audio idénticos** (mismo MD5 en las dos pistas), 31.7 s, PASA en los dos (15 cambios, hueco 5.2 s). O sea: los guiones viejos no cambian; lo nuevo se ve al usar las funciones nuevas. Después de esa prueba solo se suavizó el trazo del aro de `portal()`, que ese Short no usa. Demostración de 27 s con las tomas del guion de esta noche (`guion-prueba-portal.py`), hecha con los dos motores: mismo largo y mismo volumen medio (-16.6 dB); ritmo de NO PASA (3 cambios, hueco 12.6 s) a PASA (11 cambios, hueco 5.2 s). En esa demostración el ANTES usa lo que había ayer (aros a mano, sala de arcade, postes a mano), y parte de la mejora de ritmo viene de los cortes y zooms del guion, no solo del dibujo. Primer intento: 9.7 s sin cambio por dejar el mismo mirador en dos tomas seguidas; se arregló con otro lugar por día y un acercamiento al botón. También revisado en píxeles y polígonos (`pixeles-y-poligonos.jpg`). Todo en `ilustracion/2026-12-19/`.
 
+### 2026-12-20 — mundo de juego en píxeles (`mundo_pixel()`) ✅ guardado
+- **Qué:** la PRIORIDAD de Dany del 19 dic ("que se vea como la parte plana de retro-cubitos"), en 2D y sin Blender. Todo nace en 72 × 128 píxeles de 15 px: cielo en bandas, luna o sol, nubes, montañas escalonadas, árboles, plataformas, hoyos, ladrillos con orilla, letra de píxeles y rayas de tele vieja. 7 lugares, 14 personajes (7 personas por oficio y el robot del canal, con cuadros de caminar y brincar; 6 animales reales), 5 enemigos inventados y 17 objetos. El personaje recorre el nivel solo: brinca al enemigo, sube a la plataforma, salta el hoyo y toma monedas, a 12 dibujos por segundo.
+- **Prueba:** mismo audio y duración que con el motor de ayer (7.9 s); cambios de imagen 3 → 7 y hueco máximo 5.9 → 1.9 s. Sirve con `RETRO`, y `persona()` encima sale en la misma cuadrícula.
+- **Ajustes durante la prueba:** la princesa salió rosa con corona (muy parecida a una conocida) y la boca del plomero parecía bigote: se cambiaron. El contador chocaba con el logo y con los letreros: ahora va en un solo renglón.
+### 2026-12-20 — hoyo negro, pedazos, isla, autobús y muro de pantallas ✅ guardado
+- **Para:** el Short de Fortnite de esta noche. `hoyo_negro()`, `despedaza()` (rompe cualquier dibujo en pedazos que caen en espiral), `isla()` en dos versiones, `autobus()` escolar y `muro_pantallas()`.
+- **Prueba:** 5 tomas del guion de la cola, 16.2 s con los dos motores, mismo audio; cambios 0 → 4. El clip de prueba NO pasa el medidor (hueco 5.8 s, límite 5.5) porque las tomas son casi negras y no lleva letreros; el Short de verdad necesita los chips y el contador del guion.
+### 2026-12-20 — GTA VI, tercera tanda ✅ guardado
+- Lugares `tienda`, `gimnasio`, `pantano` y `pizarron` (fondo para explicar sin rayos de color); `pelicano` e `iguana`; `aerobote()`, `avioneta()` con letrero que arrastra y `moto_agua()` (la que el guion del perro había hecho a mano). Probados también en `RETRO` y `POLIGONOS`.
+- **No se rompió nada:** el Short más reciente (perro de GTA VI) salió idéntico con el motor nuevo: 27.77 s, mismo audio byte a byte, cero diferencias de imagen, medidor PASA (10 cambios, 3.6 s). Ms. Pac-Man (RETRO): 6 cuadros idénticos.
+
 ## Referencias que manda Dany
 
 ### 2026-12-05 · @CeseLabs, "por esto te acorralan los fantasmas de pacman" (~2 mil likes)
@@ -404,14 +422,9 @@ Enlace: https://youtube.com/shorts/Y0j5ivGCaBk · Captura: `shorts/ilustracion/r
 
 ## Mejoras pendientes (de más a menos impacto)
 
-**PRIORIDAD (Dany, 19 dic): que el modo RETRO del motor 2D se vea como la parte plana de la toma `retro-cubitos`.** Dany: "la animación que hiciste de los píxeles incluso es mejor que las que has hecho". Referencia: los primeros 2 s de `noticias-bots/shorts/motor3d/tomas/listas/retro-cubitos.mp4` y `ilustracion/2026-12-19-prueba-3d/retro-blender.jpg`; código y mapas de bloques en `motor3d/tomas/retro_cubitos.py`. Qué tiene y hay que llevar a `motor.RETRO` (que hoy solo pixela un dibujo liso):
-   - **Píxel grande y parejo en todo** (72 de ancho, ~15 px cada uno; hoy 8 px), con personajes, fondo, letrero de puntos y efectos hechos de origen en esa cuadrícula, no pixelados después.
-   - **Colores planos y pocos**, sin degradados, brillos ni sombras suaves; 2-3 tonos por material.
-   - **Mundo de juego completo:** suelo de ladrillo con orilla de pasto, plataformas, cerros escalonados, pinos, nubes, luna y estrellas en capas.
-   - **Se mueve como un juego:** la cámara sigue al personaje que corre y brinca, enemigo que se mece, monedas que giran en 4 dibujos, chispas al tomarlas, contador de puntos; a 12 dibujos por segundo y por píxel entero.
-   - **Rayas suaves de tele vieja** y orillas un poco oscuras.
-   Hacerlo en 2D con cairo (sin Blender), como un `mundo_pixel(...)` reutilizable con personajes y objetos por mapa de bloques. Siempre diseños propios, nunca los del juego.
+(La PRIORIDAD del 19 dic —mundo en píxeles como `retro-cubitos`— quedó hecha el 20 dic: `mundo_pixel()`.)
 
+0a. **`mundo_pixel()`, segunda tanda:** vista desde arriba (pueblo y calabozo, para juegos de rol y aventuras), nave que dispara y laberinto propio, jefe grande, agua para nadar, cuadro de diálogo con letra de píxeles, y animales y objetos que falten según la cola.
 (Las 6 PRIORIDADES del 15 dic —0, 0b, 0c, 0d, 1b y 2— quedaron hechas la noche del 15 dic; ver "Cambios al motor".)
 
 0. **Para el modo POLÍGONOS:** cambiar sola la cuadrícula neón por el suelo de cuadros cuando el guion no use `escenario()`, y una función para que las figuras hechas a mano también salgan con caras.
@@ -423,8 +436,8 @@ Enlace: https://youtube.com/shorts/Y0j5ivGCaBk · Captura: `shorts/ilustracion/r
 **~~PRIORIDAD 1 (Dany, 12 dic): diseño de criaturas mucho mejor~~:** hecha completa el 15 dic (10 animales, criaturas con brazos, patas, accesorios y gestos). La regla de dibujar siempre el ser real, nunca el personaje, sigue en la guía (regla 7).
 
 0b. **`AIRE` para lo dibujado a mano:** medir también figuras hechas en el guion y zooms con `F.cam` (Pikachu s 5).
-0c. **Semana de GTA VI, tercera tanda** (20-25 dic): tienda de conveniencia por dentro, gimnasio, pantano con aerobote, cancha/estadio, mapa con íconos, pelícano e iguana, avión chico. (19 dic: hechos moto, taxi, maletín, cámara de seguridad y ciudad enorme.)
-   **Más fondos de "explicación" que no sean rayos de color** (papel milimétrico, pizarrón, mesa vista de arriba), para no repetir el sunburst.
+0c. **Semana de GTA VI, lo que falta:** cancha o estadio, mapa con íconos, versiones de día y de lluvia de `playa` y `autopista` (para no repetir el atardecer). (20 dic: hechos tienda, gimnasio, pantano, aerobote, avioneta, moto de agua, pelícano e iguana.)
+   **Más fondos de "explicación" que no sean rayos de color** (papel milimétrico, mesa vista de arriba; pizarrón hecho el 20 dic), para no repetir el sunburst.
 0d. **Subtítulo pegado:** cuando la palabra clave aparece, su "salto" se come el espacio con la palabra de al lado durante ~0.1 s ("ciudadtropical"). No lo toqué porque la tarea pide no cambiar los subtítulos; se arregla limitando el salto a 8 px por lado.
 1. **Paletas listas** (`PALETA["espacio"]`, `["retro"]`, `["misterio"]`…) con fondo oscuro + 2 acentos saturados.
 2. **Objetos 3/4 con cara superior y lateral** (perspectiva, punto 4 del pedido general): cajas, edificios, consola, cofre. (18 dic: hecho en piezas, torre y dado.)
@@ -442,6 +455,7 @@ Enlace: https://youtube.com/shorts/Y0j5ivGCaBk · Captura: `shorts/ilustracion/r
 (ninguno todavía)
 
 ## Fuentes
+- 20 dic (leídas con resumen automático): [SLYNYRD Pixelblog 62: Landscape Backgrounds](https://www.slynyrd.com/blog/2026/5/27/pixelblog-62-landscape-backgrounds) (cielo en bandas, menos color y contraste a lo lejos, fondo simple para que resalte el personaje, rayas de tele más visibles con dibujo chico ampliado), [SLYNYRD Pixelblog 23: Parallax Scrolling](https://www.slynyrd.com/blog/2019/11/12/pixelblog-23-parallax-scrolling) (capas que se mueven por píxeles enteros) y [NASA: Black Hole Accretion Disk Visualization](https://science.nasa.gov/svs/black-hole-accretion-disk-visualization/) (disco que gira, un lado más brillante, aro de luz y sombra negra).
 - Portales, discoteca y figuras de 2002 (19 dic, solo títulos y resúmenes): [Godot Shaders: 2D Swirling Vortex Portal](https://godotshaders.com/shader/2d-swirling-vortex-portal/), [School of Motion: squash and stretch](https://schoolofmotion.com/blog/how-to-squash-and-stretch-animations-more-efficiently), [Creative Bloq: creative lighting techniques](https://www.creativebloq.com/computer-arts/creative-lighting-techniques-10089228), [Polycount: Retro 3D Art FAQ](https://polycount.com/discussion/226167/retro-3d-art-faq-everything-you-need-to-know-to-create-ps1-n64-dreamcast-etc-3d-art), [Game Developer: how to make low poly look good](https://gamedeveloper.com/design/how-to-make-low-poly-look-good).
 - Movimientos de cámara (14 dic, solo títulos y resúmenes): [Vyond: 7 types of camera movement](https://www.vyond.com/resources/storytelling-camera-movement/), [Toon Boom Learn: camera moves](https://learn.toonboom.com/modules/the-language-of-storyboards/topic/camera-moves1), [IBM Design: animation tips and techniques](https://www.ibm.com/design/language/animation/tips-and-techniques) (push-in para tensión, pull-out para revelar, nada de planos quietos largos).
 - Dragones y chibi (14 dic, solo títulos y resúmenes): [Wacom: How to draw your dragon](https://community.wacom.com/en-mx/how-to-draw-your-dragon), [Adobe: how to draw a dragon](https://www.adobe.com/uk/creativecloud/illustration/discover/how-to-draw-a-dragon.html), [Clip Studio Tips: How to draw cute characters](https://tips.clip-studio.com/fr-fr/articles/7135?org=1).
