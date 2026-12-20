@@ -786,3 +786,21 @@ Más subs: Creeper iba a ser un cerdo (6; 97 % vista media), Pac-Man (3; 84 %), 
 **Cambios aplicados:** GUIA-GANCHOS "Aprendizajes de mis propios videos": ninguna regla nueva ni quitada; regla 7 con el ejemplo de Minecraft Parte 1; regla 2 aclarada (70 % visto no siempre trae suscriptores); primer resultado de series; números nuevos en todas. Calidad: "ni año ni fuente en letrero" se amplía al s 3–16 y al lugar; entra "texto en inglés con su significado". INSTRUCCIONES: números nuevos y regla 2 con el primer comentario que falta. Horas de las tareas sin cambios.
 
 **Próxima revisión:** Ms. Pac-Man y Tetris bolsa con 48 h (los dos primeros con la segunda sorpresa en el s 3–7 pensada para la regla 7).
+
+## 2026-12-20 — Revisión automática (YouTube Analytics vía Zapier)
+
+**Fuentes:** Analytics por video (6 nov–19 dic; llega hasta el **18 dic**), por día, fuentes de tráfico, tipo de contenido y 2 curvas nuevas (Ms. Pac-Man, Tetris bolsa); Data API (20 dic, ~18:40 ET) para vistas y likes de los 91 videos y para el canal parecido. Tablas: `METRICAS-POR-VIDEO.md`; calidad: `CALIDAD.md`.
+
+**Canal (7 días con datos, 12–18 dic, vs 5–11 dic):** 18,953 vistas vs 21,377 (−11 %) · **likes 171 vs 250 (0.90 vs 1.17 por 100 vistas)** · **subs 18 ganados y 5 perdidos vs 11 y 4 (0.95 vs 0.51 por 1,000 vistas)** · 46 % se queda (feed de Shorts 95 %). Hoy **63** suscriptores (61 ayer).
+
+**Canal parecido (nuevo, se cambia cada semana): Crónicas del cartucho** (`UCUHL7-bGN2zH7WTzLjS4B0g`, Chile, creado el 27 nov). Es el más parecido de `cola/OUTLIERS.md`: secretos de juegos de la infancia en español, Shorts animados de 40 s, 2 al día. Tiene 483 suscriptores (menos de 1,000, pero es el único con el mismo tema y público; los de 1,000+ de la lista son de GTA 6 o en inglés). En 7 días: 16 Shorts (nosotros 14), **~7,900 vistas promedio por Short (mediana 3,100) vs ~1,230**, **3.1 likes por 100 vistas vs 0.9**, 0.3 comentarios por 1,000 vistas vs 0.6, 43 s vs 30 s. Suscriptores por vista, parecidos: 0.88 por 1,000 (total del canal) vs 0.95 nuestros esta semana. **Lo distinto:** (1) cada descripción termina con una pregunta de recuerdo para el que mira ("¿Jugaste Doom en la compu?", "¿Jugabas Sonic en Sega?", "¿Lo viste alguna vez?"); (2) títulos sin el nombre del juego, con un verbo de secreto + una palabra en mayúsculas + emoji de emoción ("Escondieron a YOSHI en el techo 🤫", "Su BIGOTE fue un truco 🤫"), y el juego en hashtags (#mario64 #nintendo); (3) juegos de NES, SNES, PS1 y arcade. Sus 5 mejores de 48 h+ son de 24–33 k vistas; los peores, 1–3 k: también tienen días malos.
+
+**Experimentos y pruebas decididos hoy:**
+- *Prueba corta (Dany):* 7 vs 7 → **likes 1.10 vs 0.75 por 100 (+47 %)**, **% visto 74 vs 60 (+14 puntos)**, subs 0.97 vs 0.77 por 1,000 (+26 %), vistas 1,327 vs 1,291, % que se queda 46 vs 48. **Va ganando la corta.** Sigue hasta el 26 dic (decisión de Dany); propuesta: quedarse en 25–30 s.
+- *Series, GTA VI, comentario, 3D, "qué pasa si":* faltan datos (GTA VI portal y Pokémon 0 cuentan desde el 21 dic; "qué pasa si" empieza el 21).
+- *Regla 7:* Tetris bolsa (la bolsa cuenta de 1 a 7) pierde solo el 15 % en el s 4–8 y llega a 113 % visto; Ms. Pac-Man deja la bolita pero solo repite lo del cuadro 0 y pierde el 36 %.
+- No había experimentos del analista antes de hoy (se crea la sección "Experimentos en curso" en la guía).
+
+**Experimento nuevo (E1, desde el 21 dic): pregunta de recuerdo al final.** Última línea de la descripción = pregunta de sí o no sobre el recuerdo del que mira con ese juego ("¿Lo jugaste en tu Super Nintendo?"); la misma en un chip el último 1.5 s (la voz no cambia; en la Parte 1 de una serie se queda "PARTE 2 HOY →") y como comentario fijado. Por qué: los likes son el número más débil (0.90 por 100, bajando 3 semanas seguidas) y el canal parecido saca 3.1 con esa pregunta al final. Se mide en likes por 100 y comentarios por 1,000 contra los 12 Shorts del 12 al 20 dic (0.89); se decide con 4 Shorts de 48 h+ (≈ 25 dic, a más tardar el 28).
+
+**Problemas:** ninguno de producción: los 2 del 20 dic salieron a la hora (11:41 y 16:30 ET), PASAN el medidor, con volumen parejo y notas completas. Calidad nueva: en Fortnite hoyo negro (s 10) se enciman dos letreros durante un fundido.
