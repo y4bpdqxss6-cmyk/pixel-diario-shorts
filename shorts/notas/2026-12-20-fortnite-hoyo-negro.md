@@ -32,3 +32,7 @@ Ver `2026-12-20-fortnite-hoyo-negro-motor/fuentes.md` (NPR, NBC News, SYFY, Enga
 - **Secreto en 6-8 palabras:** El juego se tragó su propio mapa
 - **Puente de entrada:** "Y si eso te pareció raro, Fortnite hizo algo peor: se borró solo."
 - **Grupo:** Epic / battle royale
+
+## YouTube
+- Subido con Zapier el 20 dic 2026 (21:29 UTC), público. ID: _lIwCm0iCl0 · https://www.youtube.com/watch?v=_lIwCm0iCl0
+- Video relacionado sugerido: Fortnite iba a ser un juego de zombis 🧟 (https://www.youtube.com/watch?v=E1pShiNo-b8)
