@@ -35,4 +35,6 @@ Video largo:
 - **Puente de entrada:** "Y si eso te sorprendió, en GTA VI te puede salvar un perro:"
 - **Grupo:** GTA / Rockstar
 
-Video relacionado (para Dany): GTA VI esconde un PORTAL al año 2002 🌀 (https://www.youtube.com/watch?v=XDZ_OVakln8)
+Video relacionado (para Dany): GTA existe gracias a policías locos 🚓 (https://www.youtube.com/watch?v=sRuO5Ix25lA)
+
+Subido con Zapier (youtube_upload_video) el 2026-12-20 10:40 CST (16:40 UTC, 11:40 America/New_York): ID `_NSZ-DzOfCg` · https://www.youtube.com/watch?v=_NSZ-DzOfCg (público, Educación). Metricool no se usó.
