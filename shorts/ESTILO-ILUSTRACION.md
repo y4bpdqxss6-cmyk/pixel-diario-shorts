@@ -133,6 +133,14 @@ Referencia actual (Tetris espacio, 12-05, motor de hoy): degradados, brillos y m
 - **Perro de GTA VI (hoy):** protagonista enorme y con expresión, colores vivos. Flojo: de las 8 tomas revisadas, 7 son naranja y morado de atardecer; por eso hoy van lugares con otra luz (pantano verde, tienda azul, pizarrón).
 - De otros canales no puedo ver los videos cuadro por cuadro y la búsqueda solo dio títulos. Leí (resumen automático) dos guías de SLYNYRD sobre fondos en píxeles y la página de la NASA sobre cómo se ve un hoyo negro (ver Fuentes).
 
+## Evidencia 2026-12-21
+
+- METRICAS-POR-VIDEO.md (20 dic, datos al 18): 3 mejores con .mp4 por % visto: Space Invaders 128 %, **Tetris bolsa 113 % (nuevo en la lista)** y fantasmas 84 %; 3 peores: Zelda nombre 35 %, Tetris creador y Doom traición 43 %. Saqué sus cuadros (s 0, 2, 5, 10, 15, 20, 25 y último) y los del Short de hoy (62 aves). Miré en hojas reducidas Tetris bolsa, Zelda nombre y 62 aves; los demás ya se habían revisado del 18 al 20 dic.
+- **Tetris bolsa (113 %) confirma la regla 1:** en 8 de 8 cuadros hay un objeto enorme con volumen (bolsa, dado, piezas en cubos) que ocupa más de la mitad del ancho. Zelda nombre (35 %) es lo contrario: corona, libro y máquina de escribir de ~20 % del ancho sobre fondo azul oscuro y plano.
+- **62 aves (hoy):** pelícano enorme y bien dibujado. Flojo: la vista de binoculares se repite en 4 de 8 cuadros, y 5 de 8 son de noche o atardecer.
+- **El guion de esta noche (GTA VI engordar)** pide que la persona engorde, adelgace, se marque, se vea cansada y que pasen días; el motor no sabía hacerlo y el guion proponía estirarla con escala en x. Con escala en x se ensanchan también la cara, el antifaz y los ojos (ANTES en `ilustracion/2026-12-21/resumen.jpg`). De ahí las mejoras de hoy.
+- De otros canales no puedo ver los videos cuadro por cuadro; hoy la búsqueda solo dio títulos de guías sobre tipos de cuerpo y sobre lluvia animada (ver Fuentes).
+
 ## Qué sirve
 
 1. **Un objeto protagonista grande** (40-80 % del ancho) o un patrón que llene el ancho de borde a borde. (Space Invaders 128 %, Donkey Kong 74 % vs Zelda 35 %, Tetris creador 43 %.)
@@ -406,6 +414,19 @@ Referencia actual (Tetris espacio, 12-05, motor de hoy): degradados, brillos y m
 - Lugares `tienda`, `gimnasio`, `pantano` y `pizarron` (fondo para explicar sin rayos de color); `pelicano` e `iguana`; `aerobote()`, `avioneta()` con letrero que arrastra y `moto_agua()` (la que el guion del perro había hecho a mano). Probados también en `RETRO` y `POLIGONOS`.
 - **No se rompió nada:** el Short más reciente (perro de GTA VI) salió idéntico con el motor nuevo: 27.77 s, mismo audio byte a byte, cero diferencias de imagen, medidor PASA (10 cambios, 3.6 s). Ms. Pac-Man (RETRO): 6 cuadros idénticos.
 
+### 2026-12-21 — complexión en `persona()`: flaco, gordo y con músculo ✅ guardado
+- **Qué:** `persona(..., cuerpo=-1→1, musculo=0→1)`. Gordo: panza redonda con brillo y tela que jala, ombligo que asoma, cachetes inflados, papada, piernas y brazos más gruesos y brazos por fuera de la panza. Músculo: hombros anchos, cintura en V, pecho y abdomen marcados y bíceps que se inflan. Flaco: más angosto y cachetes hundidos. Son números: se animan (engorda por saltos, adelgaza en el gimnasio). Gestos nuevos `levanta` (barra con pesas sobre la cabeza) y `come` (se lleva la hamburguesa a la boca), y `cara="cansado"` (párpados caídos y ojeras). Funciona también en píxeles (`RETRO`).
+- **Por qué:** el guion de esta noche lo pide (paso 2d) y lo resolvía estirando a la persona.
+- **Intentos:** (1) la barra pasaba por delante de la cara; ahora va detrás de la cabeza y sube por encima del gorro; (2) con `cuerpo=0` el brillo del torso, de la cabeza y de las piernas cambiaba unos píxeles (caja del degradado distinta): corregido, las 18 personas × 12 gestos salen idénticas al motor de ayer.
+
+### 2026-12-21 — hamburguesa, pesas y calendario ✅ guardado
+- **Qué:** `hamburguesa()` genérica (pan con ajonjolí, carne, queso que escurre, lechuga y jitomate) con torre de hasta 5 que se bambolea y 1-3 mordidas; `pesa()` barra o mancuerna que se puede levantar; `calendario()` de pared con aros que arranca hojas y deja salir la siguiente. Sin marcas ni comida de una cadena real.
+
+### 2026-12-21 — lluvia y lugares de día (`lluvia()`, `playa_dia`, `autopista_dia`) ✅ guardado
+- **Qué:** lluvia en 3 capas (lejos fina, cerca gruesa), salpicaduras que se abren en el piso, niebla baja y relámpagos opcionales; la playa y la autopista de GTA VI con cielo azul y luz blanca. Es la pendiente 0c (día y lluvia) y ataca lo que vi hoy: 5 de 8 cuadros de 62 aves eran de noche o atardecer.
+
+**Prueba de todo junto (21 dic):** 62 aves (el Short más reciente) completo con el motor de ayer y el de hoy: **video y audio idénticos** (mismo MD5 en las dos pistas), 31.1 s, medidor PASA en los dos. Demostración de 16.7 s con 5 tomas del guion de esta noche (`guion-prueba-engordar.py`): mismo largo, mismo volumen (-16.5 dB, pico -1.4 dB), PASA en los dos. El ANTES hace lo que pedía el guion con el motor de ayer (persona estirada en x, hamburguesas de rectángulos planos, chip "3 AM"). Muestrario (`guion-muestrario.py`) también en píxeles (`retro-pixeles.jpg`). Todo en `ilustracion/2026-12-21/`.
+
 ## Referencias que manda Dany
 
 ### 2026-12-05 · @CeseLabs, "por esto te acorralan los fantasmas de pacman" (~2 mil likes)
@@ -436,7 +457,8 @@ Enlace: https://youtube.com/shorts/Y0j5ivGCaBk · Captura: `shorts/ilustracion/r
 **~~PRIORIDAD 1 (Dany, 12 dic): diseño de criaturas mucho mejor~~:** hecha completa el 15 dic (10 animales, criaturas con brazos, patas, accesorios y gestos). La regla de dibujar siempre el ser real, nunca el personaje, sigue en la guía (regla 7).
 
 0b. **`AIRE` para lo dibujado a mano:** medir también figuras hechas en el guion y zooms con `F.cam` (Pikachu s 5).
-0c. **Semana de GTA VI, lo que falta:** cancha o estadio, mapa con íconos, versiones de día y de lluvia de `playa` y `autopista` (para no repetir el atardecer). (20 dic: hechos tienda, gimnasio, pantano, aerobote, avioneta, moto de agua, pelícano e iguana.)
+0c. **Semana de GTA VI, lo que falta:** cancha o estadio, mapa con íconos. (20 dic: tienda, gimnasio, pantano, aerobote, avioneta, moto de agua, pelícano e iguana; 21 dic: `playa_dia`, `autopista_dia` y `lluvia()`.) Falta la versión de día de `ciudad` y `mirador`, y que `lluvia()` moje el piso con reflejos.
+0e. **Complexión, segunda parte:** que `animal()` y `criatura()` también acepten `cuerpo` (animal gordo o flaco), sudor y vapor para el gimnasio, y que `persona(cuerpo=)` cambie con un pequeño "pop" automático cuando sube de golpe.
    **Más fondos de "explicación" que no sean rayos de color** (papel milimétrico, mesa vista de arriba; pizarrón hecho el 20 dic), para no repetir el sunburst.
 0d. **Subtítulo pegado:** cuando la palabra clave aparece, su "salto" se come el espacio con la palabra de al lado durante ~0.1 s ("ciudadtropical"). No lo toqué porque la tarea pide no cambiar los subtítulos; se arregla limitando el salto a 8 px por lado.
 1. **Paletas listas** (`PALETA["espacio"]`, `["retro"]`, `["misterio"]`…) con fondo oscuro + 2 acentos saturados.
@@ -455,6 +477,7 @@ Enlace: https://youtube.com/shorts/Y0j5ivGCaBk · Captura: `shorts/ilustracion/r
 (ninguno todavía)
 
 ## Fuentes
+- 21 dic (solo títulos de la búsqueda; no leí las guías): [Wacom: How to draw diverse body types](https://community.wacom.com/en-mx/how-to-draw-more-diverse-body-types), [Skillshare: Drawing different body types](https://www.skillshare.com/en/classes/drawing-different-body-types-character-design-for-personal-projects/389666844), [Clip Studio Tips: Animate rain](https://tips.clip-studio.com/en-us/articles/7699), [Adobe: add rain to video](https://www.adobe.com/learn/after-effects/web/add-rain-to-video). Lo de hoy (panza, papada, V de hombros; lluvia en capas y salpicaduras) sale de comparar nuestros cuadros.
 - 20 dic (leídas con resumen automático): [SLYNYRD Pixelblog 62: Landscape Backgrounds](https://www.slynyrd.com/blog/2026/5/27/pixelblog-62-landscape-backgrounds) (cielo en bandas, menos color y contraste a lo lejos, fondo simple para que resalte el personaje, rayas de tele más visibles con dibujo chico ampliado), [SLYNYRD Pixelblog 23: Parallax Scrolling](https://www.slynyrd.com/blog/2019/11/12/pixelblog-23-parallax-scrolling) (capas que se mueven por píxeles enteros) y [NASA: Black Hole Accretion Disk Visualization](https://science.nasa.gov/svs/black-hole-accretion-disk-visualization/) (disco que gira, un lado más brillante, aro de luz y sombra negra).
 - Portales, discoteca y figuras de 2002 (19 dic, solo títulos y resúmenes): [Godot Shaders: 2D Swirling Vortex Portal](https://godotshaders.com/shader/2d-swirling-vortex-portal/), [School of Motion: squash and stretch](https://schoolofmotion.com/blog/how-to-squash-and-stretch-animations-more-efficiently), [Creative Bloq: creative lighting techniques](https://www.creativebloq.com/computer-arts/creative-lighting-techniques-10089228), [Polycount: Retro 3D Art FAQ](https://polycount.com/discussion/226167/retro-3d-art-faq-everything-you-need-to-know-to-create-ps1-n64-dreamcast-etc-3d-art), [Game Developer: how to make low poly look good](https://gamedeveloper.com/design/how-to-make-low-poly-look-good).
 - Movimientos de cámara (14 dic, solo títulos y resúmenes): [Vyond: 7 types of camera movement](https://www.vyond.com/resources/storytelling-camera-movement/), [Toon Boom Learn: camera moves](https://learn.toonboom.com/modules/the-language-of-storyboards/topic/camera-moves1), [IBM Design: animation tips and techniques](https://www.ibm.com/design/language/animation/tips-and-techniques) (push-in para tensión, pull-out para revelar, nada de planos quietos largos).

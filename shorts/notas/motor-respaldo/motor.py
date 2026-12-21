@@ -1909,8 +1909,9 @@ def _pe_cara(c, cara, mira, parp, t, piel):
     if _SPRITE[0]:                                                   # cara de sprite: rasgos de 1-2 píxeles, sin medios tonos
         c.set_source_rgba(*iris, 1)
         for sd in (-1, 1):
-            if parp < 0.5 or cara == "contento":
+            if parp < 0.5 or cara in ("contento", "cansado"):
                 c.rectangle(sd * ex - 0.14, ey - 0.03, 0.28, 0.11); c.fill()
+                if cara == "cansado": c.set_source_rgba(0.42, 0.25, 0.48, 1); c.rectangle(sd * ex - 0.14, ey + 0.13, 0.28, 0.07); c.fill(); c.set_source_rgba(*iris, 1)
             elif cara == "concentrado":
                 c.rectangle(sd * ex - 0.08, ey - 0.08, 0.17, 0.22); c.fill()
                 c.rectangle(sd * ex - 0.18, ey - 0.27, 0.34, 0.09); c.fill()             # ceja baja: pensando
@@ -1932,8 +1933,18 @@ def _pe_cara(c, cara, mira, parp, t, piel):
         _cr_ojo(c, -ex, ey, r * 1.1, mira, parp, iris, "neutral", -1); _cr_ojo(c, ex, ey + 0.02, r * 0.82, mira, parp, iris, "neutral", 1)
     else:
         _cr_ojo(c, -ex, ey, r, mira, parp, iris, cara, -1); _cr_ojo(c, ex, ey, r, mira, parp, iris, cara, 1)
+    if cara == "cansado":                                            # párpados a media asta y ojeras (21 dic)
+        cae_ = 0.52 + 0.08 * math.sin(t * 1.3)
+        for sd in (-1, 1):
+            c.save(); c.arc(sd * ex, ey, r * 1.04, 0, 2 * math.pi); c.clip()
+            c.rectangle(sd * ex - r * 1.1, ey - r * 1.1, r * 2.2, r * 2.2 * cae_); c.set_source_rgba(*_mezcla(piel, (0.3, 0.2, 0.35), 0.12), 1); c.fill(); c.restore()
+            c.move_to(sd * ex - r * 1.05, ey - r * 1.1 + r * 2.2 * cae_); c.line_to(sd * ex + r * 1.05, ey - r * 1.1 + r * 2.2 * cae_)
+            c.set_source_rgba(*iris, 1); c.set_line_width(0.07); c.set_line_cap(cairo.LINE_CAP_ROUND); c.stroke()
+            for j, al in ((0, 0.6), (1, 0.35)):
+                c.arc(sd * ex, ey + r * 0.15 + j * 0.09, r * (1.0 + 0.1 * j), math.pi * 0.2, math.pi * 0.8)
+                c.set_source_rgba(0.42, 0.25, 0.48, al); c.set_line_width(0.075); c.stroke()
     c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_source_rgba(*_mezcla(piel, iris, 0.75), 1); c.set_line_width(0.085)
-    cejas = {"enojo": (-0.06, 0.09), "concentrado": (-0.04, 0.06), "triste": (0.07, -0.08), "sorpresa": (-0.09, -0.09),
+    cejas = {"cansado": (0.08, -0.03), "enojo": (-0.06, 0.09), "concentrado": (-0.04, 0.06), "triste": (0.07, -0.08), "sorpresa": (-0.09, -0.09),
              "feliz": (-0.02, -0.03), "contento": (-0.02, -0.03), "neutral": (0.0, 0.0)}
     yb = ey - r - 0.13
     if cara in cejas:
@@ -1953,7 +1964,7 @@ def _pe_cara(c, cara, mira, parp, t, piel):
         c.set_source_rgba(0.32, 0.07, 0.12, 1); c.fill_preserve(); c.set_source_rgba(*iris, 1); c.set_line_width(0.05); c.stroke()
     elif cara in ("enojo", "triste"):
         c.move_to(-0.15, my + 0.1); c.curve_to(-0.07, my - 0.02, 0.07, my - 0.02, 0.15, my + 0.1); c.stroke()
-    elif cara in ("confundido", "mareado"):
+    elif cara in ("confundido", "mareado", "cansado"):
         c.move_to(-0.17, my + 0.05)
         for i in range(1, 13): c.line_to(-0.17 + 0.34 * i / 12, my + 0.05 + 0.03 * math.sin(i * 1.6))
         c.stroke()
@@ -1974,6 +1985,14 @@ def _pe_cara(c, cara, mira, parp, t, piel):
 def _pe_prop(c, prop, x, y, lw, t, arriba=False):
     """objeto del oficio en la mano (x, y); todos genéricos"""
     P = _pieza
+    if prop == "hamburguesa":                                       # 21 dic: se la lleva a la boca con gesto="come"
+        c.save(); c.translate(x, y - 4); c.scale(0.115, 0.115); _hamb_capas(c, 0, 0, t, 0.0); c.restore(); return
+    if prop == "pesa":                                              # mancuerna en la mano
+        c.save(); c.translate(x, y); c.rotate(0.15)
+        c.move_to(-13, 0); c.line_to(13, 0); c.set_source_rgba(0.2, 0.2, 0.3, 1); c.set_line_width(4.2); c.stroke()
+        c.move_to(-13, 0); c.line_to(13, 0); c.set_source_rgba(0.78, 0.8, 0.88, 1); c.set_line_width(2.4); c.stroke()
+        for sd in (-1, 1): P(c, _pe_traza_rr(sd * 12 - 3.5, -9, 7, 18, 2.5), hx("3A3F62"), (sd * 12 - 4, -9, sd * 12 + 4, 9), lw=lw * 0.8, brillo=True)
+        c.restore(); return
     if prop == "llave":
         c.save(); c.translate(x, y); c.rotate(2.75 if not arriba else -0.2)
         P(c, _pe_traza_rr(-2.6, -30, 5.2, 30, 2.4), hx("B8C4E0"), (-3, -30, 3, 0), lw=lw * 0.8, brillo=False)
@@ -2125,12 +2144,15 @@ def _pe_sombrero(c, som, lw, t, pelo):
         P(c, _pe_traza_rr(-24, hy - 8, 48, 6, 2.5), hx("C8662A"), (-24, hy - 8, 24, hy - 2), lw=lw * 0.8, brillo=False)
 
 def persona(F, oficio="civil", x=540, y=1500, tam=520, col=None, cara="feliz", gesto="quieto", t=0.0, lt=None, k=1.0, a=1.0,
-            piel=None, pelo=None, mira=None, camina=0.0, salto=0.0, prop=True):
+            piel=None, pelo=None, mira=None, camina=0.0, salto=0.0, prop=True, cuerpo=0.0, musculo=0.0):
     """persona genérica por oficio, con el acabado del canal (ver el comentario de arriba).
-    En escenas RETRO sale como SPRITE de juego (14 dic, pedido de Dany): ver _persona_sprite."""
+    En escenas RETRO sale como SPRITE de juego (14 dic, pedido de Dany): ver _persona_sprite.
+    cuerpo (21 dic): -1 flaco · 0 normal · 1 gordo (panza, cachetes, papada, piernas y brazos gruesos); se puede animar.
+    musculo (21 dic): 0 → 1 hombros anchos, cintura en V, pecho y bíceps marcados. cara="cansado": párpados caídos y ojeras."""
     if k <= 0.01 or a <= 0.01: return
     if RETRO["on"] and _NITIDO[0] is not None and RETRO.get("sprite", True) and not _SPRITE[0]:
-        return _persona_sprite(F, oficio, x, y, tam, col, cara, gesto, t, lt, k, a, piel, pelo, mira, camina, salto, prop)
+        return _persona_sprite(F, oficio, x, y, tam, col, cara, gesto, t, lt, k, a, piel, pelo, mira, camina, salto, prop, cuerpo, musculo)
+    gg = max(0.0, min(1.2, cuerpo)); ff = max(0.0, min(1.0, -cuerpo)); mm = max(0.0, min(1.0, musculo))   # complexión (21 dic)
     if lt is None: lt = t
     o = OFICIOS.get(oficio, OFICIOS["civil"])
     ropa = _ob_col(col) if col is not None else o["ropa"][:3]
@@ -2151,7 +2173,7 @@ def persona(F, oficio="civil", x=540, y=1500, tam=520, col=None, cara="feliz", g
     paso = math.sin(t * 9) * camina + (0.8 * math.sin(lt * 7.5) if gesto == "baila" else 0)
     if _SPRITE[0]: paso = (1, 0, -1, 0)[int(math.floor(t * 8 + 1e-6)) % 4] * camina   # ciclo de 4 cuadros, como un juego
     c = F.c
-    if not _SPRITE[0]: _ob_sombra(c, x, y + 2 * s, 30 * s * k * (1 - 0.25 * salto), 6 * s * k * (1 - 0.25 * salto), a)
+    if not _SPRITE[0]: _ob_sombra(c, x, y + 2 * s, 30 * s * k * (1 - 0.25 * salto) * (1 + 0.35 * gg + 0.15 * mm), 6 * s * k * (1 - 0.25 * salto), a)
     c.save(); c.translate(x, y - alto * s); c.scale(s * k, s * k)
     if gesto == "baila" and not _SPRITE[0]: c.rotate(0.085 * math.sin(lt * 7.5)); c.transform(cairo.Matrix(1, 0, 0.09 * math.sin(lt * 7.5 + 0.9), 1, 0, 0))   # caderas
     c.scale(1 + 0.012 * resp - 0.04 * salto, 1 - 0.012 * resp + 0.05 * salto)
@@ -2171,18 +2193,29 @@ def persona(F, oficio="civil", x=540, y=1500, tam=520, col=None, cara="feliz", g
         _pieza(c, capa, hx("E03A4E"), (-32, -52, 32, -2), lw=lw, brillo=False)
     if oficio in _LARGO: _melena(c, pe, lw, t, -74)
     # piernas y zapatos (paso en su lugar con 'camina')
+    lx_ = 8.5 + 4.5 * gg + 2.5 * mm - 1.6 * ff; lw_ = 11.6 * (1 + 0.55 * gg + 0.3 * mm - 0.28 * ff)
     for sd in (-1, 1):
         lift = max(0.0, paso * sd) * 4
-        _pieza(c, _pe_traza_rr(sd * 8.5 - 5.8, -20, 11.6, 16 - lift, 4.5), ropa2, (sd * 8.5 - 6, -20, sd * 8.5 + 6, -4), lw=lw, brillo=False)
+        _pieza(c, _pe_traza_rr(sd * lx_ - lw_ / 2, -20, lw_, 16 - lift, 4.5 + 1.5 * gg), ropa2, (sd * lx_ - lw_ / 2 - 0.2, -20, sd * lx_ + lw_ / 2 + 0.2, -4), lw=lw, brillo=False)
         zap = hx("3A2A28") if oficio not in ("ninja",) else hx("2C3060")
         if oficio == "caballero": zap = hx("8E9AB8")
-        _pieza(c, _pe_elipse(sd * 10, -3.8 - lift, 8.8, 4.6), zap, (sd * 10 - 9, -9 - lift, sd * 10 + 9, 1 - lift), lw=lw, brillo=False)
+        zx_ = sd * (lx_ + 1.5)
+        _pieza(c, _pe_elipse(zx_, -3.8 - lift, 8.8 + 1.5 * gg, 4.6), zap, (zx_ - 9, -9 - lift, zx_ + 9, 1 - lift), lw=lw, brillo=False)
     # torso
+    sh_ = 15 + 2 * gg + 8 * mm - 3 * ff; pe_ = 20 + 3 * gg + 8 * mm - 3.5 * ff         # hombro y pecho
+    pz_ = 21 + 17 * gg - 4 * mm - 4 * ff; bt_ = 14 + 11 * gg - 2 * mm - 2.5 * ff; by_ = -14 + 3 * gg   # panza y orilla de abajo
     def torso(cc):
-        cc.move_to(-15, -54); cc.curve_to(-19, -54, -20, -50, -20, -46); cc.line_to(-21, -20); cc.curve_to(-21, -15, -18, -14, -14, -14)
-        cc.line_to(14, -14); cc.curve_to(18, -14, 21, -15, 21, -20); cc.line_to(20, -46); cc.curve_to(20, -50, 19, -54, 15, -54); cc.close_path()
-    _pieza(c, torso, ropa, (-21, -54, 21, -14), lw=lw)
+        if not (gg or mm or ff):
+            cc.move_to(-15, -54); cc.curve_to(-19, -54, -20, -50, -20, -46); cc.line_to(-21, -20); cc.curve_to(-21, -15, -18, -14, -14, -14)
+            cc.line_to(14, -14); cc.curve_to(18, -14, 21, -15, 21, -20); cc.line_to(20, -46); cc.curve_to(20, -50, 19, -54, 15, -54); cc.close_path(); return
+        cc.move_to(-sh_, -54); cc.curve_to(-pe_ + 1, -54, -pe_, -50, -pe_, -46)
+        cc.curve_to(-pe_ - 0.3 * (pz_ - pe_), -38, -pz_, -34, -pz_, -25); cc.curve_to(-pz_, -17 + 3 * gg, -bt_ - 5, by_, -bt_, by_)
+        cc.line_to(bt_, by_); cc.curve_to(bt_ + 5, by_, pz_, -17 + 3 * gg, pz_, -25); cc.curve_to(pz_, -34, pe_ + 0.3 * (pz_ - pe_), -38, pe_, -46)
+        cc.curve_to(pe_, -50, pe_ - 1, -54, sh_, -54); cc.close_path()
+    wx_ = max(pz_, pe_) + 1 if (gg or mm or ff) else 21
+    _pieza(c, torso, ropa, (-wx_, -54, wx_, by_), lw=lw)
     c.save(); torso(c); c.clip()                         # detalles de la ropa por oficio
+    c.save(); c.scale(max(pz_, pe_) / 21.0, 1)           # los detalles se estiran con el cuerpo (21 dic)
     if oficio == "plomero":
         c.rectangle(-22, -56, 44, 12); c.set_source_rgba(*camisa, 1); c.fill()
         for sd in (-1, 1): c.rectangle(sd * 11 - 3, -56, 6, 16); c.set_source_rgba(*ropa, 1); c.fill()
@@ -2248,10 +2281,29 @@ def persona(F, oficio="civil", x=540, y=1500, tam=520, col=None, cara="feliz", g
     elif oficio == "civil":
         c.move_to(-8, -55); c.curve_to(-6, -48, 6, -48, 8, -55); c.set_source_rgba(*_mezcla(ropa, (1, 1, 1), 0.35), 1); c.set_line_width(2.4); c.stroke()
     c.restore()
+    if gg > 0.05:                                        # panza: brillo redondo, sombra abajo y tela que jala
+        lu_, os_, li_ = _ob_tonos(ropa)
+        c.save(); c.translate(0, -26); c.scale(pz_ * 0.85, 12 + 4 * gg); c.arc(0, 0, 1, 0, 2 * math.pi); c.restore()
+        c.set_source(rgrad(-pz_ * 0.3, -32, 2, pz_ * 1.1, [(0, (*lu_, 0.55 * min(1, gg))), (1, (*lu_, 0))])); c.fill()
+        c.move_to(-pz_, by_ - 3); c.curve_to(-pz_ * 0.5, by_ + 3, pz_ * 0.5, by_ + 3, pz_, by_ - 3); c.line_to(pz_, by_ + 4); c.line_to(-pz_, by_ + 4); c.close_path()
+        c.set_source_rgba(*os_, 0.45 * min(1, gg)); c.fill()
+        c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_source_rgba(*li_, 0.45 * min(1, gg)); c.set_line_width(1.1)
+        for sd in (-1, 1): c.move_to(sd * pz_ * 0.95, -36); c.curve_to(sd * pz_ * 0.75, -34, sd * pz_ * 0.6, -31, sd * pz_ * 0.5, -27); c.stroke()
+        if gg > 0.6: c.arc(0, -22, 1.3, 0, 2 * math.pi); c.set_source_rgba(*os_, min(1, (gg - 0.6) * 3)); c.fill()   # ombligo que asoma
+    if mm > 0.05:                                        # pecho y abdomen marcados
+        lu_, os_, li_ = _ob_tonos(ropa)
+        c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_line_width(1.3)
+        for sd in (-1, 1):
+            c.move_to(sd * 2, -46); c.curve_to(sd * pe_ * 0.4, -35, sd * pe_ * 0.8, -36, sd * pe_ * 0.9, -44); c.set_source_rgba(*li_, 0.7 * mm); c.stroke()
+            c.move_to(sd * pe_ * 0.75, -48); c.curve_to(sd * pe_ * 0.45, -50, sd * pe_ * 0.2, -49, sd * 3, -47); c.set_source_rgba(*lu_, 0.55 * mm); c.stroke()
+        c.move_to(0, -44); c.line_to(0, -18); c.set_source_rgba(*li_, 0.5 * mm); c.stroke()
+        for yy in (-31, -24): c.move_to(-6, yy); c.line_to(6, yy); c.set_source_rgba(*li_, 0.35 * mm); c.stroke()
+    c.restore()
     # brazos según el gesto (la mano derecha de la pantalla lleva el objeto)
     swing = math.sin(t * 1.8 + fase) * 1.2 - paso * 3
-    quieto = {1: (25, -26 + swing), -1: (-25, -26 - swing)}
-    pos = dict(quieto); abiertas = set(); dedo = 0.0
+    off_ = 10 * gg + 7 * mm - 2.5 * ff                                # brazos por fuera de la panza o los hombros (21 dic)
+    quieto = {1: (25 + off_, -26 + swing), -1: (-25 - off_, -26 - swing)}
+    pos = {1: (25, -26 + swing), -1: (-25, -26 - swing)}; abiertas = set(); dedo = 0.0
     if gesto == "saluda": pos[1] = (37 + math.sin(lt * 11) * 4, -80)
     elif gesto == "apunta":
         d = 1 if (mira or 0) >= 0 else -1; pos[d] = (d * 44, -54); dedo = d
@@ -2265,6 +2317,11 @@ def persona(F, oficio="civil", x=540, y=1500, tam=520, col=None, cara="feliz", g
     elif gesto == "corre": m_ = math.sin(t * 13); pos = {1: (29, -42 + 11 * m_), -1: (-29, -42 - 11 * m_)}
     elif gesto == "baila":                                                                                                          # un brazo arriba y el otro abajo, alternando (19 dic)
         m_ = max(-1, min(1, 1.6 * math.sin(lt * 7.5))); pos = {sd: (sd * (31 + 7 * sd * m_), -56 - 32 * sd * m_) for sd in (-1, 1)}
+    elif gesto == "levanta":                                                                                                         # sube y baja una barra con pesas (21 dic)
+        m_ = 0.5 - 0.5 * math.cos(lt * 3.2); pos = {sd: (sd * 31, -78 - 30 * m_) for sd in (-1, 1)}
+    elif gesto == "come":                                                                                                            # se lleva la mano a la boca y mastica (21 dic)
+        m_ = max(0.0, math.sin(lt * 4.5)); pos[1] = (10 + 6 * (1 - m_), -60 + 10 * (1 - m_))
+    if off_ and gesto != "maneja": pos = {sd: ((p_[0] + sd * off_) if abs(p_[0]) > 14 else p_[0], p_[1]) for sd, p_ in pos.items()}
     brazos = {}
     for sd in (-1, 1):
         q = quieto[sd]; p = pos[sd]
@@ -2286,11 +2343,20 @@ def persona(F, oficio="civil", x=540, y=1500, tam=520, col=None, cara="feliz", g
                 for sd in (-1, 1): c.move_to(sd * 0.56, -0.28 + yo); c.line_to(sd * 0.22, -0.28 + yi); c.stroke()
             c.restore()
             _pe_sombrero(c, "capucha", lw, t, pe); return
-        for sd in (-1, 1): _pieza(c, _pe_elipse(sd * 21.5, hy_ + 3, 4.5, 5.5), pi, (sd * 21.5 - 5, hy_ - 3, sd * 21.5 + 5, hy_ + 9), lw=lw, brillo=False)
+        cw_ = 22 + 4.5 * gg - 2 * ff; ox_ = cw_ - 0.5
+        if gg > 0.25:                                    # papada
+            _pieza(c, _pe_elipse(0, hy_ + 17 + 2 * gg, 13 + 6 * gg, 5 + 4 * gg), pi, (-19, hy_ + 10, 19, hy_ + 28), lw=lw, brillo=False)
+        for sd in (-1, 1): _pieza(c, _pe_elipse(sd * ox_, hy_ + 3, 4.5, 5.5), pi, (sd * ox_ - 5, hy_ - 3, sd * ox_ + 5, hy_ + 9), lw=lw, brillo=False)
         if oficio == "vikingo":   # barba grande detrás de la cara
             def barba(cc): cc.move_to(-20, hy_ + 2); cc.curve_to(-22, hy_ + 30, -8, hy_ + 36, 0, hy_ + 38); cc.curve_to(8, hy_ + 36, 22, hy_ + 30, 20, hy_ + 2); cc.close_path()
             _pieza(c, barba, pe, (-22, hy_ + 2, 22, hy_ + 38), lw=lw, brillo=False)
-        _pieza(c, _pe_elipse(0, hy_, 22, 21.5), pi, (-22, hy_ - 21, 22, hy_ + 21), lw=lw)
+        _pieza(c, _pe_elipse(0, hy_ + 1.5 * gg, cw_, 21.5 + 1.5 * gg), pi, (-cw_, hy_ - 21, cw_, hy_ + 21 + 2 * gg), lw=lw)
+        if gg > 0.05:                                    # cachetes inflados con brillo
+            for sd in (-1, 1):
+                c.save(); c.translate(sd * (cw_ - 7), hy_ + 9); c.scale(7 * gg + 1, 5.5 * gg + 1); c.arc(0, 0, 1, 0, 2 * math.pi); c.restore()
+                c.set_source_rgba(*_mezcla(pi, (1, 0.5, 0.55), 0.22), min(1, gg * 1.4)); c.fill()
+        if ff > 0.3:                                     # cachetes hundidos
+            for sd in (-1, 1): c.move_to(sd * 15, hy_ + 4); c.curve_to(sd * 13, hy_ + 9, sd * 13, hy_ + 12, sd * 15, hy_ + 15); c.set_source_rgba(*_ob_tonos(pi)[1], 0.6 * ff); c.set_line_width(1.2); c.stroke()
         # pelo debajo del sombrero (flequillo)
         som = o["som"]
         if som not in ("pelo_loco",) and oficio not in ("caballero", "piloto"):
@@ -2305,10 +2371,21 @@ def persona(F, oficio="civil", x=540, y=1500, tam=520, col=None, cara="feliz", g
                 _pieza(c, big, pe, (min(0, sd * 15), hy_ + 4, max(0, sd * 15), hy_ + 11), lw=lw * 0.7, brillo=False)
         if som: _pe_sombrero(c, som, lw, t, pe)
     # orden: brazo de atrás (si cruza), cabeza, brazos
+    if gesto == "levanta":                                                                                                           # barra detrás de la cabeza y de las manos: sube por encima del gorro
+        (ax_, ay_), (bx_, by2_) = brazos[-1], brazos[1]; c.set_line_cap(cairo.LINE_CAP_ROUND)
+        c.move_to(ax_ - 22, ay_); c.line_to(bx_ + 22, by2_); c.set_source_rgba(0.2, 0.2, 0.3, 1); c.set_line_width(4.4); c.stroke()
+        c.move_to(ax_ - 22, ay_); c.line_to(bx_ + 22, by2_); c.set_source_rgba(0.78, 0.8, 0.88, 1); c.set_line_width(2.6); c.stroke()
+        for px_, py_ in ((ax_ - 18, ay_), (bx_ + 18, by2_)):
+            for dd, hh in ((0, 15), (5 if px_ > 0 else -5, 11)):
+                _pieza(c, _pe_traza_rr(px_ + dd - 2.6, py_ - hh, 5.2, hh * 2, 2.2), hx("3A3F62"), (px_ + dd - 3, py_ - hh, px_ + dd + 3, py_ + hh), lw=lw * 0.8, brillo=False)
     dibuja_cabeza()
+    hom_ = 17 + 3 * gg + 8.5 * mm - 2.5 * ff; gro_ = 10.5 * (1 + 0.4 * gg + 0.5 * mm - 0.3 * ff)
     for sd in (-1, 1):
         hx_, hy2 = brazos[sd]
-        _pe_brazo(c, sd * 17, -49, hx_, hy2, manga, pi, lw, mano_col=guante, abierta=(sd in abiertas and g_in > 0.5), dedo=(dedo if sd == dedo else 0))
+        _pe_brazo(c, sd * hom_, -49, hx_, hy2, manga, pi, lw, mano_col=guante, grosor=gro_, abierta=(sd in abiertas and g_in > 0.5), dedo=(dedo if sd == dedo else 0))
+        if mm > 0.05:                                    # bíceps que se infla
+            bx2, by3 = lerp(sd * hom_, hx_, 0.32), lerp(-49, hy2, 0.32) - 1
+            _pieza(c, _pe_elipse(bx2, by3, gro_ * (0.45 + 0.35 * mm), gro_ * (0.38 + 0.3 * mm)), manga, (bx2 - gro_, by3 - gro_, bx2 + gro_, by3 + gro_), lw=lw * 0.8, brillo=True)
     # escudo del caballero en el brazo izquierdo de la pantalla
     if oficio == "caballero" and prop and gesto not in ("sorpresa", "festeja"):
         lx, ly = brazos[-1]
@@ -2316,7 +2393,7 @@ def persona(F, oficio="civil", x=540, y=1500, tam=520, col=None, cara="feliz", g
         _estrella_camino(c, lx - 4, ly - 4, 7.5); c.set_source_rgba(1, 0.85, 0.35, 1); c.fill()
     # objeto del oficio en la mano derecha de la pantalla
     if isinstance(prop, str): o = dict(o, prop=prop)               # prop="lupa": cualquier persona con cualquier objeto (19 dic)
-    if prop and o["prop"] and o["prop"] != "katana" and gesto not in ("sorpresa", "saluda", "piensa", "apunta"):
+    if prop and o["prop"] and o["prop"] != "katana" and gesto not in ("sorpresa", "saluda", "piensa", "apunta", "levanta"):
         if oficio == "caballero" and gesto == "festeja": hx_, hy2 = brazos[1]; _pe_prop(c, "espada", hx_, hy2, lw, t, arriba=True)
         elif gesto == "festeja": pass
         else:
@@ -3363,9 +3440,9 @@ _SPRITE_PAL = {}
 _SPR_BUF = [None]
 class _FS:
     def __init__(s, c): s.c = c; s.g = c
-def _persona_sprite(F, oficio, x, y, tam, col, cara, gesto, t, lt, k, a, piel, pelo, mira, camina, salto, prop):
-    _sprite(F, lambda f, tq, lq, kq: persona(f, oficio, x, y, tam, col, cara, gesto, tq, lq, kq, 1.0, piel, pelo, mira, camina, salto, prop),
-            x, y, (oficio, str(col), piel, pelo), t, lt, k, a, sombra=(tam * 0.30, tam * 0.06))
+def _persona_sprite(F, oficio, x, y, tam, col, cara, gesto, t, lt, k, a, piel, pelo, mira, camina, salto, prop, cuerpo=0.0, musculo=0.0):
+    _sprite(F, lambda f, tq, lq, kq: persona(f, oficio, x, y, tam, col, cara, gesto, tq, lq, kq, 1.0, piel, pelo, mira, camina, salto, prop, cuerpo, musculo),
+            x, y, (oficio, str(col), piel, pelo) + ((round(cuerpo, 2), round(musculo, 2)) if (cuerpo or musculo) else ()), t, lt, k, a, sombra=(tam * 0.30 * (1 + 0.3 * max(0, cuerpo)), tam * 0.06))
 
 def _sprite_colores(dibuja, x, y, n):
     """los píxeles del sprite ya entrado (k = 1) y de tamaño normal: de ahí sale su paleta. Antes salía del primer cuadro que se
@@ -6615,3 +6692,124 @@ def moto_agua(F, x, y, tam=760, t=0.0, k=1.0, a=1.0, vel=1.0, voltea=False, quie
     F.restore()
 for _n in "aerobote avioneta moto_agua".split(): globals()[_n] = _con_pop(globals()[_n])
 for _n in "aerobote moto_agua".split(): globals()[_n] = _con_aire(globals()[_n])
+
+# =====================================================================================================================
+# 21 dic 2026 (director de arte): complexión en persona() (cuerpo, musculo; gestos "levanta" y "come"; cara "cansado"),
+# hamburguesa() y torre de hamburguesas, pesa(), calendario() que pasa hojas, lluvia() y escenarios de día
+# ("playa_dia", "autopista_dia", "ciudad_dia"). Todo genérico: sin marcas, logos ni comida de una cadena real.
+# =====================================================================================================================
+def _hamb_capas(c, x, y, t, mordida=0.0, lw=3.0, aplasta=0.0):
+    """una hamburguesa genérica de 200 de ancho centrada en (x, y): pan, carne, queso que escurre, lechuga, jitomate, ajonjolí"""
+    c.save(); c.translate(x, y); c.scale(1 + 0.12 * aplasta, 1 - 0.18 * aplasta); c.push_group(); c.set_line_join(cairo.LINE_JOIN_ROUND)
+    P = _pieza
+    P(c, lambda q: rrect(q, -90, 36, 180, 38, 18), hx("E9A14C"), (-90, 36, 90, 74), lw=lw, brillo=False)
+    def carne(q):
+        q.move_to(-98, 24)
+        for i in range(13): xx = -98 + 196 * i / 12; q.line_to(xx, 14 - 3 * (i % 2))
+        q.curve_to(104, 18, 104, 44, 96, 46)
+        for i in range(12, -1, -1): xx = -98 + 196 * i / 12; q.line_to(xx, 46 + 3 * (i % 2))
+        q.curve_to(-106, 44, -104, 26, -98, 24); q.close_path()
+    P(c, carne, hx("7A4128"), (-100, 12, 100, 48), lw=lw, brillo=True)
+    for i in range(9): c.arc(-80 + 20 * i, 30 + 4 * math.sin(i * 2.3), 2.2, 0, 6.3); c.set_source_rgba(0.35, 0.17, 0.08, 0.7); c.fill()
+    def queso(q):
+        q.move_to(-96, 6); q.line_to(96, 6); q.line_to(98, 16); q.line_to(70, 16); q.line_to(62, 34 + 3 * math.sin(t * 2)); q.line_to(54, 16)
+        q.line_to(-20, 16); q.line_to(-30, 30 + 2 * math.sin(t * 2.4 + 1)); q.line_to(-40, 16); q.line_to(-98, 16); q.close_path()
+    P(c, queso, hx("FFC93A"), (-98, 6, 98, 34), lw=lw, brillo=False)
+    def lechuga(q):
+        q.move_to(-102, 6)
+        for i in range(17): xx = -102 + 204 * i / 16; q.line_to(xx, -2 + 7 * math.sin(i * 1.9 + 0.5))
+        q.line_to(102, 6); q.curve_to(60, 12, -60, 12, -102, 6); q.close_path()
+    P(c, lechuga, hx("6FD35A"), (-102, -9, 102, 12), lw=lw, brillo=False)
+    P(c, lambda q: rrect(q, -84, -12, 168, 13, 6), hx("E8463C"), (-84, -12, 84, 1), lw=lw, brillo=False)
+    P(c, lambda q: (q.move_to(-96, -10), q.curve_to(-100, -86, 100, -86, 96, -10), q.curve_to(50, -4, -50, -4, -96, -10), q.close_path()), hx("F0A44A"), (-96, -72, 96, -6), lw=lw, brillo=True)
+    for i, (sx_, sy_) in enumerate(((-52, -46), (-20, -58), (16, -52), (50, -42), (-36, -30), (30, -28), (0, -36), (-66, -26), (68, -24))):
+        c.save(); c.translate(sx_, sy_); c.rotate(i * 0.8); c.scale(5, 2.6); c.arc(0, 0, 1, 0, 6.3); c.restore(); c.set_source_rgba(1, 0.95, 0.8, 1); c.fill()
+    if mordida > 0.01:                                         # mordidas: se recorta un arco por mordida
+        c.set_operator(cairo.OPERATOR_CLEAR)
+        for j in range(min(3, int(math.ceil(mordida)))):
+            px = 118 - 34 * j                                  # cada mordida entra más: borde de dientes (arcos)
+            for dy, r in ((-58, 26), (-28, 30), (4, 30), (36, 28), (66, 24)): c.arc(px - 8 * abs(dy) / 66, dy, r, 0, 6.3); c.fill()
+        c.set_operator(cairo.OPERATOR_OVER)
+    c.pop_group_to_source(); c.paint(); c.restore()
+
+def hamburguesa(F, x, y, tam=300, t=0.0, k=1.0, a=1.0, n=1, mordida=0.0, bambolea=0.0, aplasta=0.0):
+    """hamburguesa genérica (y = base). n > 1: torre que se bambolea (bambolea 0→1); mordida 1, 2 o 3 mordidas; aplasta 0→1 al caer"""
+    if k <= 0.01 or a <= 0.01: return
+    s = tam / 200.0; _ob_sombra(F.c, x, y, tam * 0.46 * k, tam * 0.07 * k, a)
+    c = _ob_inicio(F, x, y, s, k, a)
+    yy, xx, ro = 0.0, 0.0, 0.0
+    for i in range(max(1, int(n))):
+        ro += bambolea * 0.06 * math.sin(t * 3.1 + i * 0.7) * min(1, i * 0.6)
+        c.save(); c.translate(xx, yy - 74); c.rotate(ro)
+        _hamb_capas(c, 0, 0, t + i, mordida if i == int(n) - 1 else 0.0, aplasta=aplasta if i == 0 else 0.0); c.restore()
+        xx += 150 * math.sin(ro) * -1 + 6 * math.sin(i * 2.1); yy -= 140 * math.cos(ro)
+    _ob_fin(c, a)
+
+def pesa(F, x, y, tam=420, t=0.0, k=1.0, a=1.0, tipo="barra", col="azul", sube=0.0):
+    """pesas genéricas de gimnasio: tipo 'barra' (barra larga con discos) o 'mancuerna'; sube 0→1 la levanta (y = piso)"""
+    if k <= 0.01 or a <= 0.01: return
+    s = tam / 200.0; b = _ob_col(col); _ob_sombra(F.c, x, y, tam * 0.5 * k, tam * 0.05 * k, a * (1 - 0.6 * sube))
+    c = _ob_inicio(F, x, y - (36 + 300 * eio(sube)) * s, s, k, a); c.rotate(0.04 * math.sin(t * 2) * (sube > 0.05))
+    L = 100 if tipo == "barra" else 46; c.set_line_cap(cairo.LINE_CAP_ROUND)
+    _pieza(c, lambda q: rrect(q, -L, -4, 2 * L, 8, 4), hx("C9CEDC"), (-L, -4, L, 4), lw=2.2, brillo=True)
+    discos = ((0, 36, b), (14, 28, _mezcla(b, (1, 1, 1), 0.25))) if tipo == "barra" else ((0, 26, b), (12, 20, _mezcla(b, (1, 1, 1), 0.25)))
+    for sd in (-1, 1):
+        for dd, hh, col_ in discos:
+            px = sd * (L * (0.72 if tipo == "barra" else 0.62) + dd)
+            _pieza(c, lambda q, px=px, hh=hh: rrect(q, px - 6, -hh, 12, 2 * hh, 5), col_, (px - 6, -hh, px + 6, hh), lw=2.2, brillo=True)
+    if sube > 0.05:
+        for i in range(3): c.move_to(-L * 0.6 + i * L * 0.6, 22); c.line_to(-L * 0.6 + i * L * 0.6, 22 + 26 * sube); c.set_source_rgba(1, 1, 1, 0.5 * sube); c.set_line_width(3); c.stroke()
+    _ob_fin(c, a)
+
+def calendario(F, x, y, tam=360, t=0.0, k=1.0, a=1.0, dia=1, hojas=0.0, col="rojo", texto_arriba="DÍA"):
+    """calendario de pared genérico: aros, franja de color y número grande; hojas (puede ser decimal) va arrancando hojas una por una"""
+    if k <= 0.01 or a <= 0.01: return
+    s = tam / 200.0; b = _ob_col(col); n_ = int(math.floor(hojas)); fr = hojas - n_
+    c = _ob_inicio(F, x, y, s, k, a); c.rotate(0.03 * math.sin(t * 1.3))
+    def hoja(cc, num, alpha=1.0):
+        _pieza(cc, lambda q: rrect(q, -90, -100, 180, 210, 14), hx("FBF8F0"), (-90, -100, 90, 110), lw=3, brillo=False)
+        cc.save(); rrect(cc, -90, -100, 180, 210, 14); cc.clip(); cc.rectangle(-92, -102, 184, 54); cc.set_source(lgrad(0, -100, 0, -46, [(0, (*_ob_tonos(b)[0], 1)), (1, (*b, 1))])); cc.fill(); cc.restore()
+        font(cc, 30); e = cc.text_extents(texto_arriba); cc.move_to(-e.x_advance / 2, -62); cc.text_path(texto_arriba); cc.set_source_rgba(1, 1, 1, alpha); cc.fill()
+        st = str(num); font(cc, 120); e = cc.text_extents(st); cc.move_to(-e.x_advance / 2 - e.x_bearing, 64); cc.text_path(st); cc.set_source_rgba(0.16, 0.13, 0.25, alpha); cc.fill()
+    for j in range(3, 0, -1): rrect(c, -90 + j * 3, -100 + j * 4, 180, 210, 14); c.set_source_rgba(0.8, 0.78, 0.86, 1); c.fill()
+    hoja(c, dia + n_ + 1 if fr > 0.02 else dia + n_)
+    if fr > 0.02:                                                 # la hoja de encima se levanta, se dobla y sale volando
+        u = eio(fr); c.save(); c.translate(160 * u * u, -100 - 140 * u * u); c.rotate(0.9 * u); c.scale(1, max(0.05, math.cos(u * 1.4))); c.translate(0, 100); hoja(c, dia + n_, 1 - 0.3 * u); c.restore()
+    for sd in (-1, 1):
+        for xx in (sd * 50,): rrect(c, xx - 7, -116, 14, 34, 7); c.set_source_rgba(0.55, 0.58, 0.68, 1); c.fill(); rrect(c, xx - 4, -114, 5, 28, 3); c.set_source_rgba(0.85, 0.88, 0.95, 1); c.fill()
+    _ob_fin(c, a)
+
+def lluvia(F, t, fuerza=1.0, piso=1330, viento=0.25, rayos=False, oscurece=0.35):
+    """lluvia en 3 capas de profundidad (lejos fina y tenue, cerca gruesa y clara), salpicaduras en el piso y niebla;
+    rayos=True agrega relámpagos que iluminan todo. Se llama después del fondo y antes de los personajes (o al final para que moje todo)."""
+    if fuerza <= 0.01: return
+    c = F.c; c.save()
+    if oscurece > 0: c.set_source(lgrad(0, 0, 0, H, [(0, (0.04, 0.06, 0.16, oscurece * fuerza)), (1, (0.04, 0.06, 0.16, oscurece * 0.4 * fuerza))])); c.rectangle(-500, -900, W + 1000, H + 1800); c.fill()
+    c.set_line_cap(cairo.LINE_CAP_ROUND)
+    for capa, (n, largo, grosor, vel, al) in enumerate(((130, 34, 1.6, 1500, 0.3), (80, 64, 2.6, 2100, 0.48), (34, 120, 4.4, 2900, 0.66))):
+        for i in range(int(n * fuerza)):
+            ph = (_ez(capa + 11, i) + t * vel / (H + 300)) % 1; xx = -100 + (W + 200) * _ez(capa + 21, i) - viento * ph * 300; yy = -150 + (H + 300) * ph
+            c.move_to(xx, yy); c.line_to(xx + viento * largo, yy + largo); c.set_source_rgba(0.78, 0.86, 1.0, al * fuerza); c.set_line_width(grosor); c.stroke()
+    for i in range(int(36 * fuerza)):                            # salpicaduras: anillos que se abren en el piso
+        u = (t * 2.2 + _ez(31, i)) % 1; xx = W * _ez(32, i); yy = piso + 20 + 420 * _ez(33, i) ** 1.6; z = 0.6 + (yy - piso) / 420
+        c.save(); c.translate(xx, yy); c.scale(1, 0.32); c.arc(0, 0, (6 + 26 * u) * z, 0, 6.3); c.restore(); c.set_source_rgba(0.8, 0.9, 1, 0.55 * (1 - u) * fuerza); c.set_line_width(2.2 * z); c.stroke()
+        if u < 0.25:
+            for sd in (-1, 1): c.arc(xx + sd * 10 * u * 4 * z, yy - 18 * math.sin(math.pi * u * 4) * z, 2.2 * z, 0, 6.3); c.set_source_rgba(0.85, 0.92, 1, 0.8 * fuerza); c.fill()
+    c.set_source(lgrad(0, piso - 160, 0, piso + 80, [(0, (0.7, 0.78, 0.95, 0)), (0.6, (0.7, 0.78, 0.95, 0.16 * fuerza)), (1, (0.7, 0.78, 0.95, 0))])); c.rectangle(-500, piso - 160, W + 1000, 240); c.fill()
+    if rayos:
+        ph = t % 4.2
+        if ph < 0.32:
+            fl = (1 - ph / 0.32) * (0.6 + 0.4 * (ph % 0.1 < 0.05)); c.set_source_rgba(0.9, 0.92, 1, 0.42 * fl * fuerza); c.rectangle(-500, -900, W + 1000, H + 1800); c.fill()
+            if ph < 0.2:
+                rx = 200 + 680 * _ez(40, int(t / 4.2)); c.move_to(rx, -20); yy = -20
+                for j in range(9): yy += 60 + 20 * _ez(41, j + int(t)); c.line_to(rx + 70 * (_ez(42, j + int(t * 3)) - 0.5), yy)
+                c.set_source_rgba(1, 1, 1, 0.95 * fl); c.set_line_width(5); c.stroke()
+    c.restore()
+
+# escenarios de día (para no repetir el atardecer): mismos dibujos, cielo azul y luz blanca
+_ESC_PAL.update(playa_dia=("2E8BE6", "A8E4FF", "FFFBE0", "5FA8D8", "3F86B8", "2A6496", "F2CB8A", "FFF0C8"),
+                autopista_dia=("2F7FD8", "B4E2FF", "FFFBE0", "6C9CC8", "56789E", "3C5674", "4A4E62", "D8DCEA"))
+_es_playa_dia = lambda F, c, g, t, x, piso, rep, loma, p: _es_playa(F, c, g, t, x, piso, rep, loma, p)
+_es_autopista_dia = lambda F, c, g, t, x, piso, rep, loma, p: _es_autopista(F, c, g, t, x, piso, rep, loma, p)
+for _n in "hamburguesa pesa calendario".split(): globals()[_n] = _con_pop(globals()[_n])
+for _n in "hamburguesa pesa calendario".split(): globals()[_n] = _con_aire(globals()[_n])
