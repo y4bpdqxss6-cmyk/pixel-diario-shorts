@@ -804,3 +804,21 @@ Más subs: Creeper iba a ser un cerdo (6; 97 % vista media), Pac-Man (3; 84 %), 
 **Experimento nuevo (E1, desde el 21 dic): pregunta de recuerdo al final.** Última línea de la descripción = pregunta de sí o no sobre el recuerdo del que mira con ese juego ("¿Lo jugaste en tu Super Nintendo?"); la misma en un chip el último 1.5 s (la voz no cambia; en la Parte 1 de una serie se queda "PARTE 2 HOY →") y como comentario fijado. Por qué: los likes son el número más débil (0.90 por 100, bajando 3 semanas seguidas) y el canal parecido saca 3.1 con esa pregunta al final. Se mide en likes por 100 y comentarios por 1,000 contra los 12 Shorts del 12 al 20 dic (0.89); se decide con 4 Shorts de 48 h+ (≈ 25 dic, a más tardar el 28).
 
 **Problemas:** ninguno de producción: los 2 del 20 dic salieron a la hora (11:41 y 16:30 ET), PASAN el medidor, con volumen parejo y notas completas. Calidad nueva: en Fortnite hoyo negro (s 10) se enciman dos letreros durante un fundido.
+
+## 2026-12-21 — Revisión automática (YouTube Analytics vía Zapier)
+
+**Fuentes:** Analytics por video (6 nov–20 dic; llega hasta el **19 dic**), por día, fuentes de tráfico, tipo de contenido y 2 curvas nuevas (Pokémon número 0, GTA VI portal); Data API (21 dic, ~18:50 ET) para vistas y likes de los 93 videos y para el canal parecido. Tablas: `METRICAS-POR-VIDEO.md`; calidad: `CALIDAD.md`.
+
+**Canal (7 días con datos, 13–19 dic, vs 6–12 dic):** 18,300 vistas vs 19,988 (−8 %) · **likes 158 vs 226 (0.86 vs 1.13 por 100 vistas)** · **subs 16 ganados y 5 perdidos vs 10 y 2 (0.87 vs 0.50 por 1,000 vistas)** · 46 % se queda vs 48 %. Hoy **62** suscriptores (63 ayer). Feed de Shorts 95 % de las vistas.
+
+**Canal parecido (el mismo desde el 20 dic; se cambia el 27 dic): Crónicas del cartucho** (`UCUHL7-bGN2zH7WTzLjS4B0g`). 499 suscriptores (+16 en un día; nosotros −1). Shorts publicados del 15 al 21 dic: 14 cada uno. Ellos **~8,340 vistas promedio (mediana 6,200)** vs **~1,230** nosotros; **3.3 likes por 100 vs 0.76**; 0.27 comentarios por 1,000 vs 0.6; duran 33–47 s vs 26–32 s. Lo nuevo de hoy: su Short con más comentarios de la semana (Kirby, 27 k vistas, 17 comentarios) cierra con una pregunta de elegir entre dos ("¿Kirby rosado o amarillo?"); las de sí o no traen 0–9. Se anota para afinar E1 cuando se decida; no se cambia ahora (E1 todavía no tiene datos). Publican a la 1 pm y 6 pm ET.
+
+**Experimentos y pruebas decididos hoy:**
+- *E1 (pregunta de recuerdo):* aplicado bien en los 2 del 21 dic; sin Shorts de 48 h. Se decide ≈ 25 dic.
+- *Prueba corta (Dany):* 7 vs 9 → **likes 1.11 vs 0.74 por 100 (+50 %)**, **% visto 74 vs 62 (+12 puntos)**, **subs 0.96 vs 0.72 por 1,000 (+33 %)**, vistas 1,352 vs 1,239, se queda 46 % vs 47 %. Ya pasa el umbral en los tres. Sigue hasta el 26 dic; propuesta para Dany: todos a 25–30 s desde el 27 dic.
+- *GTA VI, series, comentario, "¿qué pasa si…?", 3D:* faltan datos (1 Short de 48 h en cada una o ninguno). Señal temprana: los 3 GTA VI muy nuevos llevan pocos likes (0.3–0.8 por 100).
+- *Regla 3 (iba a ser otra cosa):* no se aplicó en ninguno de los 7 últimos; se aclara en la guía.
+
+**Experimento nuevo (E2, desde el 22 dic): bucle que no se nota.** La última frase ya no repite el gancho completo ("Por eso + la primera frase"); queda abierta y se completa con la primera frase al volver a empezar, sin silencio al final y con el último cuadro igual al cuadro 0. Por qué: suscriptores en 0.87 por 1,000; los Shorts con 70 %+ visto traen 1.03 vs 0.72; los 14 Shorts del 15 al 21 dic cierran repitiendo el gancho y GTA VI portal pierde el 37 % de los que quedaban en el último 5 %. Se mide en % visto, subs por 1,000 y caída final contra los 16 del 12 al 19 dic (67 % visto, 0.83 subs); se decide con 4 Shorts de 48 h+ (≈ 26 dic, a más tardar el 29).
+
+**Problemas:** ninguno. Los 2 del 21 dic salieron a la hora (11:40 y 16:27 ET), PASAN el medidor (62 aves al 2.º render), volumen parejo, notas completas con E1. Sin fallas de calidad nuevas.
