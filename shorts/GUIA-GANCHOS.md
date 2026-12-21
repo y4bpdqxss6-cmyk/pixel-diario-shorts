@@ -290,7 +290,7 @@ Cambios de un solo punto que el analista prueba para subir el número más débi
 
 ### E2 · Bucle que no se nota: la última frase NO repite el gancho, lo prepara (desde el 22 dic)
 
-- **Qué hacer (todos los Shorts desde el 22 dic):**
+- **Qué hacer (todos los Shorts desde el 22 dic, también los guiones que ya están en `cola/`: en esos solo se cambia la última frase de la voz y el último cuadro; lo demás va tal cual):**
   1. La **última frase de la voz** ya no es "Por eso / Así que / Y todo porque + la primera frase completa". Ahora es una frase corta (4–9 palabras) que **termina abierta y se completa con la primera frase del video** cuando vuelve a empezar. Ejemplos: si la primera es "GTA VI te pide encontrar 62 aves, y solo con binoculares", la última es "…y nadie se dio cuenta de que" → (bucle) "GTA VI te pide encontrar 62 aves…". Si la primera es "Tetris nunca te da las piezas al azar", la última es "Por eso, aunque juegues mil veces," → (bucle) "Tetris nunca te da las piezas al azar". Sin punto final en el subtítulo, con coma o "…".
   2. **Sin silencio al final:** la voz termina en el último 0.3 s del video (nada de cola muda ni de música que se apaga), y el último cuadro es el mismo dibujo, posición y tamaño que el cuadro 0, para que la vuelta no se vea.
   3. La explicación (el porqué) cierra **antes** de esa última frase, como siempre. Lo de E1 sigue igual (chip con la pregunta en el último 1.5 s y en la descripción).
