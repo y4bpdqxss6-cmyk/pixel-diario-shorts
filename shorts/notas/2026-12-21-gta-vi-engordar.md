@@ -38,3 +38,5 @@ Video largo:
 - **Grupo:** GTA / Rockstar
 
 Video relacionado (para Dany): GTA VI te pide encontrar 62 AVES 🐦 (Parte 1) (https://www.youtube.com/shorts/N5Eraqno5JI)
+
+Subido con Zapier (youtube_upload_video) el 2026-12-21 15:26 CST (21:26 UTC, 16:26 America/New_York): ID `-cWHr2uUphI` · https://www.youtube.com/watch?v=-cWHr2uUphI (público, Educación). Metricool no se usó.
