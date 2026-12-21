@@ -577,3 +577,25 @@ Gancho hablado, texto en pantalla, ritmo de tomas y bucle: no verificables (no s
 **Mis propios outliers (paso 10.3):** Metricool (YTVP01/06/17, 6-20 dic) volvió a dar 0 filas; se usó la YouTube Data API vía Zapier (20 dic ~16:45 CST). Los 27 Shorts del 6 al 18 dic promedian ~1,284 vistas; el mejor es "Super Mario Bros. no cuenta segundos ⏱️" con 2,194 (1.7×) y sigue "Mario esconde una canción si no juegas 🎵" con 2,171 (1.7×). **Ninguno llega al doble: hoy no toca variación.** Dato aparte: "GTA VI tiene un PERRO que te rescata 🐶" ya lleva 1,189 vistas en ~6 h.
 **Guiones de hoy:** serie del lunes 21 de GTA VI (regla 19): `2026-12-21-1-gta-vi-62-aves.md` (Parte 1; Conexión con el mundo real) y `2026-12-21-2-gta-vi-engordar.md` (Parte 2; Historia u origen; título "¿Qué pasa si…?" de la regla 21). Orden: Fortnite hoyo negro (Récords y números, producido hoy en la noche) → aves → engordar. Ninguno es de "el juego te ayuda o te engaña" (Tetris, 18 dic, es el de la semana). 21 dic es impar: 30-40 s. Trucos revisados contra shorts/notas/, cola/usados/ y los 50 títulos del canal: ninguno igual.
 **Descartados hoy para la serie:** el bloque de las gorras de plomero (mismo enfoque que el portal del 19 dic); las aves en peligro que salen como comunes y Lucía "menos moldeable" que Jason (una sola fuente cada uno); huir de la policía cambia el cuerpo (solo Kotaku).
+
+## 2026-12-21
+
+Método: vistas por video y mediana de Shorts de cada canal en las páginas de canal de vidIQ (× = vistas ÷ mediana). Las páginas de YouTube no se pudieron leer: **gancho hablado, texto del primer segundo y ritmo de tomas: no verificados** en ninguno. Solo 8 válidos (no se llegó a 15), casi todos de GTA 6; solo 4 en español.
+
+**Español**
+1. BurriGTA — "Cosas que gta 6 hizo mejor que gta 5" (22 nov, 0:44): 1.23 M vs ~62 k → ~20×. Comparación entre versiones; minúsculas, sin emoji.
+2. BurriGTA — "Truco para rociar estiércol en gta 6" (25 nov, 0:43): 202 k → ~3.3×. Algo que el jugador puede ir a probar.
+3. BurriGTA — "Gta 6 vs gta 5 comparaciones" (19 nov, 0:49; 2 días antes de la ventana): 3.78 M → ~61×. Lado a lado.
+4. BurriGTA — "Si escuchas a un perro ladrar en gta 6 síguelo" (19 nov, 0:45): 262 k → ~4.2×. Orden + acción concreta con consecuencia escondida.
+
+**Inglés**
+5. GAME ON — "XBOX SERIES S vs PS5 PRO in GTA6 #gta6" (21 nov, 0:10): 6.31 M vs ~31-69 k → ~90×. Lado a lado y tan corto que se repite solo.
+6. GTA HeatSide — "Michael Jai White Reveals His First GTA 6 Audition" (21 dic; duración y formato no verificados): 749 k vs ~162 k → ~4.6×. Persona famosa + el juego.
+7. Nintendo Unity — "Evolution of Twinrova (1998 - 2026)" (entre 6 nov y 17 dic; formato no verificado): 1.4 M vs ~50 k → ~28×. Clásico de N64 junto a su remake.
+8. 1980sGamer — "When All You Wanna Hear Is SEGAAA! #sega #genesis #1991" (5-20 dic; casi seguro Short): 1.9 M vs ~210 k → ~9×. Nostalgia de la consola.
+
+**No cuentan:** JorRaptor "Amazing Secret Early Game Weapons In GTA 6" (237 k, sin promedio del canal); GAMER SNACK (árabe, fuera de la ventana); @gta6-w7m (chino, no es de curiosidades); Angel OB y Theuz Facts (no son de videojuegos). En BurriGTA, "Que pasa si chocas las puertas abiertas…" (87.7 k) **no** llegó a 3×.
+**Patrones (sobre los 8):** juego o consola famosos en el título 8/8 · comparación lado a lado o lo viejo junto a lo nuevo 5/8 · ≤60 s 5/5 de los que tienen duración (≤33 s 1/5) · algo que el jugador puede probar 2/8 · "secreto/hidden" 0/8 · "¿qué pasa si?" 0/8 · MAYÚSCULAS + emoji en español 0/4.
+**Mis propios outliers (paso 10.3):** Metricool no se consultó esta vez (el 20 dic dio 0 filas); YouTube Data API vía Zapier (21 dic ~17:00 CST): los 23 Shorts del 7 al 20 dic promedian ~1,250 vistas; el mejor es "Super Mario Bros. no cuenta segundos ⏱️" con 2,194 (1.8×) y "Mario esconde una canción si no juegas 🎵" con 2,175 (1.7×). **Ninguno llega al doble: no toca variación.**
+**Guiones de hoy (para el 22 dic, par: 25-30 s):** `2026-12-22-1-gta-vi-ni-sus-creadores.md` (GTA VI de la mañana, regla 19; Comparaciones) y `2026-12-22-2-duck-hunt-segundo-control.md` (NES, regla 22; Secretos de desarrollo; título "¿Qué pasa si…?" de la regla 21). Orden: GTA VI engordar (Historia u origen, producido hoy en la noche) → GTA VI mapa → Duck Hunt. Ninguno es "el juego te ayuda o te engaña" (Tetris, 18 dic, es el de la semana). Trucos revisados contra shorts/notas/, cola/usados/ y los 50 títulos del canal.
+**Descartados hoy:** el huevo de Pascua que se lanza en GTA 6 (IBTimes y The Loadout cuentan versiones distintas); esqueleto de leviatán y guiño a Undead Nightmare (una sola fuente cada uno); GTA VI de 99 a 98 en Metacritic (un Short, sin fuente).
