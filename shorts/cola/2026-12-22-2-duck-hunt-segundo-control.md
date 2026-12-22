@@ -9,7 +9,7 @@ Prueba corta: sí (22 dic es par: 25-30 s, 70-80 palabras).
 Prueba GTA VI: no (el de GTA VI del día es el #1).
 Prueba qué pasa si: sí (regla 21).
 Experimento E1: sí — pregunta "¿Jugaste Duck Hunt con tu hermano?" (última línea de la descripción, comentario fijado y chip "¿LO JUGASTE?" en el último 1.5 s).
-Render 3D: si hay toma `retro-cubitos` que muestre algo volando o una sala de tele vieja, en la revelación; si no, no.
+Render 3D: sí — toma lista `2026-12-22-2-duck-hunt-segundo-control` (cubitos, s 15-19.5; ver "Toma 3D lista" al final).
 Técnica: píxeles (juego retro: NES, 1984) — `motor.RETRO["on"] = True` y al menos 2 tomas con `mundo_pixel()`.
 
 **Primera línea (0-3 s, 10 palabras):** "Duck Hunt tenía un segundo jugador, y casi nadie lo usó."
@@ -60,3 +60,11 @@ Mientras tú disparabas, alguien más pudo estar del lado del pato. Fuente: el m
 ## Inspiración
 - Regla 9 de outliers (algo que el jugador puede probar él mismo) y regla 21 ("¿Qué pasa si…?").
 - Outlier del 21 dic "Si escuchas a un perro ladrar en gta 6 síguelo" (~4.2×): una acción concreta del jugador con consecuencia escondida. Regla 22 (clásicos de NES).
+
+## Toma 3D lista
+- **Toma:** `noticias-bots/shorts/motor3d/tomas/listas/2026-12-22-2-duck-hunt-segundo-control.mp4` (4.5 s, 24 fps, sin audio; código `tomas/pato_esquiva.py`). Estilo **cubitos** (Duck Hunt es de NES, 8 bits).
+- **Qué pasa:** s 0-1.0 se ve plano como un juego de 8 bits: campo de día con cerros, pinos y sol; un pato real (colores naturales, diseño propio) vuela y una mira genérica lo alcanza · s 1.0 primer disparo (destello) y el pato esquiva hacia **arriba**; en cámara lenta el mundo se vuelve de cubitos 3D y la cámara gira de lado · s 2.75 segundo disparo, esquiva hacia **abajo** · s 3.55 tercer disparo, esquiva **hacia un lado** (se acerca a la cámara) · s 3.8-4.5 la mira lo vuelve a perseguir. Sueltan plumitas en cada esquive.
+- **Dónde va:** toma de **15-20 s** ("Arriba, abajo, a los lados: tu hermano podía salvarlo de cada disparo"). `clip3d(F, "2026-12-22-2-duck-hunt-segundo-control", lt)` de 15.0 a 19.5 s; el glitch "¿En serio?" y los subtítulos van encima como siempre; de 19.5 a 20 s, la persona del control festeja y la de la pistola se enoja (2D). Sustituye los tres destellos 2D de esa toma.
+- **Transición:** **corte directo**, sin losetas3d: la toma ya empieza plana en píxeles y se vuelve 3D sola, así que unas losetas encima serían una segunda transición.
+- Nada del juego: sin perro, sin pasto alto, sin la pantalla, el pato ni la pistola del juego.
+

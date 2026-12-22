@@ -28,13 +28,17 @@ Seguimiento propio del 3D, igual que `ESTILO-ILUSTRACION.md` para el dibujo 2D. 
 | Lugar | `L.calle_noche()`: avenida mojada, edificios, postes y palmeras | 19 dic |
 | Objetos | `L.Portal()`, `L.Mascota()`, `L.poste()`, `L.palmera()` | 19 dic |
 | Luz y cámara | `L.luces_cine()`, `L.camara(pos, mira, lente, foco, f)`, `L.brillo_final()` | 19 dic |
-| Mundo retro de cubitos | `tomas/retro_cubitos.py` (de 8 bits plano a 3D; falta pasarlo a funciones) | 19 dic |
+| **Cubitos: biblioteca** | `import cubitos as K` (`motor3d/cubitos.py`). `K.nueva()`, `K.plano_a_3d(m)` (0 plano de 8 bits → 1 plástico 3D) | 21 dic |
+| Cubitos: mundo | `K.mundo_cubitos("noche"\|"dia", plataformas=[(x0, x1, alto)], cerros_, pinos_, nubes_)`; piezas sueltas `suelo plataforma cerros pinos nubes luna sol estrellas` | 21 dic |
+| Cubitos: personajes | `K.Sprite("pato"\|"plomero"\|"explorador"\|"criatura"\|"dragon"\|"nave"\|"mira", pos, escala)`; `.muestra(i)` cambia de cuadro (el pato aletea con 0/1). Uno nuevo = un mapa de texto en `K.PERSONAJES` | 21 dic |
+| Cubitos: objetos | `K.MascotaCubitos()`, `K.moneda(x, y)`, `K.gema(x, y)`, `K.gelatina(x)`, `K.letrero("PUNTOS", color, grupo, x, y)` | 21 dic |
+| Cubitos: luz y cámara | `K.luces(pal)`, `K.camara().pon(m, fx, fy, az, el, …)` (de frente y lejos = plano → en esquina y cerca), `K.hud_frente()`, `K.ajustes()`, `K.renderiza()` | 21 dic |
 
-**Tomas ya renderizadas** (`motor3d/tomas/listas/`): `portal-ladron` (4.8 s: el portal se traga a una persona, la escupe y camina a la cámara), `retro-cubitos` (6 s: juego de 8 bits que se vuelve 3D; la favorita de Dany), `portal-animado` (5 s: la acción del portal con figura de juguete).
+**Tomas ya renderizadas** (`motor3d/tomas/listas/`): `portal-ladron` (4.8 s: el portal se traga a una persona, la escupe y camina a la cámara), `retro-cubitos` (6 s: juego de 8 bits que se vuelve 3D; la favorita de Dany), `portal-animado` (5 s: la acción del portal con figura de juguete), `2026-12-22-2-duck-hunt-segundo-control` (cubitos, 4.5 s: un pato de 8 bits esquiva tres disparos de una mira —arriba, abajo y hacia un lado— y el mundo se vuelve 3D en cámara lenta; sirve para cualquier "algo vuela y lo persiguen" de un juego de píxeles).
 
 | Estilo | Toma de ejemplo | Código | Qué tan listo está |
 |---|---|---|---|
-| Cubitos | `retro-cubitos` | `tomas/retro_cubitos.py` | falta pasarlo a funciones |
+| Cubitos | `retro-cubitos`, `2026-12-22-2-duck-hunt-segundo-control` | `cubitos.py` + `tomas/retro_cubitos.py`, `tomas/pato_esquiva.py` | biblioteca de funciones, 2 mundos (noche y día), 7 personajes/objetos + mascota |
 | Realista | `portal-ladron` | `lib3d.py` + `tomas/portal_ladron.py` | 8 personas, calle, portal, mascota |
 | Animado | `portal-animado` | `tomas/portal_animado.py` | un solo personaje (ladrón); falta pasarlo a funciones |
 
@@ -53,9 +57,13 @@ El gancho, los letreros y los subtítulos van encima como siempre. La mascota 2D
 
 En la nota de cada Short: "Render 3D: sí (toma, segundos) / no". Con 4 o más Shorts con 3D y más de 48 horas, comparar % que se queda, % visto y la caída del s 4 al 8 contra los que son solo 2D del mismo tipo de tema. Hasta entonces no hay conclusión.
 
+**Estado al 21 dic:** 1 Short con 3D (GTA VI portal 2002, 19 dic). Faltan datos: se necesitan 4 con más de 48 horas.
+
 ## Mejoras pendientes (de más a menos impacto)
 
-**PRIORIDAD (Dany, 19 dic): mundo de cubitos como funciones.** Es la animación que más le ha gustado ("se ve muy buena", "incluso mejor que las que has hecho"). Pasar `tomas/retro_cubitos.py` a piezas que se coloquen por mapa: `mundo_cubitos()` (suelo, plataformas, cerros, pinos, nubes), `sprite_cubitos(mapa, paleta)` para cualquier personaje u objeto, y el giro de cámara de plano a 3D. Conservar tal cual el inicio plano en píxeles, la cámara lenta a medio salto y el giro. Agregar 4-5 personajes propios (plomero, explorador, nave, criatura redonda, dragón).
+**Hecho el 21 dic:** el mundo de cubitos ya es una biblioteca (`cubitos.py`), ver el registro.
+
+**Siguiente (no es prioridad marcada por Dany; va primero porque el animado es el más atrasado, con un solo personaje): estilo animado como funciones.** `persona_animada("plomero")`…: cuerpo, ojos y ropa de figura de juguete, con 6 a 8 oficios y 3 lugares de colores vivos, sin parecerse a ningún personaje.
 
 1. **Manos:** quedan como garra en reposo; dedos relajados y pulgar natural.
 2. **Caminar y correr:** el pie resbala un poco; falta que se apoye de verdad (cinemática inversa) y que el peso pase de una pierna a otra.
@@ -63,12 +71,20 @@ En la nota de cada Short: "Render 3D: sí (toma, segundos) / no". Con 4 o más S
 4. **Piel y pelo:** poros, barba corta y brillo natural; el pelo son láminas y de cerca se nota.
 5. **Más lugares:** playa de día, interior de tienda, oficina, azotea, cuarto de los 90 con consola.
 6. **Objetos para GTA VI:** coche y moto genéricos, helicóptero, maletín, celular (existen en 2D, faltan en 3D).
-7. **Estilo animado como funciones** (`persona_animada("plomero")`…): cuerpo, ojos y ropa de figura de juguete, con 6 a 8 oficios y 3 lugares de colores vivos, sin parecerse a ningún personaje.
+7. **Cubitos, lo que sigue:** cuarto de los 90 con tele y consola genérica en cubitos (lo piden los guiones de clásicos con "lo jugabas en…"), personas sentadas en sillón, control y pistola de juguete genéricos, y un mundo de 16 bits (más colores y sombreado por cubito). Más animales en cubitos (perro, gato, pez, tortuga, ratón) para la regla 18.
 8. **Animales en 3D.**
 9. **Gorro:** pegarlo mejor a la cabeza por los lados.
 10. **Velocidad:** 12 s por cuadro; probar menos muestras con buen filtro.
 
 ## Registro de cambios
+
+### 2026-12-21 — mundo de cubitos como biblioteca + toma del pato ✅ guardado
+- **Qué:** la toma favorita (`retro_cubitos.py`) se partió en piezas reutilizables en `motor3d/cubitos.py`: mundo por mapa (`mundo_cubitos`, con paleta de noche y una nueva de **día**), `Sprite` para cualquier personaje dibujado como mapa de texto, mascota, monedas, gema, letreros, luces y la cámara que pasa de plana a 3D. `retro_cubitos.py` ahora solo coloca piezas (de 199 a 53 líneas).
+- **Personajes nuevos en cubitos** (todos inventados): pato real (2 cuadros de aleteo), plomero (gorro naranja y overol gris verdoso, sin bigote ni colores famosos), explorador (sombrero de ala ancha y mochila, nada de túnica verde), criatura redonda turquesa (no rosa), dragón verde con alas moradas (no naranja), nave turquesa y amarilla, y mira de tiro genérica. Galería: `tomas/galeria_cubitos.py`.
+- **Toma nueva:** `2026-12-22-2-duck-hunt-segundo-control` (`tomas/pato_esquiva.py`) para el Short de Duck Hunt de mañana: plano de 8 bits → esquive en cámara lenta → 3D, con destellos y plumitas.
+- **Por qué:** PRIORIDAD de Dany (19 dic) y el guion de Duck Hunt de mañana pedía una toma de cubitos con algo volando.
+- **Intentos:** (1) la mira seguía al pato pegada y lo tapaba siempre en 3D; ahora apunta a donde estará el pato en cada disparo, se queda ahí un momento y luego salta al siguiente. (2) Con la cámara mirando al suelo, el pato quedaba cortado al acercarse a la cámara en el tercer esquive; la cámara ahora mira a la profundidad del pato. (3) El cuerpo gris salía casi blanco con el sol de día; oscurecido. (4) La cola negra salía verde por detrás (la "tapa" del ojo); el ojo tiene ahora su propia letra.
+- **Prueba:** 5 cuadros de `retro-cubitos` con el código nuevo (plano, giro, 3D y confeti) idénticos píxel por píxel a los del código anterior (diferencia 0). Imagen: `ilustracion/2026-12-21-3d/antes-despues.jpg`.
 
 ### 2026-12-19 (tarde) — tres estilos según el juego ✅ guardado
 - Dany decidió conservar los tres. La prueba animada quedó guardada como toma reutilizable.
