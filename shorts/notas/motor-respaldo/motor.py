@@ -3793,6 +3793,7 @@ def _es_desierto(F, c, g, t, x, piso, rep, loma, p):
     _es_suelo(c, piso, p, rep)
 
 def _es_ciudad(F, c, g, t, x, piso, rep, loma, p):
+    if p.get("dia"): _sol_dia(c, g, t, rep, piso - 700)
     for capa, (paso, vel, col, hmin, hvar) in enumerate(((150, 0.12, p["le"], 330, 330), (210, 0.3, p["me"], 240, 300), (300, 0.55, p["ce"], 140, 240))):
         for n, q in rep(paso, vel):
             h = hmin + hvar * _ez(capa, n); w = paso * (0.78 + 0.2 * _ez(capa + 1, n)); y = piso - h
@@ -3804,7 +3805,7 @@ def _es_ciudad(F, c, g, t, x, piso, rep, loma, p):
                 for j in range(filas):
                     z = _ez(i + j + n, i * 7 + j * 13 + n * 3)
                     if z < 0.42: continue
-                    cc = (1, 0.85, 0.42) if z < 0.8 else (0.4, 0.9, 1)
+                    cc = ((1, 0.85, 0.42) if z < 0.8 else (0.4, 0.9, 1)) if not p.get("dia") else ((0.62, 0.85, 1) if z < 0.85 else (1, 1, 1))
                     if z > 0.95 and math.sin(t * 2 + i + j) < 0: continue                 # unas ventanas se apagan y prenden
                     c.set_source_rgba(*_mezcla(cc, col, 0.50 - 0.16 * capa), 1); c.rectangle(q + 18 + i * vw * 2, y + 30 + j * vh * 1.9, vw, vh); c.fill()
     _es_suelo(c, piso, p, rep, piedras=False)
@@ -5856,13 +5857,16 @@ def _es_discoteca(F, c, g, t, x, piso, rep, loma, p):
 def _es_mirador(F, c, g, t, x, piso, rep, loma, p):
     hor = piso - 560; X0, X1 = -500, W + 500
     c.set_source(lgrad(0, 0, 0, hor + 10, [(0, (*p["ci"], 1)), (0.55, (*_mezcla(p["ci"], p["ca"], 0.5), 1)), (1, (*_mezcla(p["ca"], p["lz"], 0.55), 1))])); c.rectangle(X0, -900, X1 - X0, hor + 910); c.fill()
-    for i in range(50): xx = _ez(i, i * 3) * 1300 - 110; yy = 40 + (hor - 200) * _ez(i + 2, i * 5); c.arc(xx, yy, 1.6 + 2.6 * _ez(i + 1, i), 0, 6.3); c.set_source_rgba(1, 0.97, 0.92, 0.3 + 0.55 * abs(math.sin(t * 1.3 + i))); c.fill()
-    c.arc(820, 250, 74, 0, 6.3); c.set_source(lgrad(760, 180, 880, 320, [(0, hx("FFF8DC")), (1, hx("E9C7E8"))])); c.fill(); [(c.arc(820 + a_, 250 + b_, r_, 0, 6.3), c.set_source_rgba(0.75, 0.6, 0.8, 0.35), c.fill()) for a_, b_, r_ in ((-22, -18, 15), (24, 12, 20), (-14, 30, 10))]
+    dia = p.get("dia", False)
+    if dia: _sol_dia(c, g, t, rep, hor)
+    for i in range(0 if dia else 50): xx = _ez(i, i * 3) * 1300 - 110; yy = 40 + (hor - 200) * _ez(i + 2, i * 5); c.arc(xx, yy, 1.6 + 2.6 * _ez(i + 1, i), 0, 6.3); c.set_source_rgba(1, 0.97, 0.92, 0.3 + 0.55 * abs(math.sin(t * 1.3 + i))); c.fill()
+    if not dia:
+        c.arc(820, 250, 74, 0, 6.3); c.set_source(lgrad(760, 180, 880, 320, [(0, hx("FFF8DC")), (1, hx("E9C7E8"))])); c.fill(); [(c.arc(820 + a_, 250 + b_, r_, 0, 6.3), c.set_source_rgba(0.75, 0.6, 0.8, 0.35), c.fill()) for a_, b_, r_ in ((-22, -18, 15), (24, 12, 20), (-14, 30, 10))]
     c.set_source(lgrad(0, hor, 0, piso, [(0, (*_mezcla(p["ca"], p["lz"], 0.35), 1)), (0.22, (*p["me"], 1)), (1, (*p["ce"], 1))])); c.rectangle(X0, hor, X1 - X0, piso - hor + 20); c.fill()
     for q, al in ((c, 0.5), (g, 0.12)): q.set_source(lgrad(0, hor - 130, 0, hor + 110, [(0, (*p["lz"], 0)), (0.55, (*p["lz"], al)), (1, (*p["lz"], 0))])); q.rectangle(X0, hor - 130, X1 - X0, 240); q.fill()
     vx = 540 - x * 0.04; B = 4.6
     for i in range(-16, 17):                                   # avenidas de luz que se juntan en el horizonte
-        xb = vx + i * 210 * B * 0.5; grande = i % 4 == 0; c.move_to(vx + i * 9, hor + 4); c.line_to(xb, piso + 20); c.set_source(lgrad(0, hor, 0, piso, [(0, (*hx("FFD9A0")[:3], 0.2)), (1, (*hx("FFB45C" if grande else "FF9A8A")[:3], 0.95 if grande else 0.45))])); c.set_line_width(7 if grande else 3); c.stroke()
+        xb = vx + i * 210 * B * 0.5; grande = i % 4 == 0; c.move_to(vx + i * 9, hor + 4); c.line_to(xb, piso + 20); c.set_source(lgrad(0, hor, 0, piso, [(0, (*hx("FFD9A0")[:3], 0.2)), (1, (*hx("FFB45C" if grande else "FF9A8A")[:3], 0.95 if grande else 0.45))]) if not dia else lgrad(0, hor, 0, piso, [(0, (0.85, 0.88, 0.95, 0.25)), (1, (0.92, 0.94, 1, 0.8 if grande else 0.35))])); c.set_line_width(7 if grande else 3); c.stroke()
     zs = [9.0, 7.0, 5.6, 4.6, 3.8, 3.15, 2.6, 2.15, 1.8, 1.5, 1.26, 1.06]
     for f, z in enumerate(zs):
         yy = hor + (piso - hor) / z * 1.0; e = 1 / z; paso = 210 * B * 0.5 * e * 1.0; w = paso * 0.62; nb = max(0.0, min(0.75, (z - 1.2) / 8)); n = int(700 / paso) + 2
@@ -5877,7 +5881,8 @@ def _es_mirador(F, c, g, t, x, piso, rep, loma, p):
             for a_ in range(nx):
                 for b_ in range(int(h_ // py)):
                     v = _ez(a_ + b_, i * 7 + f * 5 + a_ * 3 + b_ * 11 + 90)
-                    if v > 0.46: c.rectangle(xx + (a_ + 0.22) * ww, yy - h_ + (b_ + 0.25) * py, ww * 0.56, py * 0.5); c.set_source_rgba(*(hx("FFE4A0")[:3] if v < 0.8 else hx(_DISCO[int(v * 89) % 6])[:3]), (0.95 if v < 0.95 else 0.4 + 0.6 * abs(math.sin(t * 2 + i + b_))) * (1 - nb * 0.5)); c.fill()
+                    if dia and v > 0.3: c.rectangle(xx + (a_ + 0.22) * ww, yy - h_ + (b_ + 0.25) * py, ww * 0.56, py * 0.5); c.set_source_rgba(*_mezcla(hx("9FD8FF")[:3], (1, 1, 1), 0.5 * (v > 0.85)), (0.55 + 0.3 * v) * (1 - nb * 0.6)); c.fill()
+                    elif not dia and v > 0.46: c.rectangle(xx + (a_ + 0.22) * ww, yy - h_ + (b_ + 0.25) * py, ww * 0.56, py * 0.5); c.set_source_rgba(*(hx("FFE4A0")[:3] if v < 0.8 else hx(_DISCO[int(v * 89) % 6])[:3]), (0.95 if v < 0.95 else 0.4 + 0.6 * abs(math.sin(t * 2 + i + b_))) * (1 - nb * 0.5)); c.fill()
             if _ez(f + 3, i + 40) > 0.86 and e > 0.2: c.arc(xx + w / 2, yy - h_ - 8 * e, 3 + 4 * e, 0, 6.3); c.set_source_rgba(1, 0.25, 0.3, 0.5 + 0.5 * math.sin(t * 4 + i)); c.fill()
     for i in range(14):                                        # coches: puntitos que corren por las avenidas
         u = (t * (0.10 + 0.08 * _ez(1, i)) + _ez(2, i)) % 1; u = u if i % 2 else 1 - u; e = u ** 1.6; j = (i % 5 - 2) * 4; xx = lerp(vx + j * 9, vx + j * 210 * B * 0.5, e) + 5 * e * (1 if i % 2 else -1); yy = lerp(hor + 4, piso, e); c.arc(xx, yy, 1.5 + 5 * e, 0, 6.3); c.set_source_rgba(*((1, 1, 0.85) if i % 2 else (1, 0.2, 0.3)), 0.95); c.fill()
@@ -6813,3 +6818,275 @@ _es_playa_dia = lambda F, c, g, t, x, piso, rep, loma, p: _es_playa(F, c, g, t, 
 _es_autopista_dia = lambda F, c, g, t, x, piso, rep, loma, p: _es_autopista(F, c, g, t, x, piso, rep, loma, p)
 for _n in "hamburguesa pesa calendario".split(): globals()[_n] = _con_pop(globals()[_n])
 for _n in "hamburguesa pesa calendario".split(): globals()[_n] = _con_aire(globals()[_n])
+
+# =====================================================================================================================
+# 22 dic 2026 (director de arte): pato real (animal "pato" de pie y "pato_vuela" que aletea), sala de los 90
+# (escenario "sala" con tele de bulbo, sillón y alfombra) + tele(), sillon(), pistola_juguete(), manual(); y la ciudad
+# y el mirador de día ("ciudad_dia", "mirador_dia"). Todo genérico: el pato es el animal real (hembra de pato silvestre,
+# café con la banda azul-verde del ala), nunca el pato ni el perro de ningún juego; sin marcas, logos ni letras reales.
+# =====================================================================================================================
+def _pato_cabeza(c, t, base, linea, iris, cara, parp, mira, hx_, hy_, r, ab=0.0):
+    cab = _mezcla(base, (0.25, 0.16, 0.08), 0.22); pico = hx("F2A43A")[:3]
+    _pieza(c, _elipse(hx_, hy_, r * 1.08, r), cab, (hx_ - r, hy_ - r, hx_ + r, hy_ + r), lw=0.034)
+    c.save(); c.new_path(); _elipse(hx_, hy_, r * 1.08, r)(c); c.clip()                      # raya del ojo y corona más oscura (rasgos del animal real)
+    c.move_to(hx_ - r * 1.2, hy_ - r * 0.02); c.curve_to(hx_ - r * 0.5, hy_ - r * 0.22, hx_ + r * 0.4, hy_ - r * 0.1, hx_ + r * 1.2, hy_ + r * 0.12)
+    c.set_source_rgba(*_mezcla(cab, (0.12, 0.07, 0.03), 0.55), 0.85); c.set_line_width(r * 0.16); c.stroke()
+    _elipse(hx_ + r * 0.1, hy_ - r * 0.95, r * 1.0, r * 0.42)(c); c.set_source_rgba(*_mezcla(cab, (0.12, 0.07, 0.03), 0.5), 0.6); c.fill(); c.restore()
+    px0 = hx_ - r * 0.82; py0 = hy_ + r * 0.05                                              # pico plano de pato, ancho en la punta
+    sup = lambda q: (q.move_to(px0 + r * 0.1, py0 - r * 0.36), q.curve_to(px0 - r * 0.5, py0 - r * 0.34, px0 - r * 1.05, py0 - r * 0.30, px0 - r * 1.12, py0 - r * 0.06),
+                     q.curve_to(px0 - r * 1.14, py0 + r * 0.08, px0 - r * 1.0, py0 + r * 0.12, px0 - r * 0.8, py0 + r * 0.08), q.line_to(px0 + r * 0.14, py0 + r * 0.12), q.close_path())
+    inf = lambda q: (q.move_to(px0 + r * 0.1, py0 + r * 0.10), q.line_to(px0 - r * 0.86, py0 + r * 0.10 + ab), q.curve_to(px0 - r * 0.96, py0 + r * 0.22 + ab, px0 - r * 0.6, py0 + r * 0.32 + ab, px0 + r * 0.08, py0 + r * 0.24), q.close_path())
+    _an_rasgo(c, inf, _mezcla(pico, (0.6, 0.25, 0.05), 0.3), (px0 - r, py0, px0 + r * 0.1, py0 + r * 0.34), 0.026)
+    _an_rasgo(c, sup, pico, (px0 - r * 1.1, py0 - r * 0.36, px0 + r * 0.1, py0 + r * 0.12), 0.026)
+    _elipse(px0 - r * 1.0, py0 - r * 0.12, r * 0.12, r * 0.09)(c); c.set_source_rgba(0.25, 0.15, 0.08, 0.7); c.fill()   # uña oscura de la punta
+    _elipse(px0 - r * 0.5, py0 - r * 0.2, r * 0.07, r * 0.035)(c); c.set_source_rgba(*linea, 0.8); c.fill()               # fosa nasal
+    c.save(); c.translate(hx_ - r * 0.22, hy_ - r * 0.22); _cr_ojo(c, 0, 0, r * 0.36, mira, parp, iris, cara, -1); c.restore()
+
+def _pato_ala(c, t, base, x0, y0, L, ang, lejos=False):
+    """ala de pato (vista de lado) que sale de (x0, y0), largo L, girada ang: plumas cafés, banda azul-verde con orillas blancas, primarias oscuras"""
+    al = _mezcla(base, (0.2, 0.12, 0.05), 0.25 if not lejos else 0.5); esp = hx("2F8FB0")[:3] if not lejos else _mezcla(hx("2F8FB0")[:3], (0.1, 0.1, 0.2), 0.4)
+    c.save(); c.translate(x0, y0); c.rotate(ang)
+    fo = lambda q: (q.move_to(0, -0.08), q.curve_to(L * 0.35, -0.2, L * 0.8, -0.16, L, 0.0), q.curve_to(L * 0.92, 0.07, L * 0.8, 0.1, L * 0.7, 0.12),
+                    q.curve_to(L * 0.45, 0.2, L * 0.2, 0.2, 0, 0.1), q.close_path())
+    _an_rasgo(c, fo, al, (0, -0.2, L, 0.2), 0.03)
+    c.save(); c.new_path(); fo(c); c.clip()
+    for i in range(5):                                                                       # primarias (puntas oscuras)
+        u = 0.62 + 0.08 * i; c.move_to(L * u, -0.2); c.curve_to(L * (u + 0.02), -0.02, L * (u + 0.05), 0.08, L * (u + 0.03), 0.22); c.set_source_rgba(*_mezcla(al, (0.1, 0.06, 0.03), 0.55), 0.8); c.set_line_width(0.022); c.stroke()
+    c.rectangle(L * 0.5, -0.3, L * 0.1, 0.6); c.set_source_rgba(*_mezcla(al, (0.1, 0.06, 0.03), 0.45), 0.9); c.fill()
+    c.rectangle(L * 0.33, -0.3, L * 0.025, 0.6); c.rectangle(L * 0.475, -0.3, L * 0.025, 0.6); c.set_source_rgba(1, 1, 1, 0.95); c.fill()
+    c.rectangle(L * 0.355, -0.3, L * 0.12, 0.6); c.set_source(lgrad(0, -0.1, 0, 0.2, [(0, (*_mezcla(esp, (1, 1, 1), 0.35), 1)), (1, (*esp, 1))])); c.fill()   # banda del ala (espejuelo)
+    for i in range(3): c.arc(L * (0.12 + 0.08 * i), 0.0 + 0.03 * i, 0.04, 0.3, 2.8); c.set_source_rgba(*_mezcla(al, (0.1, 0.06, 0.03), 0.4), 0.7); c.set_line_width(0.018); c.stroke()
+    c.restore(); c.restore()
+
+def _pato_cuerpo(c, base, linea, cx, cy, rx, ry, t):
+    pecho = _mezcla(base, hx("E8C28A")[:3], 0.35)
+    cu = lambda q: (q.move_to(cx - rx, cy - ry * 0.1), q.curve_to(cx - rx, cy - ry * 1.05, cx + rx * 0.4, cy - ry * 1.0, cx + rx * 0.85, cy - ry * 0.55),
+                    q.line_to(cx + rx * 1.28, cy - ry * 0.95), q.curve_to(cx + rx * 1.25, cy - ry * 0.4, cx + rx * 1.05, cy + ry * 0.4, cx + rx * 0.6, cy + ry * 0.8),
+                    q.curve_to(cx + rx * 0.1, cy + ry * 1.05, cx - rx * 0.75, cy + ry * 0.95, cx - rx, cy - ry * 0.1), q.close_path())
+    _pieza(c, cu, base, (cx - rx, cy - ry, cx + rx * 1.2, cy + ry), lw=0.036, brillo=False)
+    c.save(); c.new_path(); cu(c); c.clip()
+    _elipse(cx - rx * 0.55, cy + ry * 0.05, rx * 0.6, ry * 0.95)(c); c.set_source(rgrad(cx - rx * 0.7, cy - ry * 0.2, 0.01, rx * 0.8, [(0, (*_mezcla(pecho, (1, 1, 1), 0.2), 0.9)), (1, (*pecho, 0))])); c.fill()
+    for j in range(4):                                                                       # plumas en escamas (rasgo del pato real)
+        for i in range(7):
+            xx = cx - rx * 0.75 + i * rx * 0.28 + (j % 2) * rx * 0.14; yy = cy - ry * 0.45 + j * ry * 0.36
+            c.arc(xx, yy, rx * 0.11, 0.25, 2.9); c.set_source_rgba(*_mezcla(base, (0.15, 0.08, 0.03), 0.55), 0.55); c.set_line_width(0.02); c.stroke()
+    c.restore()
+
+def _an_pato(c, t, base, luz, osc, linea, panza, iris, cara, parp, mira, nada, fase):
+    mov = math.sin(t * 2.4 + fase) * nada; pata = hx("F29A2E")[:3]
+    for i, px in enumerate((0.02, 0.26)):                                                    # patas cortas con membranas
+        with _pata(c, px, 0.7, i, 0.7):
+            _cr_pincel(c, lambda q: (q.move_to(px, 0.68), q.line_to(px - 0.02, 0.9)), 0.075, pata, *_ob_tonos(pata), 0.022)
+            _an_rasgo(c, lambda q: (q.move_to(px - 0.02, 0.86), q.line_to(px - 0.24, 0.98), q.curve_to(px - 0.16, 0.95, px - 0.1, 1.0, px - 0.04, 0.97), q.curve_to(px + 0.02, 1.0, px + 0.08, 0.97, px + 0.1, 0.98), q.close_path()), pata, (px - 0.24, 0.86, px + 0.1, 1.0), 0.02)
+    cue = _mezcla(base, (0.25, 0.16, 0.08), 0.15)
+    _cr_pincel(c, lambda q: (q.move_to(-0.2, 0.3), q.curve_to(-0.34, 0.2, -0.38, 0.06, -0.34 + 0.02 * mov, -0.06)), 0.3, cue, *_ob_tonos(cue), 0.034)
+    _pato_cuerpo(c, base, linea, 0.14, 0.42, 0.54, 0.3, t)
+    _pato_ala(c, t, base, -0.1, 0.3, 0.86, 0.08 + 0.03 * mov)                               # ala doblada sobre el lomo
+    _pato_cabeza(c, t, base, linea, iris, cara, parp, mira, -0.34 + 0.02 * mov, -0.2, 0.28, 0.08 if cara in ("sorpresa", "contento", "feliz") else 0.0)
+
+def _pato_ala_abierta(c, base, x0, y0, f, lejos=False):
+    """ala extendida vista de lado: sale del hombro hacia arriba y atrás; f = 1 arriba, 0 de canto, -1 abajo (aleteo)"""
+    al = _mezcla(base, (0.2, 0.12, 0.05), 0.2 if not lejos else 0.55); osc_ = _mezcla(al, (0.1, 0.06, 0.03), 0.55)
+    esp = hx("2F8FB0")[:3] if not lejos else _mezcla(hx("2F8FB0")[:3], (0.1, 0.1, 0.2), 0.45)
+    c.save(); c.translate(x0, y0); c.scale(1, f if abs(f) > 0.08 else 0.08 * (1 if f >= 0 else -1))
+    fo = lambda q: (q.move_to(-0.18, 0.02), q.curve_to(-0.24, -0.4, -0.06, -0.8, 0.18, -1.0), q.curve_to(0.3, -0.92, 0.38, -0.86, 0.44, -0.74),
+                    q.curve_to(0.5, -0.66, 0.54, -0.56, 0.56, -0.46), q.curve_to(0.58, -0.34, 0.56, -0.2, 0.5, -0.08), q.curve_to(0.36, -0.02, 0.1, 0.04, -0.18, 0.02), q.close_path())
+    _an_rasgo(c, fo, al, (-0.24, -1.0, 0.58, 0.04), 0.03)
+    c.save(); c.new_path(); fo(c); c.clip()
+    c.move_to(-0.4, -0.58); c.curve_to(0.0, -0.52, 0.4, -0.5, 0.8, -0.42); c.line_to(0.8, -1.2); c.line_to(-0.4, -1.2); c.close_path(); c.set_source_rgba(*osc_, 0.9); c.fill()   # primarias oscuras
+    for i in range(6):
+        u = i / 5; c.move_to(-0.16 + 0.66 * u, -0.5 - 0.02 * u); c.line_to(-0.02 + 0.64 * u, -1.1); c.set_source_rgba(*_mezcla(osc_, (1, 1, 1), 0.25), 0.7); c.set_line_width(0.02); c.stroke()
+    c.move_to(-0.3, -0.34); c.curve_to(0.1, -0.3, 0.4, -0.28, 0.8, -0.22); c.line_to(0.8, -0.42); c.curve_to(0.4, -0.5, 0.0, -0.52, -0.3, -0.56); c.close_path()
+    c.set_source_rgba(*esp, 1); c.fill_preserve(); c.set_source_rgba(1, 1, 1, 0.95); c.set_line_width(0.035); c.stroke()      # banda azul-verde con orillas blancas
+    for j in range(2):
+        for i in range(5): c.arc(-0.12 + 0.14 * i + 0.07 * j, -0.12 - 0.1 * j, 0.06, 0.2, 2.9); c.set_source_rgba(*osc_, 0.55); c.set_line_width(0.018); c.stroke()
+    c.restore(); c.restore()
+
+def _an_pato_vuela(c, t, base, luz, osc, linea, panza, iris, cara, parp, mira, nada, fase):
+    ph = t * 7.5 + fase; f = math.cos(ph) * max(0.3, nada); sube = 0.05 * f              # aleteo: el cuerpo baja un poco cuando las alas suben
+    c.save(); c.translate(0, sube - 0.35); c.rotate(-0.08)
+    _pato_ala_abierta(c, base, 0.22, -0.08, 0.85 * f + 0.1, lejos=True)                     # ala de atrás
+    pata = hx("F29A2E")[:3]
+    for i in range(2): _an_rasgo(c, lambda q, i=i: (q.move_to(0.6, 0.14 + i * 0.05), q.line_to(0.86, 0.22 + i * 0.07), q.line_to(0.82, 0.12 + i * 0.07), q.close_path()), pata, (0.6, 0.1, 0.86, 0.29), 0.02)   # patas recogidas
+    _pato_cuerpo(c, base, linea, 0.12, 0.08, 0.55, 0.26, t)
+    cue = _mezcla(base, (0.25, 0.16, 0.08), 0.15)
+    _cr_pincel(c, lambda q: (q.move_to(-0.24, 0.0), q.curve_to(-0.34, -0.06, -0.42, -0.12, -0.5, -0.18)), 0.24, cue, *_ob_tonos(cue), 0.034)   # cuello estirado
+    _pato_cabeza(c, t, base, linea, iris, cara, parp, mira, -0.6, -0.24, 0.25, 0.08 if cara == "sorpresa" else 0.0)
+    _pato_ala_abierta(c, base, 0.06, -0.02, f)                                                # ala de enfrente
+    c.restore()
+
+_AN_NUEVOS.update(pato=_an_pato, pato_vuela=_an_pato_vuela)
+ANIMAL_COLORES.update(pato=hx("A9773F"), pato_vuela=hx("A9773F"))
+_AN_PALETA.update(pato=("F2A43A", "F29A2E", "2F8FB0", "E8C28A", "FFFFFF", "5A3A1E"), pato_vuela=("F2A43A", "F29A2E", "2F8FB0", "E8C28A", "FFFFFF", "5A3A1E"))
+
+# 2) SALA DE LOS 90 (para los recuerdos de infancia, regla 22): escenario(F, t, "sala") = pared con tapiz, ventana de noche con cortinas,
+#    cuadro de paisaje, repisa con cintas de video sin letras, lámpara de pie que da luz cálida y alfombra en perspectiva.
+#    Objetos que van encima:
+#    (x0, y0, w, h) = tele(F, x, y_suelo, tam=520, t, k, encendida=0→1, pantalla=lambda F, x0, y0, w, h, t: ..., col="madera")
+#                       tele de bulbo genérica con mueble de madera, perillas, bocina y antena de conejo; la pantalla brilla en la pared
+#    sillon(F, x, y_suelo, tam=820, col="mostaza", t, k, quien=[lambda F: persona(F, ...), ...])   sillón de 3 plazas; quien = los que
+#                       se sientan (dibuja la persona con y_suelo ≈ y_suelo - 0.14*tam: el cojín de enfrente tapa sus piernas)
+#    pistola_juguete(F, x, y, tam=300, col="azul", t, k, ang=0, dispara=0→1, voltea)   pistola de juguete genérica (gris y azul, punta naranja)
+def _es_sala(F, c, g, t, x, piso, rep, loma, p):
+    x *= 0.15; X0, X1 = -500, W + 500
+    for n, q in rep(90, 0.15): c.set_source_rgba(1, 0.9, 0.85, 0.05 if n % 2 else 0.0); c.rectangle(q, -900, 45, piso + 900); c.fill()   # tapiz a rayas
+    for i in range(14):
+        for j in range(12):
+            xx = (i * 90 + 45 - x) % 1300 - 110; yy = 120 + j * 90 + (45 if i % 2 else 0)
+            c.move_to(xx, yy - 9); c.line_to(xx + 7, yy); c.line_to(xx, yy + 9); c.line_to(xx - 7, yy); c.close_path(); c.set_source_rgba(1, 0.85, 0.7, 0.07); c.fill()
+    c.set_source(lgrad(0, piso - 330, 0, piso, [(0, (*_mezcla(p["ce"], p["ca"], 0.35), 1)), (1, (*p["ce"], 1))])); c.rectangle(X0, piso - 330, X1 - X0, 330); c.fill()   # lambrín de madera
+    for n, q in rep(150, 0.15):
+        rrect(c, q + 16, piso - 300, 118, 250, 8); c.set_source_rgba(*_mezcla(p["ce"], (0, 0, 0), 0.3), 0.55); c.set_line_width(5); c.stroke()
+        rrect(c, q + 19, piso - 297, 118, 250, 8); c.set_source_rgba(*_mezcla(p["ce"], p["lz"], 0.3), 0.35); c.set_line_width(2); c.stroke()
+    c.rectangle(X0, piso - 344, X1 - X0, 18); c.set_source_rgba(*_mezcla(p["le"], (1, 1, 1), 0.2), 1); c.fill(); c.rectangle(X0, piso - 328, X1 - X0, 5); c.set_source_rgba(0, 0, 0, 0.25); c.fill()
+    vx, vy, vw, vh = 70 - x, 380, 380, 440                                                   # ventana de noche
+    rrect(c, vx - 24, vy - 24, vw + 48, vh + 48, 10); c.set_source_rgba(*_mezcla(p["le"], (1, 1, 1), 0.3), 1); c.fill()
+    c.save(); c.rectangle(vx, vy, vw, vh); c.clip(); c.set_source(lgrad(0, vy, 0, vy + vh, [(0, hx("0A0F33")), (1, hx("3A2C78"))])); c.paint()
+    for i in range(22): c.arc(vx + vw * _ez(1, i), vy + vh * 0.7 * _ez(2, i), 1.5 + 2 * _ez(3, i), 0, 6.3); c.set_source_rgba(1, 1, 0.9, 0.4 + 0.5 * abs(math.sin(t * 1.5 + i))); c.fill()
+    c.arc(vx + vw * 0.7, vy + 110, 46, 0, 6.3); c.set_source_rgba(1, 0.97, 0.85, 1); c.fill()
+    for i in range(7): h_ = 60 + 90 * _ez(4, i); c.rectangle(vx + i * 58 - 10, vy + vh - h_, 56, h_); c.set_source_rgba(*hx("151236")[:3], 1); c.fill()
+    for i in range(7):
+        for j in range(3):
+            if _ez(5, i * 3 + j) > 0.5: c.rectangle(vx + i * 58 + 4 + 16 * (j % 2), vy + vh - 40 - j * 30, 10, 13); c.set_source_rgba(1, 0.85, 0.45, 0.9); c.fill()
+    c.restore(); c.set_source_rgba(*_mezcla(p["le"], (1, 1, 1), 0.3), 1); c.rectangle(vx + vw / 2 - 7, vy, 14, vh); c.rectangle(vx, vy + vh / 2 - 7, vw, 14); c.fill()
+    c.set_source_rgba(1, 1, 1, 0.10); c.move_to(vx + 30, vy + vh); c.line_to(vx + 140, vy); c.line_to(vx + 190, vy); c.line_to(vx + 80, vy + vh); c.close_path(); c.fill()   # reflejo del vidrio
+    for sd in (-1, 1):                                                                       # cortinas con pliegues
+        cx_ = vx - 40 if sd < 0 else vx + vw + 40; w_ = 120
+        cur = lambda q, cx_=cx_, sd=sd: (q.move_to(cx_ - w_ / 2, vy - 50), q.line_to(cx_ + w_ / 2, vy - 50), q.curve_to(cx_ + w_ / 2 - sd * 30, vy + 300, cx_ + w_ / 2 + sd * 10, vy + 470, cx_ + w_ / 2 + sd * 20, vy + vh + 70), q.line_to(cx_ - w_ / 2 + sd * 20, vy + vh + 70), q.curve_to(cx_ - w_ / 2, vy + 400, cx_ - w_ / 2, vy + 200, cx_ - w_ / 2, vy - 50), q.close_path())
+        _pieza(c, cur, p["me"], (cx_ - w_ / 2, vy - 50, cx_ + w_ / 2, vy + vh + 70), lw=4, brillo=False)
+        c.save(); c.new_path(); cur(c); c.clip()
+        for i in range(4): xx = cx_ - w_ / 2 + 15 + i * 30; c.move_to(xx, vy - 50); c.curve_to(xx + 6, vy + 200, xx - 6, vy + 350, xx + sd * 8, vy + vh + 70); c.set_source_rgba(*_mezcla(p["me"], (0, 0, 0), 0.45), 0.5); c.set_line_width(7); c.stroke()
+        c.restore()
+    rrect(c, vx - 120, vy - 62, vw + 240, 16, 8); c.set_source_rgba(*hx("C9A060")[:3], 1); c.fill()
+    fx, fy, fw, fh = 600 - x * 1.1, 470, 300, 220                                            # cuadro de paisaje inventado
+    _pieza(c, lambda q: rrect(q, fx - 20, fy - 20, fw + 40, fh + 40, 6), hx("D8A548"), (fx - 20, fy - 20, fx + fw + 20, fy + fh + 20), lw=4)
+    c.save(); c.rectangle(fx, fy, fw, fh); c.clip(); c.set_source(lgrad(0, fy, 0, fy + fh, [(0, hx("FF9E6E")), (0.6, hx("FFD9A0")), (1, hx("8FC48A"))])); c.paint()
+    c.arc(fx + fw * 0.68, fy + fh * 0.5, 30, 0, 6.3); c.set_source_rgba(1, 0.95, 0.7, 1); c.fill()
+    for i, (col_, hh) in enumerate((("8A6FB0", 0.45), ("5E8F6A", 0.3))):
+        c.move_to(fx, fy + fh); [c.line_to(fx + q_, fy + fh * (1 - hh) + 26 * math.sin(q_ / 45 + i * 2)) for q_ in range(0, fw + 10, 10)]; c.line_to(fx + fw, fy + fh); c.close_path(); c.set_source_rgba(*hx(col_)[:3], 1); c.fill()
+    c.restore()
+    sx_ = 640 - x * 1.1; sy_ = 860                                                           # repisa con cintas de video (sin letras)
+    _pieza(c, lambda q: rrect(q, sx_, sy_, 380, 22, 4), p["le"], (sx_, sy_, sx_ + 380, sy_ + 22), lw=3, brillo=False)
+    cols = ("2B2D4A", "B8434E", "2F6FA8", "2B2D4A", "E0A33A", "3F8A5A", "2B2D4A")
+    for i, cc in enumerate(cols):
+        h_ = 120 + 10 * (i % 3); rrect(c, sx_ + 20 + i * 40, sy_ - h_, 34, h_, 3); c.set_source_rgba(*hx(cc)[:3], 1); c.fill()
+        rrect(c, sx_ + 25 + i * 40, sy_ - h_ + 22, 24, 40, 2); c.set_source_rgba(1, 1, 1, 0.75); c.fill()
+    c.save(); c.translate(sx_ + 330, sy_); _pieza(c, lambda q: (q.move_to(-26, 0), q.line_to(-20, -50), q.line_to(20, -50), q.line_to(26, 0), q.close_path()), hx("C8662A"), (-26, -50, 26, 0), lw=3, brillo=False)
+    for i in range(6): an = -1.6 + (i - 2.5) * 0.4 + 0.05 * math.sin(t * 1.5 + i); c.save(); c.translate(0, -50); c.rotate(an); _pieza(c, _elipse(48, 0, 50, 13), hx("4FAF5A"), (0, -13, 98, 13), lw=2.5, brillo=False); c.restore()
+    c.restore()
+    lx = 1000 - x * 1.3                                                                       # lámpara de pie con luz cálida
+    for q, al in ((c, 0.12), (g, 0.2)): q.set_source(rgrad(lx, 520, 10, 420, [(0, (*p["lz"], al)), (1, (*p["lz"], 0))])); q.arc(lx, 520, 420, 0, 6.3); q.fill()
+    c.rectangle(lx - 6, 560, 12, piso - 560); c.set_source_rgba(*hx("3A2A2A")[:3], 1); c.fill(); _elipse(lx, piso, 60, 14)(c); c.set_source_rgba(*hx("3A2A2A")[:3], 1); c.fill()
+    sh = lambda q: (q.move_to(lx - 60, 440), q.line_to(lx + 60, 440), q.line_to(lx + 110, 590), q.line_to(lx - 110, 590), q.close_path())
+    _pieza(c, sh, hx("F6D8A0"), (lx - 110, 440, lx + 110, 590), lw=4, brillo=False)
+    c.save(); c.new_path(); sh(c); c.clip(); c.set_source(rgrad(lx, 600, 10, 160, [(0, (1, 0.95, 0.7, 0.9)), (1, (1, 0.9, 0.6, 0))])); c.paint(); c.restore()
+    _es_suelo(c, piso, p, rep, piedras=False)                                                # piso y alfombra en perspectiva
+    c.rectangle(X0, piso - 20, X1 - X0, 22); c.set_source_rgba(*_mezcla(p["ce"], (0, 0, 0), 0.3), 1); c.fill()   # zoclo
+    for i in range(-8, 9): c.move_to(540 + i * 70, piso); c.line_to(540 + i * 260, H + 100); c.set_source_rgba(0, 0, 0, 0.14); c.set_line_width(3); c.stroke()   # duelas
+    ry0, ry1 = piso + 70, piso + 520; tr = lambda yy: 360 + (yy - ry0) / (ry1 - ry0) * 160
+    def alf(q, m):
+        q.move_to(540 - tr(ry0) + m, ry0 + m * 0.4); q.line_to(540 + tr(ry0) - m, ry0 + m * 0.4); q.line_to(540 + tr(ry1) - m * 1.3, ry1 - m * 0.6); q.line_to(540 - tr(ry1) + m * 1.3, ry1 - m * 0.6); q.close_path()
+    alf(c, 0); c.set_source_rgba(*hx("8C2F3A")[:3], 1); c.fill()
+    alf(c, 26); c.set_source_rgba(*hx("E0B060")[:3], 1); c.set_line_width(8); c.stroke()
+    alf(c, 46); c.set_source_rgba(*hx("2F3F78")[:3], 1); c.fill()
+    for j in range(3):
+        for i in range(5):
+            u = (j + 0.5) / 3; yy = lerp(ry0 + 60, ry1 - 70, u); ww = tr(yy) - 70; xx = 540 - ww + (i + 0.5) * 2 * ww / 5; s_ = 18 + 14 * u
+            c.move_to(xx, yy - s_); c.line_to(xx + s_ * 1.3, yy); c.line_to(xx, yy + s_); c.line_to(xx - s_ * 1.3, yy); c.close_path(); c.set_source_rgba(*hx("E0B060")[:3], 0.8); c.fill()
+    c.set_source(lgrad(0, piso, 0, H, [(0, (*p["lz"], 0.0)), (1, (0, 0, 0, 0.35))])); c.rectangle(X0, piso, X1 - X0, H); c.fill()
+
+_ESC_PAL.update(sala=("5A3E64", "8C5C6A", "FFCF85", "D9A45A", "B8434E", "6E3A2A", "7A4A3A", "C88A5A"))
+
+def tele(F, x, y, tam=520, t=0.0, k=1.0, a=1.0, encendida=1.0, pantalla=None, col="madera"):
+    """tele de bulbo genérica (sin marca): mueble de madera, pantalla curva, perillas, bocina, antena de conejo; devuelve el rectángulo de la pantalla"""
+    s = tam / 2.0; bw, bh = 2.0, 1.5; sx0, sy0, sw, sh_ = -0.88, -1.36, 1.34, 1.06
+    rect = (x + sx0 * s, y - 0.12 * s + sy0 * s, sw * s, sh_ * s)
+    if k <= 0.01 or a <= 0.01: return rect
+    c = F.c; b = _ob_col(col, "madera"); e = max(0.0, min(1.0, encendida))
+    if e > 0.02:
+        for q, al in ((c, 0.22), (F.g, 0.4)): q.set_source(rgrad(x - 0.2 * s, y - 0.8 * s, 10, s * 1.8, [(0, (0.55, 0.8, 1, al * e)), (1, (0.55, 0.8, 1, 0))])); q.arc(x - 0.2 * s, y - 0.8 * s, s * 1.8, 0, 6.3); q.fill()
+    _ob_sombra(c, x, y, s * 1.1 * k, s * 0.1 * k, a); m0 = c.get_matrix(); c = _ob_inicio(F, x, y, s, k, a, 0.12 * s)
+    for sd in (-1, 1): c.move_to(sd * 0.1, -1.5); c.line_to(sd * 0.55, -2.25 + 0.02 * math.sin(t * 1.3 + sd)); c.set_source_rgba(0.75, 0.78, 0.85, 1); c.set_line_width(0.035); c.stroke(); c.arc(sd * 0.55, -2.25 + 0.02 * math.sin(t * 1.3 + sd), 0.04, 0, 6.3); c.fill()
+    _pieza(c, _elipse(0, -1.5, 0.2, 0.08), hx("3A3F5C"), (-0.2, -1.58, 0.2, -1.42), lw=0.025, brillo=False)
+    for sd in (-0.75, 0.75): rrect(c, sd - 0.06, -0.02, 0.12, 0.14, 0.03); c.set_source_rgba(0.15, 0.1, 0.1, 1); c.fill()
+    _pieza(c, lambda q: rrect(q, -1.0, -1.46, bw, bh, 0.12), b, (-1, -1.46, 1, 0.04), lw=0.04, brillo=False)
+    c.save(); c.new_path(); rrect(c, -1.0, -1.46, bw, bh, 0.12); c.clip()                     # vetas de la madera
+    for i in range(9): yy = -1.4 + i * 0.17; c.move_to(-1, yy); c.curve_to(-0.4, yy + 0.04 * math.sin(i), 0.3, yy - 0.05, 1, yy + 0.03); c.set_source_rgba(*_mezcla(b, (0.2, 0.08, 0), 0.5), 0.35); c.set_line_width(0.02); c.stroke()
+    c.restore()
+    _pieza(c, lambda q: rrect(q, sx0 - 0.07, sy0 - 0.07, sw + 0.14, sh_ + 0.14, 0.16), hx("4A4E62"), (sx0, sy0, sx0 + sw, sy0 + sh_), lw=0.03, brillo=False)
+    scr = lambda q: rrect(q, sx0, sy0, sw, sh_, 0.14)
+    c.new_path(); scr(c); c.set_source_rgba(0.06, 0.08, 0.1, 1); c.fill()
+    if e > 0.02:
+        c.save(); c.new_path(); scr(c); c.clip()
+        if pantalla is not None:
+            m = c.get_matrix(); c.set_matrix(m0); c.push_group(); pantalla(F, *rect, t); c.pop_group_to_source(); c.paint_with_alpha(e); c.set_matrix(m)
+        else:
+            c.set_source(lgrad(0, sy0, 0, sy0 + sh_, [(0, (0.2, 0.45, 0.95, e)), (1, (0.1, 0.2, 0.6, e))])); c.paint()
+        for i in range(int(sh_ / 0.035)): c.rectangle(sx0, sy0 + i * 0.035, sw, 0.012); c.set_source_rgba(0, 0, 0, 0.18 * e); c.fill()   # rayas de tele
+        ph = (t * 0.35) % 1; c.rectangle(sx0, sy0 + sh_ * ph - 0.06, sw, 0.12); c.set_source_rgba(1, 1, 1, 0.05 * e); c.fill()
+        c.restore()
+    c.save(); c.new_path(); scr(c); c.clip()                                                 # vidrio curvo: viñeta y reflejo
+    c.set_source(rgrad(sx0 + sw / 2, sy0 + sh_ / 2, 0.2, 0.9, [(0, (0, 0, 0, 0)), (1, (0, 0, 0, 0.55))])); c.paint()
+    c.move_to(sx0 + 0.1, sy0 + 0.5); c.curve_to(sx0 + 0.2, sy0 + 0.1, sx0 + 0.6, sy0 + 0.06, sx0 + 0.9, sy0 + 0.08); c.line_to(sx0 + 0.9, sy0 + 0.16); c.curve_to(sx0 + 0.55, sy0 + 0.16, sx0 + 0.25, sy0 + 0.22, sx0 + 0.17, sy0 + 0.5); c.close_path(); c.set_source_rgba(1, 1, 1, 0.22); c.fill()
+    c.restore()
+    for i in range(6): rrect(c, 0.58, -1.3 + i * 0.09, 0.32, 0.04, 0.02); c.set_source_rgba(0.1, 0.06, 0.05, 0.7); c.fill()   # bocina
+    for j, yy in enumerate((-0.62, -0.32)):                                                  # perillas
+        _pieza(c, _elipse(0.74, yy, 0.11, 0.11), hx("D8DCEA"), (0.63, yy - 0.11, 0.85, yy + 0.11), lw=0.025, brillo=False)
+        an = 0.6 * j + 0.2; c.move_to(0.74, yy); c.line_to(0.74 + 0.09 * math.cos(an - 1.6), yy + 0.09 * math.sin(an - 1.6)); c.set_source_rgba(0.2, 0.2, 0.3, 1); c.set_line_width(0.025); c.stroke()
+    c.arc(0.74, -0.08, 0.035, 0, 6.3); c.set_source_rgba(*((1, 0.25, 0.3) if e > 0.5 else (0.3, 0.1, 0.1)), 1); c.fill()
+    _ob_fin(c, a); return rect
+
+def sillon(F, x, y, tam=820, col="mostaza", t=0.0, k=1.0, a=1.0, quien=()):
+    """sillón de tres plazas de tela; quien = lista de funciones f(F) que dibujan a los que se sientan (se ven del pecho para arriba sobre el cojín)"""
+    if k <= 0.01 or a <= 0.01: return
+    s = tam / 2.0; c = F.c; b = hx("D9A23A")[:3] if col == "mostaza" else _ob_col(col); osc = _mezcla(b, (0.3, 0.12, 0.05), 0.35)
+    _ob_sombra(c, x, y, s * 1.05 * k, s * 0.08 * k, a); c = _ob_inicio(F, x, y, s, k, a)
+    _pieza(c, lambda q: rrect(q, -0.98, -0.98, 1.96, 0.7, 0.2), osc, (-0.98, -0.98, 0.98, -0.28), lw=0.03, brillo=False)
+    for i in range(3): _pieza(c, lambda q, i=i: rrect(q, -0.86 + i * 0.58, -0.9, 0.56, 0.56, 0.14), b, (-0.86 + i * 0.58, -0.9, -0.3 + i * 0.58, -0.34), lw=0.025, brillo=False)
+    _ob_fin(c, a)
+    for f in quien: f(F)
+    c = _ob_inicio(F, x, y, s, 1.0 if k >= 1 else k, a)
+    for i in range(3):                                                                       # cojines del asiento
+        _pieza(c, lambda q, i=i: rrect(q, -0.84 + i * 0.56, -0.40, 0.56, 0.24, 0.08), _mezcla(b, (1, 1, 1), 0.08), (-0.84 + i * 0.56, -0.4, -0.28 + i * 0.56, -0.16), lw=0.025, brillo=False)
+        c.move_to(-0.8 + i * 0.56, -0.3); c.line_to(-0.32 + i * 0.56, -0.3); c.set_source_rgba(*osc, 0.35); c.set_line_width(0.012); c.stroke()
+    _pieza(c, lambda q: rrect(q, -0.9, -0.2, 1.8, 0.16, 0.05), osc, (-0.9, -0.2, 0.9, -0.04), lw=0.025, brillo=False)
+    for sd in (-1, 1):
+        _pieza(c, lambda q, sd=sd: rrect(q, sd * 0.96 - 0.12, -0.62, 0.24, 0.6, 0.1), b, (sd * 0.96 - 0.12, -0.62, sd * 0.96 + 0.12, -0.02), lw=0.03, brillo=False)
+        rrect(c, sd * 0.82 - 0.04, -0.04, 0.08, 0.04, 0.01); c.set_source_rgba(0.25, 0.12, 0.05, 1); c.fill()
+    _ob_fin(c, a)
+
+def pistola_juguete(F, x, y, tam=300, col="azul", t=0.0, k=1.0, a=1.0, ang=0.0, dispara=0.0, voltea=False):
+    """pistola de juguete genérica de plástico (gris con azul y punta naranja), apunta a la derecha; dispara 0→1 = destello"""
+    if k <= 0.01 or a <= 0.01: return
+    s = tam / 2.0; c = F.c; b = _ob_col(col); gr = hx("A8B0C4")[:3]; na = hx("FF8A3D")[:3]
+    c.save(); c.translate(x, y); c.rotate(ang); c.scale(-1 if voltea else 1, 1); c.translate(-x, -y)
+    c = _ob_inicio(F, x, y, s, k, a)
+    _pieza(c, lambda q: (q.move_to(-0.35, 0.05), q.line_to(-0.1, 0.05), q.line_to(-0.02, 0.62), q.curve_to(-0.06, 0.7, -0.3, 0.7, -0.36, 0.6), q.close_path()), b, (-0.36, 0.05, -0.02, 0.7), lw=0.03, brillo=False)
+    c.arc(-0.04, 0.16, 0.09, 0.3, 2.6); c.set_source_rgba(*_ob_tonos(gr)[2], 1); c.set_line_width(0.025); c.stroke()
+    _pieza(c, lambda q: rrect(q, -0.6, -0.22, 1.25, 0.32, 0.12), gr, (-0.6, -0.22, 0.65, 0.1), lw=0.03)
+    _pieza(c, lambda q: rrect(q, 0.5, -0.16, 0.4, 0.2, 0.06), b, (0.5, -0.16, 0.9, 0.04), lw=0.03, brillo=False)
+    _pieza(c, lambda q: rrect(q, 0.86, -0.19, 0.12, 0.26, 0.05), na, (0.86, -0.19, 0.98, 0.07), lw=0.03, brillo=False)
+    for i in range(3): rrect(c, -0.3 + i * 0.2, -0.17, 0.1, 0.22, 0.04); c.set_source_rgba(*b, 1); c.fill()
+    _pieza(c, lambda q: rrect(q, -0.25, -0.38, 0.5, 0.16, 0.06), b, (-0.25, -0.38, 0.25, -0.22), lw=0.025, brillo=False)
+    if dispara > 0.01:
+        d = max(0.0, min(1.0, dispara)); r = 0.25 + 0.35 * d
+        for i in range(8): an = i * 0.785 + 0.3; c.move_to(1.0, -0.06); c.line_to(1.0 + r * 1.6 * math.cos(an) * (1.3 if i % 2 else 0.7), -0.06 + r * math.sin(an) * (1.3 if i % 2 else 0.7)); c.set_source_rgba(1, 0.95, 0.6, d); c.set_line_width(0.05); c.stroke()
+        c.arc(1.05, -0.06, r * 0.6, 0, 6.3); c.set_source_rgba(1, 1, 0.9, d); c.fill()
+    _ob_fin(c, a); F.c.restore()
+
+for _n in "tele sillon pistola_juguete".split(): globals()[_n] = _con_pop(globals()[_n])
+
+# 3) CIUDAD Y MIRADOR DE DÍA: escenario(F, t, "ciudad_dia") y "mirador_dia" (sol, nubes, ventanas que reflejan el cielo, avenidas claras)
+def _sol_dia(c, g, t, rep, hor):
+    for q, al in ((c, 0.5), (g, 0.35)): q.set_source(rgrad(830, 260, 10, 330, [(0, (1, 0.98, 0.85, al)), (1, (1, 0.98, 0.85, 0))])); q.arc(830, 260, 330, 0, 6.3); q.fill()
+    c.arc(830, 260, 70, 0, 6.3); c.set_source_rgba(1, 0.99, 0.9, 1); c.fill()
+    _nubes(c, rep, t, 330, 620, 0.05, (0.93, 0.96, 1), (1, 1, 1), 0.55, 1)
+    _nubes(c, rep, t, min(hor - 220, 620), 760, 0.09, (0.86, 0.92, 1), (1, 1, 1), 0.42, 3)
+    for n, q in rep(520, 0.25):                                                                # gaviotas lejanas
+        if _ez(2, n) < 0.5: continue
+        xx = q + 300 * _ez(3, n); yy = 420 + 260 * _ez(4, n); al = 10 * math.sin(t * 6 + n)
+        c.move_to(xx - 16, yy - al * 0.4); c.curve_to(xx - 8, yy - 8, xx - 3, yy - 4, xx, yy); c.curve_to(xx + 3, yy - 4, xx + 8, yy - 8, xx + 16, yy - al * 0.4); c.set_source_rgba(0.25, 0.3, 0.45, 0.8); c.set_line_width(3); c.stroke()
+_ESC_PAL.update(ciudad_dia=("2C7BE0", "BFE6FF", "FFFBE0", "8FB0D8", "6E8FC0", "4F6E9E", "5C6478", "E6ECF5"),
+                mirador_dia=("2A78DE", "CBEAFF", "FFFBE0", "9CB6DA", "7E98C4", "52688E", "6A6E80", "DDE3EE"))
+_es_ciudad_dia = lambda F, c, g, t, x, piso, rep, loma, p: _es_ciudad(F, c, g, t, x, piso, rep, loma, dict(p, dia=True))
+_es_mirador_dia = lambda F, c, g, t, x, piso, rep, loma, p: _es_mirador(F, c, g, t, x, piso, rep, loma, dict(p, dia=True))
