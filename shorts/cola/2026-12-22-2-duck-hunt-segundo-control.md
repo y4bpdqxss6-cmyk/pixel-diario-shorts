@@ -9,7 +9,7 @@ Prueba corta: sí (22 dic es par: 25-30 s, 70-80 palabras).
 Prueba GTA VI: no (el de GTA VI del día es el #1).
 Prueba qué pasa si: sí (regla 21).
 Experimento E1: sí — pregunta "¿Jugaste Duck Hunt con tu hermano?" (última línea de la descripción, comentario fijado y chip "¿LO JUGASTE?" en el último 1.5 s).
-Render 3D: sí — toma lista `2026-12-22-2-duck-hunt-segundo-control` (cubitos, s 15-19.5; ver "Toma 3D lista" al final).
+Render 3D: sí — **Short completo en 3D** (cubitos), con losetas de 2D a 3D en el s 1.2 del gancho; ver "Toma 3D lista" al final (pedido de Dany, 21 dic).
 Técnica: píxeles (juego retro: NES, 1984) — `motor.RETRO["on"] = True` y al menos 2 tomas con `mundo_pixel()`.
 
 **Primera línea (0-3 s, 10 palabras):** "Duck Hunt tenía un segundo jugador, y casi nadie lo usó."
@@ -61,10 +61,21 @@ Mientras tú disparabas, alguien más pudo estar del lado del pato. Fuente: el m
 - Regla 9 de outliers (algo que el jugador puede probar él mismo) y regla 21 ("¿Qué pasa si…?").
 - Outlier del 21 dic "Si escuchas a un perro ladrar en gta 6 síguelo" (~4.2×): una acción concreta del jugador con consecuencia escondida. Regla 22 (clásicos de NES).
 
-## Toma 3D lista
-- **Toma:** `noticias-bots/shorts/motor3d/tomas/listas/2026-12-22-2-duck-hunt-segundo-control.mp4` (4.5 s, 24 fps, sin audio; código `tomas/pato_esquiva.py`). Estilo **cubitos** (Duck Hunt es de NES, 8 bits).
-- **Qué pasa:** s 0-1.0 se ve plano como un juego de 8 bits: campo de día con cerros, pinos y sol; un pato real (colores naturales, diseño propio) vuela y una mira genérica lo alcanza · s 1.0 primer disparo (destello) y el pato esquiva hacia **arriba**; en cámara lenta el mundo se vuelve de cubitos 3D y la cámara gira de lado · s 2.75 segundo disparo, esquiva hacia **abajo** · s 3.55 tercer disparo, esquiva **hacia un lado** (se acerca a la cámara) · s 3.8-4.5 la mira lo vuelve a perseguir. Sueltan plumitas en cada esquive.
-- **Dónde va:** toma de **15-20 s** ("Arriba, abajo, a los lados: tu hermano podía salvarlo de cada disparo"). `clip3d(F, "2026-12-22-2-duck-hunt-segundo-control", lt)` de 15.0 a 19.5 s; el glitch "¿En serio?" y los subtítulos van encima como siempre; de 19.5 a 20 s, la persona del control festeja y la de la pistola se enoja (2D). Sustituye los tres destellos 2D de esa toma.
-- **Transición:** **corte directo**, sin losetas3d: la toma ya empieza plana en píxeles y se vuelve 3D sola, así que unas losetas encima serían una segunda transición.
-- Nada del juego: sin perro, sin pasto alto, sin la pantalla, el pato ni la pistola del juego.
+## Toma 3D lista — SHORT COMPLETO EN 3D (pedido de Dany, 21 dic noche)
+Dany pidió que este Short vaya **completo en 3D, con transición**: el gancho arranca en 2D (cuadro 0 como dice el guion) y en el s 1.2 se parte en losetas y entra el 3D; desde ahí **todas las tomas son 3D** (estilo **cubitos**: Duck Hunt es de NES). Una sola transición. Voz, subtítulos, letreros, chips y glitch van encima como siempre; la mascota 2D no sale. Tomas en `noticias-bots/shorts/motor3d/tomas/listas/` (código `tomas/duckhunt_3d.py`), 24 fps, sin audio:
 
+| Toma del guion | Clip 3D | Qué se ve | Cómo se coloca |
+|---|---|---|---|
+| 0-3 s | `2026-12-22-2-duck-hunt-segundo-control-a` (3.6 s) | pato real de cubitos al centro, con un cable que le cuelga y sale por abajo; la mira llega y dispara (s 0.9), el pato esquiva hacia arriba; otro disparo (s 2.3), esquiva hacia abajo | `losetas3d(F, "2026-12-22-2-duck-hunt-segundo-control-a", lt, lambda f: escena_2d(f, t, lt), t, t0=1.2, dur=0.9)`; el 2D del gancho con el pato grande al centro (mismo lugar que el 3D) |
+| 3-8 s | `…-b` (5.0 s) | la cámara arranca pegada a la pantalla de una tele de bulbo (se ve el pato del gancho), se aleja y la rodea por arriba hasta ver el cuarto de los 90: sillón mostaza, una persona con el control (el cable llega a la consola) y otra apuntando con una pistola de juguete | `clip3d(F, "…-b", lt)` |
+| 8-11 s | `…-c` (3.2 s) | acercamiento al control en las manos; en el s 1.0 la cruceta se ilumina y parpadea; la persona pone cara de sorpresa | `clip3d(F, "…-c", lt)` |
+| 11-15 s | `…-d` (4.5 s) | campo de día: flechas de cubitos aparecen junto al pato (arriba s 0.5, derecha 1.5, abajo 2.5, izquierda 3.5) y el pato salta hacia cada una | `clip3d(F, "…-d", lt)` |
+| 15-20 s, 1.ª parte | `…-e1` (2.8 s) | tres disparos con destello: el pato esquiva arriba (s 0.45), abajo (1.3) y hacia un lado (2.1) | `clip3d(F, "…-e1", lt)` hasta lt = 2.6 |
+| 15-20 s, 2.ª parte | `…-e2` (3.0 s) | el cuarto: ella dispara tres veces (la tele destella), él suelta el control y festeja con los brazos arriba, ella se enoja | `clip3d(F, "…-e2", lt - 2.6)` |
+| 20-25 s | `…-f` (5.0 s) | un manual genérico abierto bajo el sillón, con polvo; una flecha señala un renglón que se ilumina (s 0.7) y la cámara se aleja hasta ver el sillón y a los dos | `clip3d(F, "…-f", lt)` |
+| 25-28 s | `…-a` otra vez | regresa el pato del gancho (cierre en bucle) | `clip3d(F, "…-a", lt)` |
+
+(`…` = `2026-12-22-2-duck-hunt-segundo-control`.) Si un clip no existe, `clip3d` devuelve False: dibuja esa toma en 2D como dice el guion. Si la voz de una toma dura más que su clip, se queda el último cuadro; mejor cortar la toma.
+Revisa los cuadros de la mitad de las losetas (s 1.4-1.9): si el pato 2D y el 3D no coinciden, usa corte directo en el s 1.2.
+Nada del juego: pato real en colores naturales (diseño propio), sin perro, sin pasto alto, sin la pantalla, la pistola ni el control del juego; consola, control, tele y pistola genéricos; personas inventadas.
+En la nota: "Render 3D: sí (Short completo en 3D, cubitos, desde el s 1.2, losetas en el gancho)".
