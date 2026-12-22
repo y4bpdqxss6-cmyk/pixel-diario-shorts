@@ -48,3 +48,5 @@ Base: pistola de luz → pistola de juguete genérica · control → control gen
 - Nada importante fuera de x 60-1020 (chips centrados, subtítulos centrados).
 
 Video relacionado (para el aviso): Super Mario Bros. no cuenta segundos ⏱️ (https://www.youtube.com/watch?v=quR8npqjsyY)
+
+YouTube (Zapier, 22 dic 2026 21:28 UTC): ID U5vbQubo7fQ · https://www.youtube.com/watch?v=U5vbQubo7fQ
