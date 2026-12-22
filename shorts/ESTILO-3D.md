@@ -76,7 +76,8 @@ En la nota de cada Short: "Render 3D: sí (toma, segundos) / no". Con 4 o más S
 7. **Cubitos, lo que sigue:** cuarto de los 90 con tele y consola genérica en cubitos (lo piden los guiones de clásicos con "lo jugabas en…"), personas sentadas en sillón, control y pistola de juguete genéricos, y un mundo de 16 bits (más colores y sombreado por cubito). Más animales en cubitos (perro, gato, pez, tortuga, ratón) para la regla 18.
 8. **Animales en 3D.**
 9. **Gorro:** pegarlo mejor a la cabeza por los lados.
-10. **Velocidad:** 12 s por cuadro; probar menos muestras con buen filtro.
+10. **Velocidad:** 12 s por cuadro en el campo y 20-35 s en el cuarto; un Short completo en 3D tarda unas 4 horas. Probar menos muestras con buen filtro y quitar cubitos que no se ven (piso y paredes del cuarto son lo más pesado).
+11. **Personas de cubitos:** caras más expresivas (enojo se lee poco de lado), manos y pies con más forma, y personas de pie que caminen.
 
 ## Registro de cambios
 
@@ -84,7 +85,9 @@ En la nota de cada Short: "Render 3D: sí (toma, segundos) / no". Con 4 o más S
 - **Qué:** Dany pidió que el Short de Duck Hunt (22 dic, #2) vaya completo en 3D con transición. Se hicieron 7 tomas de cubitos (`tomas/duckhunt_3d.py`, escenas A, B, C, D, E1, E2 y F; cerca de 27 s en total) y el guion de la cola dice cuál va en cada toma. Una sola transición: losetas de 2D a 3D en el s 1.2 del gancho.
 - **Piezas nuevas:** cuarto de los 90 (piso, paredes, ventana, tapete), sillón, tele de bulbo cuya pantalla enseña cuadros de otra toma, consola, control con cruceta que se ilumina, pistola de juguete, cable, manual, flecha y personas sentadas de cubitos con 4 caras y brazos que se mueven.
 - **Intentos:** (1) la primera pareja (camisa turquesa, pantalón azul, cabeza cuadrada) se parecía a un personaje famoso de un juego de cubos: cambiada a suéter vino con franja y pantalón caqui, y blusa morada con pantalón oscuro. (2) Los lentes parecían antifaz: quitados. (3) Con la tele y el sillón frente a frente no se pueden ver las dos caras a la vez: la cámara empieza en la pantalla y le da la vuelta a la tele hasta quedar detrás. (4) El manual visto desde arriba quedaba tapado por el sillón: ahora la cámara empieza baja, de frente.
-- **Prueba:** cuadros de prueba de cada escena revisados a tamaño completo antes del render.
+- **Más intentos:** (5) la pantalla de la tele reflejaba la luz de la tele como una bola blanca y la cámara arrancaba detrás de la cabeza de una persona (cuadro negro): sin reflejo de esa luz y cámara más pegada a la pantalla; se volvieron a hacer los primeros 80 cuadros de B. (6) El festejo cruzaba los brazos sobre la cara (parecía llanto): ahora abre los brazos hacia afuera; E2 rehecha. (7) Las flechas de los lados se salían del cuadro en D: la cámara sigue al pato; la flecha izquierda todavía queda pegada a la orilla.
+- **Velocidad:** el cuarto tarda 35 s por cuadro a 540 px con 10 muestras; las tomas del cuarto (B, C, E2, F) se hicieron a 486 px con 8 muestras (unos 20 s por cuadro) y se pasan a 1080 × 1920. Un Short completo en 3D son unas 4 horas de render en esta máquina.
+- **Prueba:** cuadros de prueba de cada escena revisados a tamaño completo antes del render; vista previa de todo el Short en `ilustracion/2026-12-21-3d/vista-previa-short-completo.mp4`. Falta: probar las losetas del s 1.2 con el gancho 2D real (lo revisa la producción).
 - La toma suelta del pato que se hizo antes en la noche se llama ahora `pato-esquiva` (sirve como toma general).
 
 ### 2026-12-21 — mundo de cubitos como biblioteca + toma del pato ✅ guardado
