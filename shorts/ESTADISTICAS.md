@@ -822,3 +822,21 @@ Más subs: Creeper iba a ser un cerdo (6; 97 % vista media), Pac-Man (3; 84 %), 
 **Experimento nuevo (E2, desde el 22 dic): bucle que no se nota.** La última frase ya no repite el gancho completo ("Por eso + la primera frase"); queda abierta y se completa con la primera frase al volver a empezar, sin silencio al final y con el último cuadro igual al cuadro 0. Por qué: suscriptores en 0.87 por 1,000; los Shorts con 70 %+ visto traen 1.03 vs 0.72; los 14 Shorts del 15 al 21 dic cierran repitiendo el gancho y GTA VI portal pierde el 37 % de los que quedaban en el último 5 %. Se mide en % visto, subs por 1,000 y caída final contra los 16 del 12 al 19 dic (67 % visto, 0.83 subs); se decide con 4 Shorts de 48 h+ (≈ 26 dic, a más tardar el 29).
 
 **Problemas:** ninguno. Los 2 del 21 dic salieron a la hora (11:40 y 16:27 ET), PASAN el medidor (62 aves al 2.º render), volumen parejo, notas completas con E1. Sin fallas de calidad nuevas.
+
+## 2026-12-22 — Revisión automática (YouTube Analytics vía Zapier)
+
+**Fuentes:** Analytics por video (6 nov–21 dic; llega hasta el **20 dic**), por día, fuentes de tráfico, tipo de contenido y 2 curvas nuevas (GTA VI perro, Fortnite mapa); Data API (22 dic, ~18:45 ET) para vistas, likes y comentarios de los 95 videos y para el canal parecido. Tablas: `METRICAS-POR-VIDEO.md`; calidad: `CALIDAD.md`.
+
+**Canal (7 días con datos, 14–20 dic, vs 7–13 dic):** 18,296 vistas vs 18,240 (igual) · **likes 156 vs 205 (0.85 vs 1.12 por 100 vistas)** · **subs 16 ganados y 6 perdidos vs 11 y 2 (0.87 vs 0.60 por 1,000 vistas)** · 46 % se queda vs 48 %. Hoy **64** suscriptores (62 ayer). Feed de Shorts 95 % de las vistas.
+
+**Canal parecido (el mismo desde el 20 dic; se cambia el 27 dic): Crónicas del cartucho** (`UCUHL7-bGN2zH7WTzLjS4B0g`). 499 suscriptores (igual que ayer; nosotros +2). Del 15 al 22 dic, 16 Shorts cada uno. Sus 12 con 48 h+: **~9,700 vistas promedio (mediana 9,100)** y **3.3 likes por 100**, contra nuestros 12 del 15 al 20 dic: **~1,310 vistas y 0.77 likes por 100**; comentarios 0.27 vs 0.13 por 1,000. **Lo nuevo de hoy:** sus likes dependen del juego: Street Fighter (3.9), Doom (3.8), Winning Eleven (3.7), Smash (3.5) y Mortal Kombat (3.3) contra Yoshi (1.1), Metal Gear (1.2), Sonic 3 (1.4) y Mario (0.9). En nuestro canal pasa igual (ver E3).
+
+**Experimentos y pruebas decididos hoy:**
+- *E1 (pregunta de recuerdo) y E2 (bucle que no se nota):* bien aplicados en los 4 Shorts del 21–22 dic (E2 en los 2 del 22); ninguno con 48 h. Se deciden ≈ 25 y 26 dic.
+- *Prueba corta (Dany):* 9 vs 9 → **likes 1.00 vs 0.74 por 100 (+35 %)**, **% visto 75 vs 62 (+13 puntos)**, **subs 0.95 vs 0.72 por 1,000 (+32 %)**, vistas 1,317 vs 1,239, se queda 45 % vs 47 %. Sigue ganando; se decide el 26 dic.
+- *GTA VI:* 2 con 48 h; likes muy bajos (perro 0.3, portal 1.0 por 100). Faltan datos.
+- *Series, comentario, "¿qué pasa si…?", 3D:* faltan datos.
+
+**Experimento nuevo (E3, desde la cola del 25 dic): un clásico de maquinita, PC o PS1 de los 90** (Street Fighter II, Mortal Kombat, Doom, Resident Evil 1–2, Crash, Tekken, Winning Eleven, Space Invaders) en el Short que no es de GTA VI y, desde el 26 dic, en uno de los dos de cada día. Por qué: likes en 0.85 por 100 y bajando; nuestros 14 Shorts de esos juegos sacan 2.04 likes por 100 vs 1.15 de los de Nintendo (+77 %, y también gana dentro de cada periodo), con el mismo % que se queda y % visto; desde el 4 dic no salió ninguno; en el canal parecido pasa lo mismo. Se mide en likes por 100, vistas, subs por 1,000 y % que se queda contra los otros Shorts de los mismos días; se decide con 4 de 48 h+ (≈ 30 dic, a más tardar el 3 ene).
+
+**Problemas:** ninguno de producción: los 2 del 22 dic salieron a la hora (11:30 y 16:29 ET), PASAN el medidor, volumen parejo, notas completas con E1 y E2. Calidad nueva: en GTA VI ni sus creadores (s 9–10) el subtítulo parte "Red Dead 2" en dos y en el s 8.6 tapa la burbuja del mapa.
