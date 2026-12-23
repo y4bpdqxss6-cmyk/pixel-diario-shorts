@@ -48,7 +48,7 @@ Duración final: 31.3 s (~89 palabras).
 Comentario fijado: ¿Te escapabas de la policía en San Andreas?
 
 ## Publicación
-Hora programada: 11:30 ET (regla 17) · Hora real y ID de YouTube: ver abajo.
+Hora programada: 11:30 ET (regla 17) · Hora real: 11:48 ET (2026-12-23T16:48:33Z, Zapier; el render tomó 3 intentos) · ID de YouTube: Apdlc-qqutk · https://www.youtube.com/watch?v=Apdlc-qqutk
 Video relacionado: GTA VI esconde un PORTAL al año 2002 🌀 (https://www.youtube.com/watch?v=XDZ_OVakln8)
 
 ## Video largo:
