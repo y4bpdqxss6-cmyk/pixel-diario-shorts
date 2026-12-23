@@ -48,3 +48,7 @@ Comentario fijado: ¿Lo jugaste en tu Nintendo?
 - Grupo: Nintendo / Mario
 
 ## Publicación
+Zapier: falló 3 veces (16:25–16:40 ET) con "429 Too Many Requests"; el video no apareció en el canal.
+Respaldo Metricool: programado para el 23 dic a las 5:00 pm ET (4:30 pm ya había pasado; regla 17 de CLAUDE.md: mismo día). Post 483221526 · https://app.metricool.com/planner/calendar?blogId=8066507&openWithPostUuid=-6704524415849312936
+ID de YouTube: pendiente (sale cuando Metricool publique).
+Video relacionado: Super Mario Bros. 3 nunca pasó de verdad 🎭 (https://www.youtube.com/watch?v=1usI0dUppgc)
