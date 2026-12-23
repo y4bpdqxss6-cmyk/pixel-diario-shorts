@@ -7090,3 +7090,298 @@ _ESC_PAL.update(ciudad_dia=("2C7BE0", "BFE6FF", "FFFBE0", "8FB0D8", "6E8FC0", "4
                 mirador_dia=("2A78DE", "CBEAFF", "FFFBE0", "9CB6DA", "7E98C4", "52688E", "6A6E80", "DDE3EE"))
 _es_ciudad_dia = lambda F, c, g, t, x, piso, rep, loma, p: _es_ciudad(F, c, g, t, x, piso, rep, loma, dict(p, dia=True))
 _es_mirador_dia = lambda F, c, g, t, x, piso, rep, loma, p: _es_mirador(F, c, g, t, x, piso, rep, loma, dict(p, dia=True))
+
+# ==================== 23 dic 2026 (director de arte) ====================
+# 1) CABALLO real en animal():  animal(F, x, y_suelo, "caballo", tam=700, t=t, camina=1)   (tam = largo de la nariz a la cola)
+#    Caballo café genérico visto de lado (mira a la izquierda; voltea=True a la derecha): cabeza grande con hocico claro y franja blanca,
+#    orejas, crin y cola oscuras que se mueven con el viento, cascos. Con camina=1 GALOPA: las 4 patas con el paso del galope (rodillas que
+#    se doblan), el cuerpo se inclina y la crin y la cola vuelan hacia atrás. Funciona en liso, pixel=N y RETRO (sprite).
+#    Es el animal real (para cualquier "caballo" o montura), nunca el de un juego.
+def _an_caballo(c, t, base, luz, osc, linea, panza, iris, cara, parp, mira, nada, fase):
+    crin, casco = hx("3A2418")[:3], hx("2E2A30")[:3]; hoc = _mezcla(base, (1, 0.9, 0.78), 0.5); bo = (luz, osc, linea); lw = 0.03
+    g = _PATAS[0]; ph = _PATAS[1] * 11.0 if g else 0.0; mov = math.sin(t * 2.4 + fase) * nada
+    sop = 1.0 if _SPRITE[0] else 0.0
+    c.save(); c.translate(0.1, 0.5); c.rotate(0.06 * g * math.sin(ph + 0.8)); c.translate(-0.1, -0.5)        # el cuerpo cabecea al galopar
+    def pata(hx_, hy_, fa, delante, cerca):
+        a1 = (0.5 * g * math.sin(ph + fa)) if g else 0.0
+        do = (max(0.0, math.sin(ph + fa + 1.2)) * 1.1 * g) if g else 0.0                                   # rodilla doblada cuando la pata va arriba
+        L1, L2 = 0.4, 0.36
+        kx, ky = hx_ - L1 * math.sin(a1), hy_ + L1 * math.cos(a1)
+        a2 = a1 + (do if delante else -do * 0.8)
+        fx, fy = kx - L2 * math.sin(a2), ky + L2 * math.cos(a2)
+        col = base if cerca else _mezcla(base, osc, 0.45)
+        _cr_pincel(c, lambda q: (q.move_to(kx, ky), q.line_to(fx, fy)), 0.12, col, *bo, lw)
+        _cr_pincel(c, lambda q: (q.move_to(hx_, hy_ - 0.1), q.line_to(kx, ky)), 0.21, col, *bo, lw)
+        c.save(); c.translate(fx, fy); c.rotate(-a2)
+        _an_rasgo(c, lambda q: rrect(q, -0.085, -0.02, 0.17, 0.1, 0.035), casco, (-0.085, -0.02, 0.085, 0.08), 0.022)
+        c.restore()
+    # patas de atrás del cuadro (más oscuras)
+    pata(-0.36, 0.2, 0.0, True, False); pata(0.42, 0.2, 3.4, False, False)
+    pata(-0.22, 0.22, 0.6, True, True); pata(0.54, 0.22, 4.0, False, True)        # las de enfrente también salen de debajo del cuerpo (sin costura)
+    # cola (pelo largo que flota; con viento al galopar)
+    sw = 0.05 * mov + 0.14 * g * math.sin(ph * 0.5 + 1.0)
+    cola = lambda q: (q.move_to(0.6, -0.1), q.curve_to(0.86, -0.22, 0.98 + 0.12 * g, -0.02 + sw - 0.2 * g, 1.02 + 0.08 * g, 0.42 + sw - 0.3 * g),
+                      q.curve_to(0.98, 0.58 - 0.3 * g, 0.86, 0.6 - 0.2 * g, 0.8, 0.44 - 0.1 * g), q.curve_to(0.8, 0.22, 0.72, 0.08, 0.58, 0.04), q.close_path())
+    _pieza(c, cola, crin, (0.56, -0.22, 1.08, 0.62), lw=lw, brillo=False)
+    if not sop:
+        for i in range(3): c.move_to(0.64, -0.06 + i * 0.04); c.curve_to(0.84, -0.12 + i * 0.05, 0.92 + 0.1 * g, 0.12 + sw + i * 0.04 - 0.2 * g, 0.9 + 0.06 * g, 0.42 + sw - 0.3 * g); c.set_source_rgba(*_mezcla(crin, (1, 0.8, 0.6), 0.25), 0.7); c.set_line_width(0.016); c.stroke()
+    # cuerpo y cuello (una sola silueta: primero el contorno de las dos partes, luego el relleno)
+    cuerpo = lambda q: (q.move_to(-0.5, 0.06), q.curve_to(-0.52, -0.2, -0.2, -0.26, 0.1, -0.22), q.curve_to(0.42, -0.2, 0.7, -0.2, 0.7, 0.08),
+                        q.curve_to(0.7, 0.34, 0.5, 0.42, 0.1, 0.42), q.curve_to(-0.28, 0.44, -0.48, 0.34, -0.5, 0.06), q.close_path())
+    cuello = lambda q: (q.move_to(-0.48, 0.1), q.curve_to(-0.62, -0.12, -0.68, -0.34, -0.66, -0.54), q.line_to(-0.4, -0.64),
+                        q.curve_to(-0.3, -0.42, -0.18, -0.26, 0.06, -0.18), q.close_path())
+    for p_ in (cuerpo, cuello): c.new_path(); p_(c); c.set_source_rgba(*linea, 1); c.set_line_width(lw * 2); c.stroke()
+    _pieza(c, cuerpo, base, (-0.5, -0.26, 0.7, 0.44), lw=lw, contorno=False, brillo=False)
+    _pieza(c, cuello, base, (-0.66, -0.76, 0.06, 0.1), lw=lw, contorno=False, brillo=False)
+    _an_panza(c, cuerpo, _mezcla(base, hoc, 0.5), (0.08, 0.46, 0.5, 0.16))
+    c.save(); c.new_path(); cuerpo(c); c.clip(); c.arc(-0.3, 0.06, 0.2, 0, 6.3); c.set_source_rgba(*_mezcla(base, osc, 0.3), 0.35); c.fill(); c.restore()   # hombro
+    # crin: mechones sobre el cuello que ondean (vuelan hacia atrás al galopar)
+    for i in range(6):
+        u = i / 5; bx, by = lerp(-0.5, -0.04, u), lerp(-0.68, -0.22, u)
+        L = 0.2 + 0.05 * math.sin(i * 1.7); an = 0.9 + 0.35 * g + 0.12 * math.sin(t * 3 + i * 0.9 + ph * 0.5 * g)
+        ex, ey = bx + L * math.cos(an - 0.5), by + L * math.sin(an - 0.5) * 0.6 - 0.02
+        _an_rasgo(c, lambda q, bx=bx, by=by, ex=ex, ey=ey: (q.move_to(bx - 0.08, by - 0.02), q.curve_to(bx, by - 0.16, ex - 0.04, ey - 0.12, ex + 0.06, ey), q.curve_to(ex - 0.06, ey + 0.02, bx + 0.06, by + 0.08, bx + 0.08, by + 0.12), q.close_path()), crin, (bx - 0.08, by - 0.16, ex + 0.06, by + 0.12), 0.022)
+    c.save(); c.translate(-0.02, 0.12)                                                         # cabeza (más abajo: cuello corto)
+    # orejas (detrás de la cabeza)
+    for dx, rot in ((-0.5, -0.25), (-0.42, 0.05)):
+        c.save(); c.translate(dx, -0.92); c.rotate(rot + 0.08 * math.sin(t * 1.7 + dx * 9))
+        _an_rasgo(c, lambda q: (q.move_to(-0.06, 0.06), q.curve_to(-0.08, -0.08, -0.02, -0.16, 0.02, -0.2), q.curve_to(0.08, -0.1, 0.08, 0.0, 0.06, 0.07), q.close_path()), base, (-0.08, -0.2, 0.08, 0.07), 0.024)
+        _elipse(0.005, -0.04, 0.025, 0.08)(c); c.set_source_rgba(*_mezcla(base, osc, 0.55), 1); c.fill(); c.restore()
+    # cabeza: cráneo + hocico largo (una silueta)
+    cr_ = _elipse(-0.56, -0.78, 0.22, 0.19)
+    ho_ = lambda q: (q.save(), q.translate(-0.8, -0.6), q.rotate(-0.55), _elipse(0, 0, 0.2, 0.15)(q), q.restore())
+    for p_ in (cr_, ho_): c.new_path(); p_(c); c.set_source_rgba(*linea, 1); c.set_line_width(lw * 2); c.stroke()
+    _pieza(c, cr_, base, (-0.78, -0.97, -0.34, -0.59), lw=lw, contorno=False, brillo=not sop)
+    _pieza(c, ho_, hoc, (-1.0, -0.76, -0.62, -0.44), lw=lw, contorno=False, brillo=False)
+    c.save(); c.new_path(); cr_(c); ho_(c); c.clip()                                              # franja blanca de la frente al hocico
+    c.move_to(-0.6, -0.95); c.curve_to(-0.66, -0.82, -0.76, -0.7, -0.86, -0.62); c.set_source_rgba(1, 0.98, 0.94, 1); c.set_line_width(0.06); c.set_line_cap(cairo.LINE_CAP_ROUND); c.stroke(); c.restore()
+    _an_rasgo(c, lambda q: (q.move_to(-0.56, -0.98), q.curve_to(-0.7, -0.96, -0.78, -0.88, -0.76, -0.8), q.curve_to(-0.66, -0.86, -0.6, -0.86, -0.5, -0.9), q.close_path()), crin, (-0.78, -0.98, -0.5, -0.8), 0.02)   # copete
+    _elipse(-0.93, -0.6, 0.035, 0.025)(c); c.set_source_rgba(*_mezcla(hoc, linea, 0.7), 1); c.fill()   # fosa nasal
+    c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_source_rgba(*linea, 1); c.set_line_width(0.026)
+    if cara == "sorpresa": _elipse(-0.84, -0.5, 0.04, 0.035)(c); c.fill()
+    elif cara in ("feliz", "contento"): c.move_to(-0.94, -0.5); c.curve_to(-0.88, -0.45, -0.8, -0.45, -0.74, -0.5); c.stroke()
+    else: c.move_to(-0.92, -0.49); c.line_to(-0.76, -0.5); c.stroke()
+    if cara in ("feliz", "contento") and not sop: _elipse(-0.66, -0.66, 0.05, 0.03)(c); c.set_source_rgba(1, 0.5, 0.5, 0.35); c.fill()
+    c.save(); c.translate(-0.6, -0.8); _cr_ojo(c, 0, 0, 0.085, mira, parp, iris, cara if cara in ("contento", "concentrado", "mareado") else "neutral", -1); c.restore()
+    c.restore(); c.restore()
+_AN_NUEVOS.update(caballo=_an_caballo); ANIMAL_COLORES.update(caballo=hx("A0632E"))
+_AN_PALETA.update(caballo=("3A2418", "2E2A30", "F6E7D2", "FFFAF0", "6B3D1C"))
+
+# 2) MONTAR un animal:  monta(F, x, y_suelo, tam=700, montura="caballo", jinete="plomero", t=t, lt=lt, camina=1, k=..., gesto="maneja")
+#    La persona va sentada en el lomo con silla de montar, una pierna colgando con el pie en el estribo y riendas en las manos.
+#    Sube y baja con el paso del animal (con camina=1 el caballo galopa y el jinete rebota un poco después). Sirve con cualquier
+#    animal visto de lado: "caballo", "lagartija", "cocodrilo", "iguana", "lobo", "pato"... (el lomo se busca solo).
+#    jinete = oficio de persona() (o una función f(F, x, y_pie, tam) para otra cosa; entonces pasa pantalon="azul").
+#    gesto = el de persona() ("quieto" lleva riendas; "festeja", "sorpresa", "apunta"...). jinete_kw = dict(...) se pasa a persona() (cara, col, pelo, piel...). silla=False para montar a pelo. voltea=True mira a la derecha.
+_LOMO = {}
+def _lomo(tipo, tam, voltea, col):
+    """(dx, dy) del punto más alto del lomo respecto al pie del animal, medido dibujándolo aparte una vez"""
+    clave = (tipo, round(tam), bool(voltea))
+    if clave not in _LOMO:
+        F0 = Fr(); a0 = _SPRITE[0]; r0 = RETRO["on"]; RETRO["on"] = False; s0 = _SIN_SOMBRA[0]; _SIN_SOMBRA[0] = True
+        try: animal(F0, W / 2, H - 100, tipo, tam, col=col, t=0.0, voltea=voltea, nada=0.0)
+        finally: RETRO["on"] = r0; _SIN_SOMBRA[0] = s0
+        F0.surf.flush(); d = np.ndarray((H, W, 4), np.uint8, F0.surf.get_data())[:, :, 3]
+        dx = {"caballo": 0.06, "lagartija": 0.02, "iguana": 0.0, "cocodrilo": 0.02, "lobo": 0.0}.get(tipo, 0.0) * tam * (-1 if voltea else 1)
+        col_ = d[:, int(W / 2 + dx)]; ys = np.nonzero(col_ > 140)[0]
+        top = (ys[0] if len(ys) else H - 100 - tam * 0.5)
+        _LOMO[clave] = (dx, top - (H - 100))
+    return _LOMO[clave]
+
+def monta(F, x, y, tam=700, montura="caballo", jinete="plomero", t=0.0, lt=None, k=1.0, a=1.0, camina=0.0, col=None, cara="feliz",
+          voltea=False, gesto="quieto", jinete_tam=None, jinete_kw=None, silla=True, pantalon=None, riendas=True, cara_jinete=None):
+    if k <= 0.01 or a <= 0.01: return
+    if lt is None: lt = t
+    d = -1 if voltea else 1                                                 # el animal mira a la izquierda (d=1) o a la derecha (d=-1)
+    tp = (jinete_tam or tam * (0.62 if montura == "caballo" else 0.7)) * k
+    dx, dy = _lomo(montura, tam, voltea, col)
+    bob = 0.035 * tam * camina * abs(math.sin(t * 10)) * k
+    bob2 = 0.035 * tam * camina * abs(math.sin((t - 0.05) * 10)) * k        # el jinete rebota un poquito después
+    animal(F, x, y, montura, tam * k, col=col, cara=cara, t=t, voltea=voltea, camina=camina, a=a)
+    sx, sy = x + dx * k, y + dy * k - bob + 0.02 * tp                       # asiento: en el lomo
+    pie = sy + 0.21 * tp - (bob2 - bob)
+    kw = dict(jinete_kw or {}); kw.setdefault("prop", False); o = OFICIOS.get(jinete if isinstance(jinete, str) else "civil", OFICIOS["civil"])
+    pant = _ob_col(pantalon) if pantalon is not None else (_ob_col(kw["col"]) if "col" in kw and jinete == "civil" else o.get("ropa2", o["ropa"])[:3])
+    cu = hx("6B3A1E")[:3]; cu2 = _mezcla(cu, (1, 0.8, 0.5), 0.3)
+    c = F.c; lw = max(4.0, tp * 0.012)
+    if silla:                                                               # manta y parte de atrás de la silla
+        c.save(); c.translate(sx, sy); c.scale(d, 1)
+        _pieza(c, lambda q: rrect(q, -0.24 * tp, -0.02 * tp, 0.48 * tp, 0.17 * tp, 0.04 * tp), hx("C0392B")[:3], (-0.24 * tp, 0, 0.24 * tp, 0.17 * tp), lw=lw, brillo=False)
+        for i in range(2): c.move_to(-0.21 * tp, (0.03 + 0.1 * i) * tp); c.line_to(0.21 * tp, (0.03 + 0.1 * i) * tp); c.set_source_rgba(1, 0.85, 0.4, 0.8); c.set_line_width(lw * 0.6); c.set_dash([lw * 1.4, lw]); c.stroke(); c.set_dash([])
+        _pieza(c, lambda q: (q.move_to(0.06 * tp, 0.0), q.curve_to(0.1 * tp, -0.12 * tp, 0.2 * tp, -0.14 * tp, 0.22 * tp, -0.06 * tp), q.line_to(0.2 * tp, 0.04 * tp), q.close_path()), cu, (0.06 * tp, -0.14 * tp, 0.22 * tp, 0.04 * tp), lw=lw, brillo=False)
+        c.restore()
+    F.save()
+    for q in F.both(): q.rectangle(-2000, -2000, W + 4000, sy + 0.03 * tp + 2000); q.clip()      # del asiento para arriba (las piernas las tapa el lomo)
+    if callable(jinete): jinete(F, sx, pie, tp)
+    else: persona(F, jinete, sx, pie, tp, t=t, lt=lt, gesto=gesto, cara=cara_jinete or kw.pop("cara", "feliz"), **kw)
+    F.restore()
+    c.save(); c.translate(sx, sy); c.scale(d, 1)
+    mov = 0.04 * camina * math.sin(t * 10 + 0.6)
+    pierna = lambda q: (q.move_to(-0.02 * tp, 0.0), q.curve_to(-0.1 * tp, 0.1 * tp, -0.08 * tp, 0.2 * tp, (-0.1 + mov) * tp, 0.3 * tp))
+    if silla:                                                               # correa y estribo
+        c.move_to(0.0, 0.04 * tp); c.line_to((-0.08 + mov) * tp, 0.3 * tp); c.set_source_rgba(*_mezcla(cu, (0, 0, 0), 0.4), 1); c.set_line_width(lw * 1.2); c.stroke()
+    _cr_pincel(c, pierna, 0.1 * tp, pant, *_ob_tonos(pant), lw)
+    _an_rasgo(c, lambda q: rrect(q, (-0.19 + mov) * tp, 0.27 * tp, 0.17 * tp, 0.08 * tp, 0.035 * tp), hx("3A2A2A")[:3], ((-0.19 + mov) * tp, 0.27 * tp, (-0.02 + mov) * tp, 0.35 * tp), lw * 0.8)   # zapato
+    if silla:
+        c.arc((-0.08 + mov) * tp, 0.33 * tp, 0.05 * tp, 0.2, 2.9); c.set_source_rgba(0.75, 0.75, 0.8, 1); c.set_line_width(lw * 1.3); c.stroke()
+        _pieza(c, lambda q: (q.move_to(-0.18 * tp, -0.01 * tp), q.curve_to(-0.2 * tp, -0.1 * tp, -0.14 * tp, -0.12 * tp, -0.12 * tp, -0.04 * tp), q.line_to(0.12 * tp, 0.0),
+                             q.curve_to(0.14 * tp, 0.06 * tp, 0.1 * tp, 0.1 * tp, 0.0, 0.1 * tp), q.curve_to(-0.1 * tp, 0.1 * tp, -0.16 * tp, 0.06 * tp, -0.18 * tp, -0.01 * tp), q.close_path()), cu2, (-0.2 * tp, -0.12 * tp, 0.14 * tp, 0.1 * tp), lw=lw, brillo=False)
+    c.restore()
+    if riendas and montura == "caballo" and gesto in ("quieto", "maneja"):  # riendas de las manos a la boca del caballo
+        bx = x - d * 0.46 * tam * k; by = y - 0.69 * tam * k - bob
+        hx_, hy_ = sx - d * 0.1 * tp, sy - 0.1 * tp - (bob2 - bob)
+        c.move_to(hx_, hy_); c.curve_to(lerp(hx_, bx, 0.4), max(hy_, by) + 0.06 * tp, lerp(hx_, bx, 0.7), by + 0.05 * tp, bx, by)
+        c.set_source_rgba(*_mezcla(cu, (0, 0, 0), 0.3), a); c.set_line_width(lw * 0.9); c.set_line_cap(cairo.LINE_CAP_ROUND); c.stroke()
+globals()["monta"] = _con_pop(monta)
+
+# 3) HOJA DE CUADERNO con DIBUJO A LÁPIZ (para "iba a ser otra cosa", "nació en un cuaderno", bocetos y primeras ideas):
+#    cuaderno(F, x, y_centro, tam=760, t=t, k=..., dibujo=lambda F: animal(F, 540, 1100, "caballo", 500, t=t), p=0→1, color=0→1)
+#    · hoja de cuaderno de espiral, con renglones azules, margen rojo, esquina doblada, sombra y un poco girada (rot=-0.05)
+#    · lo que dibuje `dibujo` (cualquier función del motor, en coordenadas de la pantalla) sale como BOCETO A LÁPIZ: contornos de grafito,
+#      sombreado con rayitas y textura de papel. p = cuánto lleva dibujado (0→1: se va dibujando de arriba-izquierda a abajo-derecha con
+#      un lápiz que se mueve en la punta); color = 0 → solo lápiz, 1 → el dibujo a color (para "el dibujo cobra vida").
+#    · cinta=True: dos tiras de cinta como si estuviera pegada en la pared. lapiz=False quita el lápiz.
+_GRANO = [None]
+def _grano():
+    if _GRANO[0] is None: _GRANO[0] = np.random.default_rng(23).random((H, W)).astype(np.float32)
+    return _GRANO[0]
+def _boceto_img(d, p, color, caja, col_lapiz=(58, 60, 78)):
+    """d = BGRA premultiplicado del dibujo → BGRA premultiplicado del boceto (y la mezcla hacia el color)"""
+    al = d[:, :, 3].astype(np.float32) / 255
+    rgb = d[:, :, :3].astype(np.float32) + (1 - al[:, :, None]) * 255               # sobre papel blanco
+    G = rgb[:, :, 0] * 0.11 + rgb[:, :, 1] * 0.59 + rgb[:, :, 2] * 0.30
+    gx = np.abs(np.roll(G, 1, 1) - np.roll(G, -1, 1)); gy = np.abs(np.roll(G, 1, 0) - np.roll(G, -1, 0))
+    borde = np.clip((gx + gy - 28) / 90, 0, 1)
+    tono = np.clip((235 - G) / 200, 0, 1)
+    yy, xx = np.mgrid[0:H, 0:W]
+    r1 = ((xx + yy) % 9 < 2).astype(np.float32); r2 = ((xx - yy) % 9 < 2).astype(np.float32)   # rayitas de sombreado (una o dos direcciones)
+    rayas = r1 * (tono > 0.3) + r2 * (tono > 0.62)
+    D = np.maximum.reduce([borde * 0.95, np.clip(rayas, 0, 1) * tono * 0.75, tono * 0.12, (G < 75) * 0.9])
+    D = D * (0.72 + 0.28 * _grano()) * (al > 0.02)
+    x0, y0, x1, y1 = caja                                                             # avance del lápiz: en diagonal por la caja del dibujo
+    v = ((xx - x0) / max(1, x1 - x0) * 0.45 + (yy - y0) / max(1, y1 - y0) * 0.55)
+    vis = np.clip((p * 1.12 - v) / 0.12, 0, 1); D = D * vis
+    out = np.zeros_like(d, dtype=np.float32)
+    for i, cc in enumerate((col_lapiz[2], col_lapiz[1], col_lapiz[0])): out[:, :, i] = cc * D
+    out[:, :, 3] = D * 255
+    if color > 0.001:
+        e = eio(color); out = out * (1 - e) + d.astype(np.float32) * e
+    return np.clip(out, 0, 255).astype(np.uint8)
+
+def lapiz(F, x, y, tam=260, ang=-0.7, t=0.0, a=1.0, col="oro"):
+    """lápiz genérico (amarillo, goma rosa, punta de grafito); (x, y) = la punta"""
+    c = F.c; s = tam; b = _ob_col(col)
+    c.save(); c.translate(x, y); c.rotate(ang); c.push_group()
+    _pieza(c, lambda q: (q.move_to(0, 0), q.line_to(0.16 * s, -0.045 * s), q.line_to(0.16 * s, 0.045 * s), q.close_path()), hx("F2D2A0")[:3], (0, -0.045 * s, 0.16 * s, 0.045 * s), lw=2.5, brillo=False)
+    c.move_to(0, 0); c.line_to(0.05 * s, -0.014 * s); c.line_to(0.05 * s, 0.014 * s); c.close_path(); c.set_source_rgba(0.2, 0.2, 0.25, 1); c.fill()
+    _pieza(c, lambda q: q.rectangle(0.16 * s, -0.05 * s, 0.68 * s, 0.1 * s), b, (0.16 * s, -0.05 * s, 0.84 * s, 0.05 * s), lw=2.5, brillo=False)
+    c.rectangle(0.16 * s, -0.012 * s, 0.68 * s, 0.024 * s); c.set_source_rgba(1, 1, 1, 0.25); c.fill()
+    _pieza(c, lambda q: q.rectangle(0.84 * s, -0.052 * s, 0.06 * s, 0.104 * s), hx("C0C6D4")[:3], (0.84 * s, -0.052 * s, 0.9 * s, 0.052 * s), lw=2.5, brillo=False)
+    _pieza(c, lambda q: rrect(q, 0.9 * s, -0.05 * s, 0.1 * s, 0.1 * s, 0.025 * s), hx("F59AB0")[:3], (0.9 * s, -0.05 * s, s, 0.05 * s), lw=2.5, brillo=False)
+    c.pop_group_to_source(); c.paint_with_alpha(a); c.restore()
+
+def cuaderno(F, x, y, tam=760, t=0.0, k=1.0, a=1.0, dibujo=None, p=1.0, color=0.0, rot=-0.05, lapiz_=True, cinta=False, renglones=True):
+    if k <= 0.01 or a <= 0.01: return
+    w, h = tam, tam * 1.25; c = F.c
+    sx_, sy_, r_ = _entrada(k)
+    c.save(); c.translate(x, y); c.rotate(rot + r_); c.scale(sx_, sy_)
+    m_hoja = c.get_matrix()
+    c.save(); c.translate(18, 26); rrect(c, -w / 2, -h / 2, w, h, 10); c.set_source_rgba(0.02, 0, 0.06, 0.35 * a); c.fill(); c.restore()   # sombra
+    hoja = lambda q: (q.move_to(-w / 2 + 10, -h / 2), q.line_to(w / 2 - 10, -h / 2), q.arc(w / 2 - 10, -h / 2 + 10, 10, -math.pi / 2, 0), q.line_to(w / 2, h / 2 - 70),
+                      q.line_to(w / 2 - 70, h / 2), q.line_to(-w / 2 + 10, h / 2), q.arc(-w / 2 + 10, h / 2 - 10, 10, math.pi / 2, math.pi), q.line_to(-w / 2, -h / 2 + 10),
+                      q.arc(-w / 2 + 10, -h / 2 + 10, 10, math.pi, 1.5 * math.pi), q.close_path())
+    c.new_path(); hoja(c); c.set_source(lgrad(-w / 2, -h / 2, w / 2, h / 2, [(0, (1, 0.995, 0.97, a)), (1, (0.93, 0.92, 0.88, a))])); c.fill_preserve()
+    c.set_source_rgba(0.55, 0.52, 0.5, a); c.set_line_width(3); c.stroke()
+    c.save(); c.new_path(); hoja(c); c.clip()
+    if renglones:
+        for i in range(1, int(h / (0.055 * tam))):
+            yy = -h / 2 + 0.07 * tam + i * 0.055 * tam; c.move_to(-w / 2, yy); c.line_to(w / 2, yy); c.set_source_rgba(0.45, 0.65, 0.95, 0.55 * a); c.set_line_width(2.2); c.stroke()
+        c.move_to(-w / 2 + 0.14 * tam, -h / 2); c.line_to(-w / 2 + 0.14 * tam, h / 2); c.set_source_rgba(0.95, 0.4, 0.45, 0.75 * a); c.set_line_width(3); c.stroke()
+    c.restore()
+    c.move_to(w / 2, h / 2 - 70); c.line_to(w / 2 - 62, h / 2 - 62); c.line_to(w / 2 - 70, h / 2); c.close_path(); c.set_source_rgba(0.86, 0.84, 0.8, a); c.fill_preserve(); c.set_source_rgba(0.55, 0.52, 0.5, a); c.set_line_width(2.5); c.stroke()   # esquina doblada
+    n = int(w / 46)
+    for i in range(n):                                                                    # espiral de alambre
+        xx = -w / 2 + (i + 0.5) * w / n
+        c.arc(xx, -h / 2 + 24, 9, 0, 6.3); c.set_source_rgba(0.25, 0.22, 0.3, a); c.fill()
+        c.move_to(xx - 6, -h / 2 + 26); c.curve_to(xx - 10, -h / 2 - 12, xx + 10, -h / 2 - 22, xx + 7, -h / 2 + 18); c.set_source_rgba(0.55, 0.58, 0.66, a); c.set_line_width(6); c.set_line_cap(cairo.LINE_CAP_ROUND); c.stroke()
+        c.move_to(xx - 5, -h / 2 + 20); c.curve_to(xx - 7, -h / 2 - 8, xx + 3, -h / 2 - 16, xx + 4, -h / 2 + 10); c.set_source_rgba(0.9, 0.92, 0.98, 0.7 * a); c.set_line_width(2); c.stroke()
+    if cinta:
+        for sd in (-1, 1):
+            c.save(); c.translate(sd * w * 0.36, -h / 2 + 4); c.rotate(sd * 0.5); rrect(c, -70, -22, 140, 44, 3); c.set_source_rgba(1, 0.95, 0.75, 0.62 * a); c.fill(); c.restore()
+    c.restore()
+    if dibujo is not None and p > 0.001:
+        F2 = Fr(); m = c.get_matrix()
+        for q in F2.both(): q.set_matrix(c.get_matrix()); q.translate(x, y); q.rotate(rot); q.translate(-x, -y)
+        s0 = _SIN_SOMBRA[0]; _SIN_SOMBRA[0] = True
+        try: dibujo(F2)
+        finally: _SIN_SOMBRA[0] = s0
+        F2.surf.flush(); d = np.ndarray((H, W, 4), np.uint8, F2.surf.get_data())
+        ys, xs = np.nonzero(d[::8, ::8, 3] > 20)
+        caja = (xs.min() * 8, ys.min() * 8, xs.max() * 8 + 8, ys.max() * 8 + 8) if len(xs) else (0, 0, W, H)
+        out = _boceto_img(d, min(1.0, p), color, caja)
+        sb = cairo.ImageSurface.create_for_data(memoryview(np.ascontiguousarray(out)), cairo.FORMAT_ARGB32, W, H)
+        c.save(); c.identity_matrix(); c.rectangle(0, 0, W, H); c.set_source_surface(sb, 0, 0); c.paint_with_alpha(a * min(1, k)); c.restore()
+        if color > 0.3:                                                               # al cobrar color, el dibujo también brilla (resplandor neón)
+            F.g.save(); F.g.identity_matrix(); F.g.set_source_surface(sb, 0, 0); F.g.paint_with_alpha(0.25 * (color - 0.3)); F.g.restore()
+        if lapiz_ and p < 1.0 and color < 0.05:                                       # el lápiz en la punta de lo que se está dibujando
+            x0, y0, x1, y1 = caja; u = min(1.0, p * 1.12)
+            px = lerp(x0, x1, min(1, u * 1.1)) + 0.25 * (x1 - x0) * math.sin(t * 9); py = lerp(y0, y1, u) + 0.12 * (y1 - y0) * math.sin(t * 6.3 + 1)
+            lapiz(F, px, py, 300, ang=-0.75 + 0.08 * math.sin(t * 9), t=t, a=a)
+globals()["cuaderno"] = _con_pop(cuaderno)
+
+# 4) HUMO y SOMBRA DE OTRA FORMA
+#    humo(F, x, y, t, fuerza=1.0, col="gris", ancho=1.0, calor=0.0)   bocanadas de humo con volumen que suben, crecen y se deshacen
+#       desde (x, y) (máquina que se calienta, consola que no aguanta, motor, chimenea). calor 0→1 = resplandor rojo y ondas de calor.
+#    sombra_de(F, dibujo, x, y_suelo, a=0.7, largo=0.45, sesgo=-0.6)   la SOMBRA EN EL PISO de lo que dibuje `dibujo` (cualquier función):
+#       úsala con otra figura para "la sombra tiene otra forma" (adivina quién es), o para asentar algo que flota.
+#    Sonidos nuevos para sfx(): ("galope", t, vol) cascos de caballo (1.2 s) y ("vapor", t, vol) siseo de vapor (1 s).
+def humo(F, x, y, t, fuerza=1.0, col="gris", ancho=1.0, calor=0.0, a=1.0, n=7):
+    if fuerza <= 0.01 or a <= 0.01: return
+    c = F.c; b = hx("D9DCE6")[:3] if col == "gris" else (hx("3A3644")[:3] if col == "negro" else _ob_col(col)); luz, osc, linea = _ob_tonos(b)
+    if calor > 0.01:
+        for q, al in ((c, 0.3), (F.g, 0.5)): q.set_source(rgrad(x, y, 5, 160 * ancho, [(0, (1, 0.35, 0.15, al * calor * a)), (1, (1, 0.3, 0.1, 0))])); q.arc(x, y, 160 * ancho, 0, 6.3); q.fill()
+        for i in range(3):                                                                # ondas de calor
+            yy = y - 40 - i * 46 - (t * 90) % 46; c.move_to(x - 60 * ancho, yy)
+            for j in range(13): c.line_to(x - 60 * ancho + j * 10 * ancho, yy + 7 * math.sin(j * 1.3 + t * 9 + i))
+            c.set_source_rgba(1, 0.6, 0.4, 0.45 * calor * a); c.set_line_width(4); c.stroke()
+    per = 1.6
+    for i in range(n):
+        u = ((t / per) + i / n) % 1.0                                                       # vida de cada bocanada 0→1
+        if u * per < 0.02: continue
+        r = (34 + 120 * u) * ancho * (0.6 + 0.4 * fuerza); yy = y - (40 + 460 * u) * (0.5 + 0.5 * fuerza)
+        xx = x + (40 * math.sin(i * 2.3 + t * 1.1) * u + 60 * u * u * math.sin(i * 1.7)) * ancho
+        al = a * min(1, u * 6) * (1 - u) ** 1.3 * min(1, fuerza)
+        c.save(); c.translate(xx, yy); c.push_group()
+        bolas = [(0, 0, 1.0), (-0.55, 0.15, 0.62), (0.55, 0.12, 0.66), (0.1, -0.45, 0.6)]
+        for bx, by, br in bolas: c.arc(bx * r, by * r, br * r + 4, 0, 6.3); c.set_source_rgba(*linea, 0.5); c.fill()
+        for bx, by, br in bolas:
+            c.arc(bx * r, by * r, br * r, 0, 6.3); c.set_source(rgrad(bx * r - br * r * 0.35, by * r - br * r * 0.4, br * r * 0.1, br * r * 1.1, [(0, (*_mezcla(luz, (1, 1, 1), 0.4), 1)), (0.6, (*b, 1)), (1, (*osc, 1))])); c.fill()
+        c.pop_group_to_source(); c.paint_with_alpha(al); c.restore()
+
+def sombra_de(F, dibujo, x, y, a=0.7, largo=0.45, sesgo=-0.6, col=(0.03, 0.0, 0.08)):
+    if a <= 0.01: return
+    F2 = Fr()
+    for q in F2.both(): q.set_matrix(F.c.get_matrix())
+    s0 = _SIN_SOMBRA[0]; _SIN_SOMBRA[0] = True
+    try: dibujo(F2)
+    finally: _SIN_SOMBRA[0] = s0
+    F2.surf.flush(); d = np.ndarray((H, W, 4), np.uint8, F2.surf.get_data())
+    m = np.zeros_like(d); al = (d[:, :, 3].astype(np.float32) * a)
+    for i, v in enumerate((col[2], col[1], col[0])): m[:, :, i] = (v * al).astype(np.uint8)
+    m[:, :, 3] = al.astype(np.uint8)
+    sb = cairo.ImageSurface.create_for_data(memoryview(np.ascontiguousarray(m)), cairo.FORMAT_ARGB32, W, H)
+    c = F.c; c.save(); c.identity_matrix(); dx, dy = c.user_to_device(x, y) if False else F.c.get_matrix().transform_point(x, y)
+    c.translate(dx, dy); c.transform(cairo.Matrix(1, 0, sesgo * largo, -largo, 0, 0)); c.translate(-dx, -dy)
+    pat = cairo.SurfacePattern(sb); c.set_source(pat); c.paint(); c.restore()
+
+def _galope():
+    L = int(1.2 * SR); out = np.zeros(L); tt = np.arange(int(0.07 * SR)) / SR
+    for j, st in enumerate((0.0, 0.09, 0.17, 0.4, 0.49, 0.57, 0.8, 0.89, 0.97)):
+        f0 = (520, 430, 610)[j % 3]; k_ = np.sin(2 * np.pi * f0 * tt) * np.exp(-tt * 60) + 0.5 * _rng.standard_normal(len(tt)) * np.exp(-tt * 90)
+        i0 = int(st * SR); out[i0:i0 + len(tt)] += k_ * (0.9 if j % 3 == 0 else 0.7)
+    return out * 0.8
+def _vapor():
+    L = int(1.0 * SR); tt = np.arange(L) / SR; n = _rng.standard_normal(L)
+    hp = n - np.concatenate([[0], n[:-1]]) * 0.97                                             # ruido agudo (siseo)
+    return hp * 0.35 * np.minimum(1, tt / 0.05) * np.exp(-np.maximum(0, tt - 0.6) * 8)
+SFX.update(galope=_galope, vapor=_vapor)

@@ -149,6 +149,13 @@ Referencia actual (Tetris espacio, 12-05, motor de hoy): degradados, brillos y m
 - **El guion de esta noche (Duck Hunt, cola)** es casi todo en 3D, pero el gancho en 2D (s 0-1.2) pide "un pato real en píxeles, grande, volando": el motor solo tenía `pajaro` (pájaro amarillo de frente, sentado) y no sabía dibujar un pato que vuela, ni la sala con tele y sillón que el guion describe para el respaldo 2D. Y la regla 22 (público de 25-44 años, recuerdos de infancia) va a pedir esa sala seguido.
 - De otros canales no puedo ver los videos cuadro por cuadro; la búsqueda de hoy (vuelo de aves y salas de los 90) solo dio títulos (ver Fuentes).
 
+## Evidencia 2026-12-23
+
+- METRICAS-POR-VIDEO.md (22 dic, datos al 20): por % visto, los 3 mejores con .mp4 siguen siendo Space Invaders 128 %, Tetris bolsa 112 % y fantasmas 84 % (BioShock 109 % entró al top pero no tiene .mp4 en `shorts/`); los 3 peores con .mp4, Zelda nombre 35 %, Doom traición 43 % y Tetris creador 43 % (el "bug con alas", 39 %, tampoco tiene .mp4). Como son los mismos de ayer, hoy saqué solo los cuadros del **tramo donde más gente se va (s 4-8)**, que METRICAS-POR-VIDEO.md marca en los cuatro: Space Invaders, Doom (11-17), Zelda nombre y Doom traición, en los s 0, 5 y 7.
+- **En el tramo de la caída (s 5-7):** Space Invaders (se va 16 %) tiene un "55" gigante y la fila de marcianos de orilla a orilla. Zelda nombre (se va 55 %) y Doom traición (48 %) muestran dos o tres renglones de texto, un ícono chico (una consola de ~20 % del ancho, "1993" con una mira diminuta) y el resto del cuadro vacío. Doom traición además tiene 1 solo cambio de imagen y un hueco de 32 s (METRICAS). Confirma las reglas 1 y 2 de la guía: en los segundos 3-8 tiene que haber una figura grande que cambie.
+- **El guion de esta noche (cola: "Mario 3 iba a dejarte montar un CABALLO")** pide en el cuadro 0 un plomero **montado en un caballo que galopa**, la sombra del caballo con forma de dinosaurio, una **hoja de cuaderno con el dibujo a lápiz** de la idea, una consola que **echa humo** y el plomero subiéndose a la lagartija. El motor no tenía caballo, ni forma de montar a nadie, ni hoja de cuaderno con boceto, ni humo, ni sombra de otra forma: el guion decía que mientras tanto el caballo se hiciera "a mano". De ahí las 4 mejoras de hoy.
+- De otros canales no puedo ver los videos cuadro por cuadro; la búsqueda de hoy no la repetí (las fuentes de técnica que uso siguen abajo). El boceto a lápiz copia una técnica muy común en explainers (el dibujo "que se va dibujando" y luego toma color), no el diseño de nadie.
+
 ## Qué sirve
 
 1. **Un objeto protagonista grande** (40-80 % del ancho) o un patrón que llene el ancho de borde a borde. (Space Invaders 128 %, Donkey Kong 74 % vs Zelda 35 %, Tetris creador 43 %.)
@@ -451,6 +458,25 @@ Referencia actual (Tetris espacio, 12-05, motor de hoy): degradados, brillos y m
 
 **Prueba de todo junto (22 dic):** GTA VI "ni sus creadores" (el Short más reciente) completo con el motor de ayer y el de hoy: **video y audio idénticos** (mismo MD5 en las dos pistas), 25,8 s, medidor PASA en los dos (12 cambios, hueco 4,2 s). O sea: los guiones viejos no cambian; lo nuevo se ve al usar las funciones nuevas. Demostración de 9,8 s (`ilustracion/2026-12-22/guion-prueba.py`) con los dos motores: mismo largo y mismo volumen (−17,1 dB, pico −1,5 dB); el audio cambia solo por los "pop" automáticos de los objetos nuevos al entrar. El ANTES hace lo que se podía ayer: pájaro amarillo de frente en vez de pato, oficina y tele a mano con la gente parada, ciudad y mirador de noche (`ciudad_dia` no existía y caía al bosque). Ojo: la demostración no pasa el medidor de ritmo en ninguno de los dos (0 → 1 cambios) porque no lleva letreros ni cortes; es un muestrario, no un Short. También revisado en `RETRO` (pato y sala salen como sprites limpios). Todo en `ilustracion/2026-12-22/` (resumen: `resumen.jpg`; video: `vista-previa.mp4`).
 
+### 2026-12-23 — caballo real que galopa (`animal("caballo")`) ✅ guardado
+- **Qué:** caballo café genérico visto de lado: cabeza grande con hocico claro y franja blanca, orejas, crin y cola oscuras que se mueven, cascos. Con `camina=1` **galopa**: las cuatro patas con el paso del galope (rodillas que se doblan), el cuerpo cabecea y la crin y la cola vuelan hacia atrás. Sale bien en liso, `pixel=` y RETRO (sprite).
+- **Por qué:** paso 2d: el gancho del Short de esta noche es "plomero a caballo"; antes lo más cercano era un perro caminando al lado.
+- **Intentos:** (1) la primera versión tenía cuello de jirafa y patas de muñeco articulado (las de enfrente se pegaban encima del cuerpo con costura): se acortó el cuello, se bajó la cabeza y las 4 patas salen de debajo del cuerpo.
+
+### 2026-12-23 — montar un animal (`monta()`) ✅ guardado
+- **Qué:** `monta(F, x, y_suelo, tam, montura="caballo", jinete="plomero", t=t, lt=lt, camina=1)`: la persona va sentada en el lomo con manta y silla de montar, una pierna colgando con el pie en el estribo y riendas a la boca del caballo; rebota con el galope un poquito después del animal. El lomo se mide solo, así que sirve con `lagartija`, `cocodrilo`, `iguana`, `lobo`… (en la prueba: plomero sobre la lagartija festejando).
+- **Por qué:** el guion de esta noche (s 0-7 y 29-33) y cualquier Short de monturas.
+
+### 2026-12-23 — hoja de cuaderno con dibujo a lápiz (`cuaderno()`, `lapiz()`) ✅ guardado
+- **Qué:** hoja de espiral con renglones azules, margen rojo, esquina doblada, sombra y un poco girada; lo que dibuje `dibujo=` (cualquier función del motor) sale como **boceto a lápiz** (contornos de grafito, sombreado con rayitas, textura de papel) que **se va dibujando** con un lápiz en la punta (`p=0→1`) y luego **cobra color** (`color=0→1`). `cinta=True` la pega en la pared.
+- **Por qué:** "iba a ser otra cosa" es la fórmula que más suscriptores da, y casi siempre empieza en un dibujo (hoy: "el dibujo del plomero a caballo"); antes se usaba `carpeta()` cerrada.
+
+### 2026-12-23 — humo, sombra de otra forma y 2 sonidos (`humo()`, `sombra_de()`, "galope", "vapor") ✅ guardado
+- **Qué:** `humo()` = bocanadas con volumen que suben, crecen y se deshacen, con resplandor rojo y ondas de calor (`calor=`). `sombra_de()` = la sombra en el piso de cualquier dibujo (para "su sombra tiene otra forma: ¿quién es?"). Sonidos generados por el motor: cascos de caballo y siseo de vapor.
+- **Por qué:** el guion de esta noche: la consola "tiembla y echa humo" (s 16-20) y la sombra con forma de dinosaurio (s 3-7).
+
+**Prueba de todo junto (23 dic):** GTA VI "nadie te ve" (el Short más reciente) completo con el motor de ayer y el de hoy: **video y audio idénticos** (mismo MD5 en las dos pistas), 31,3 s, medidor PASA en los dos. Los guiones viejos no cambian; lo nuevo se ve al usar las funciones nuevas. Demostración de 9,9 s en RETRO, como el Short de esta noche (`ilustracion/2026-12-23/guion-prueba.py`), con los dos motores: mismo largo; medidor PASA en los dos (ANTES 7 cambios y hueco de 3,3 s; DESPUÉS 9 cambios y hueco de 1,6 s); volumen medio −16,6 dB antes y −18,2 dB después (pico −1,5 y −1,3 dB): cambia por los sonidos nuevos de galope y vapor. El ANTES hace lo que se podía ayer: plomero parado junto a un perro (no había caballo), sin sombra, carpeta cerrada en vez de hoja con boceto, consola sin humo y la lagartija al lado del plomero en vez de montada. Gancho y subtítulos se leen igual; la mascota en su lugar. Todo en `ilustracion/2026-12-23/` (resumen: `resumen.jpg`; video: `vista-previa.mp4`, con el muestrario liso al final).
+
 ## Referencias que manda Dany
 
 ### 2026-12-05 · @CeseLabs, "por esto te acorralan los fantasmas de pacman" (~2 mil likes)
@@ -482,6 +508,8 @@ Enlace: https://youtube.com/shorts/Y0j5ivGCaBk · Captura: `shorts/ilustracion/r
 
 0b. **`AIRE` para lo dibujado a mano:** medir también figuras hechas en el guion y zooms con `F.cam` (Pikachu s 5).
 0c. **Semana de GTA VI, lo que falta:** cancha o estadio, mapa con íconos. (20 dic: tienda, gimnasio, pantano, aerobote, avioneta, moto de agua, pelícano e iguana; 21 dic: `playa_dia`, `autopista_dia` y `lluvia()`.) (22 dic: `ciudad_dia` y `mirador_dia`.) Falta que `lluvia()` moje el piso con reflejos.
+0g. **Monturas, segunda parte:** jinete visto de lado (hoy va de frente sobre un animal de lado; se ve bien pero no es perfecto), caballo y silla en el modo POLÍGONOS con caras, salto del caballo (obstáculo) y montar al dragón que vuela.
+0h. **`cuaderno()`, segunda parte:** borrador que borra parte del boceto, tachones ("NO") y hoja arrugada que se tira; y la mascota dibujando.
 0f. **Sala de los 90, segunda parte:** consola genérica con cartucho en el piso, cuarto de niño (litera, pósters sin letras) y versión de día de la sala; `tele()` con estática que se "prende" (línea que se abre).
 0e. **Complexión, segunda parte:** que `animal()` y `criatura()` también acepten `cuerpo` (animal gordo o flaco), sudor y vapor para el gimnasio, y que `persona(cuerpo=)` cambie con un pequeño "pop" automático cuando sube de golpe.
    **Más fondos de "explicación" que no sean rayos de color** (papel milimétrico, mesa vista de arriba; pizarrón hecho el 20 dic), para no repetir el sunburst.
