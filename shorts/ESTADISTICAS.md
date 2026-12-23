@@ -840,3 +840,22 @@ Más subs: Creeper iba a ser un cerdo (6; 97 % vista media), Pac-Man (3; 84 %), 
 **Experimento nuevo (E3, desde la cola del 25 dic): un clásico de maquinita, PC o PS1 de los 90** (Street Fighter II, Mortal Kombat, Doom, Resident Evil 1–2, Crash, Tekken, Winning Eleven, Space Invaders) en el Short que no es de GTA VI y, desde el 26 dic, en uno de los dos de cada día. Por qué: likes en 0.85 por 100 y bajando; nuestros 14 Shorts de esos juegos sacan 2.04 likes por 100 vs 1.15 de los de Nintendo (+77 %, y también gana dentro de cada periodo), con el mismo % que se queda y % visto; desde el 4 dic no salió ninguno; en el canal parecido pasa lo mismo. Se mide en likes por 100, vistas, subs por 1,000 y % que se queda contra los otros Shorts de los mismos días; se decide con 4 de 48 h+ (≈ 30 dic, a más tardar el 3 ene).
 
 **Problemas:** ninguno de producción: los 2 del 22 dic salieron a la hora (11:30 y 16:29 ET), PASAN el medidor, volumen parejo, notas completas con E1 y E2. Calidad nueva: en GTA VI ni sus creadores (s 9–10) el subtítulo parte "Red Dead 2" en dos y en el s 8.6 tapa la burbuja del mapa.
+
+## 2026-12-23 — Revisión automática (YouTube Analytics vía Zapier)
+
+**Fuentes:** Analytics por video (1 nov–22 dic; llega hasta el **21 dic**), por día, fuentes de tráfico, tipo de contenido y 2 curvas nuevas (GTA VI 62 aves, GTA VI engordar); Data API (23 dic, ~18:45 ET) para vistas, likes y comentarios de los 96 videos y para el canal parecido; Metricool (post programado del 23 dic). Tablas: `METRICAS-POR-VIDEO.md`; calidad: `CALIDAD.md`.
+
+**Canal (7 días con datos, 15–21 dic, vs 8–14 dic):** 18,331 vistas vs 17,495 (+5 %) · **likes 135 vs 205 (0.74 vs 1.17 por 100 vistas)** · **subs 15 ganados y 5 perdidos vs 9 y 2 (0.82 vs 0.51 por 1,000 vistas)** · 47 % se queda (igual). Hoy **65** suscriptores (64 ayer). Los 3 días de GTA VI con datos (19–21 dic) tienen los likes más bajos del mes: 17, 12 y 10.
+
+**Canal parecido (el mismo desde el 20 dic; se cambia el 27 dic): Crónicas del cartucho** (`UCUHL7-bGN2zH7WTzLjS4B0g`). 513 suscriptores (+14 desde ayer; nosotros +1). Del 16 al 23 dic: 15 Shorts ellos, 16 nosotros (+1 que no salió). Sus 12 con 48 h+: **~6,030 vistas promedio (mediana 3,230), 2.84 likes por 100**; nuestros 14 del 15–21 dic: **~1,280 vistas, 0.73 likes por 100**. **Lo nuevo de hoy:** sus 15 Shorts son de **15 juegos distintos** (Doom, Mortal Kombat, Winning Eleven, Diablo 2, Zelda, Metal Gear, Pokémon, Banjo, Batman…), nunca el mismo juego dos veces en la semana; nosotros, 7 de GTA VI en 11 Shorts (19–23 dic). Sus 6 mejores (8.7–19.7 k) son 5 clásicos de PC/maquinita/PS1 y uno de Zelda.
+
+**Experimentos y pruebas decididos hoy:**
+- *GTA VI (prueba de Dany):* 4 con 48 h vs los 10 sin GTA VI del 15–21 dic → **likes 0.53 vs 0.79 por 100 (−33 %)**, **subs 0.23 vs 0.97 por 1,000 (−76 %)**, vistas ~1,125 vs ~1,348 (−17 %), se queda 50 % vs 47 %, visto 68 % vs 73 %. **Pierde en likes y suscriptores.** No se cambia (es de Dany); propuesta: GTA VI máximo 1 por semana desde el 26 dic.
+- *Series:* 6 partes → 0.42 vs 0.71 subs por 1,000 (−41 %), 0.79 vs 1.00 likes por 100. Siguen abajo; con la del 24 dic se llega a 8.
+- *Prueba corta (Dany):* 10 vs 10 → likes 0.93 vs 0.71 (+31 %), visto 72 vs 63 %, subs 0.82 vs 0.69 (+19 %). Sigue ganando; se decide el 26 dic.
+- *E1, E2:* bien aplicados en los 2 del 23 dic; con 48 h solo 2 de E1 (los dos de GTA VI) y ninguno de E2. E1 se medirá separando GTA VI del resto (GTA VI baja los likes con o sin E1). Base nueva para E2: sin él se va el 39–45 % en el último 10 %.
+- *E3, comentario, "¿qué pasa si…?", 3D:* faltan datos.
+
+**Experimento nuevo:** ninguno (ya hay 3 activos: E1, E2, E3).
+
+**Problemas:** **el Short de la noche (Mario 3 caballo) no salió:** Zapier dio 429 tres veces y el respaldo de Metricool marcó ERROR por el límite de la cuenta (el límite sigue desde el 11 dic). Se avisó a Dany por notificación y se aclaró en `INSTRUCCIONES-SHORTS.md` (regla 2) qué hacer con un 429. Calidad nueva: en Mario 3 caballo (s 20) el cuaderno tapa la mitad del letrero de la barra.
