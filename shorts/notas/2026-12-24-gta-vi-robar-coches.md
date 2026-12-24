@@ -55,3 +55,5 @@ Base: ladrona → persona adulta realista inventada (3D) · el que manejaba → 
 - Grupo: Rockstar / GTA
 
 Video relacionado (para el aviso): GTA VI tiene un PERRO que te rescata 🐶 (https://www.youtube.com/watch?v=_NSZ-DzOfCg)
+
+YouTube (Zapier, 24 dic 2026 16:30 UTC): ID TNhP66PQCZ4 · https://www.youtube.com/watch?v=TNhP66PQCZ4
