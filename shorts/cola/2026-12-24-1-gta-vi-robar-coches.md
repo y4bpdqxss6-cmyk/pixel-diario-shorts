@@ -12,7 +12,7 @@ Prueba qué pasa si: no (va en la Parte 2).
 Experimento E1: sí — "¿Robabas coches en el GTA de tu PS2?" (última línea de la descripción y comentario fijado). En la Parte 1 el chip del final es "PARTE 2 HOY →" (no la pregunta).
 Experimento E2: sí — última frase abierta: "Así que no te sorprendas si" → (bucle) "GTA VI te deja romper la ventana, pero el coche no arranca."
 Experimento E3: no (la serie del 24 es toda de GTA VI; E3 empieza el 25 en la noche).
-Render 3D: no (la única toma realista lista es `portal-ladron`, un portal: no muestra esto; no forzarla).
+Render 3D: sí, toma lista `2026-12-24-1-gta-vi-robar-coches.mp4` (estilo realista; ver "## Toma 3D lista" al final). Anotar en la nota los segundos en que se usó.
 Técnica: normal (juego de 2026). Al menos 1 de cada 3 tomas de día (`ciudad_dia`, `autopista_dia`).
 
 **Primera línea (0-3 s, 11 palabras):** "GTA VI te deja romper la ventana, pero el coche no arranca."
@@ -66,3 +66,20 @@ En Leonida ya no basta con romper el vidrio: cada coche pide otra cosa. Esta es 
 ## Inspiración
 - Regla 12 de outliers (lado a lado: antes y ahora) y regla 4 (el juego famoso de la semana).
 - Outlier de hoy: Antena Curiosa "El primer hongo de Mario es una TRAMPA 🍄" (~6.4×): algo que todos hicieron sin pensar y que funciona distinto.
+
+## Toma 3D lista
+- **Toma:** `noticias-bots/shorts/motor3d/tomas/listas/2026-12-24-1-gta-vi-robar-coches.mp4` (código `tomas/coche_sin_arrancar.py`). 4.0 s, 24 cuadros por segundo, 1080 × 1920, sin audio.
+- **Estilo:** realista (GTA VI → realista, regla 20). Coche compacto genérico azul sin marca ni placas, avenida tropical de día con edificios pastel y palmeras genéricas; la ladrona es una persona adulta inventada (cara por semilla), playera oscura, sin antifaz para que se lea la cara.
+- **Qué pasa en cada segundo:**
+  - 0.0-1.0: la ventana del conductor ya va estallando en el cuadro 0 y los pedazos de vidrio vuelan hacia la cámara en cámara lenta; ella se cubre y voltea la cara.
+  - 1.0-2.0: pone la mano en la llave; primer giro en 1.25: el coche tiembla y el foquito rojo del tablero parpadea.
+  - 2.0-3.2: segundo giro (2.05) y tercero (2.8): tiembla otra vez, el foco parpadea, cara de duda que va creciendo. No arranca.
+  - 3.2-4.0: voltea a la cámara con cara de fastidio (duda + enojo leve). La cámara se acerca despacio todo el tiempo.
+- **Dónde va (sugerencia; el cuadro 0 del gancho se queda como lo diga la producción):** toma 2 (3-7 s, "Te subes, buscas los cables, y no hay forma"): la toma casi entera, del s 0.2 al 4.0 estirada a los 4 s de la toma (los tres giros, el temblor y el foco rojo; los tres giros sirven de contador "0 DE 3 INTENTOS"). Si la producción prefiere usar el estallido, la parte 0.0-1.0 sirve para el gancho (0-3 s) y para el regreso al cuadro 0 del final (24-27 s), siempre la misma toma en los dos lugares para que el bucle cuadre.
+- **Corte directo, sin losetas3d:** el coche 2D del guion (`coche(tipo="deportivo")`, de lado y en otra posición) no es el mismo objeto en el mismo lugar de la pantalla que el coche 3D, así que la transición se vería forzada. Un solo estilo en esos segundos (el 3D), el chip y los letreros encima como siempre.
+- **Código para `guion.py`:**
+```python
+def esc_cables(F, t, lt, e):                      # toma 2 (4 s): recorre la toma 3D del s 0.2 al 4.0 (los últimos vidrios, los 3 giros y la mirada); si falta el .mp4, sale el 2D del guion
+    if not clip3d(F, "2026-12-24-1-gta-vi-robar-coches", min(3.98, .2 + lt * .95)): escena_2d(F, t, lt)
+```
+- **Base (regla 18):** ladrona → persona adulta realista inventada (`L.persona("ladrona", panuelo=None)`) · coche → `L.Coche()` compacto genérico (sin marca, sin placas, sin diseño de ningún juego) · ciudad → `L.calle_dia()` avenida tropical genérica.

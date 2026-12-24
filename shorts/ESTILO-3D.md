@@ -23,9 +23,11 @@ Seguimiento propio del 3D, igual que `ESTILO-ILUSTRACION.md` para el dibujo 2D. 
 |---|---|---|
 | Personas | `L.persona("ladron")`, `ladrona`, `civil`, `civila`, `detective`, `ejecutiva`, `plomero`, `programador` | 19 dic |
 | Variantes | cualquier dato cambia: `L.persona("civil", edad=55, peso=.7, ropa="male_casualsuit05", semilla=77)` | 19 dic |
-| Poses | `quieto camina corre salta flota agachado festeja apunta brazos_cruzados` | 19 dic (las 3 últimas sin revisar de cerca) |
+| Poses | `quieto camina corre salta flota agachado festeja apunta brazos_cruzados`, **`sentado` y `maneja`** (manos al volante) | 19 dic (las 3 de en medio sin revisar de cerca); sentado/maneja 23 dic |
 | Caras | `sonrie habla sorpresa enojo miedo duda parpadea`, de 0 a 1 y combinables | 19 dic |
 | Lugar | `L.calle_noche()`: avenida mojada, edificios, postes y palmeras | 19 dic |
+| Lugar de día | `L.calle_dia()`: la misma avenida de día, asfalto seco, edificios color pastel de ciudad tropical, palmeras | 23 dic |
+| **Coche** (realista) | `c = L.Coche(pos, giro, color)`: compacto genérico de 2 puertas, sin marca ni placas, con cabina por dentro (asientos, tablero, volante, llave). `c.rompe(t)` la ventana del conductor estalla en 64 pedazos (None = entera), `c.tablero(1)` foquito rojo, `c.anima(t, sacude)` el motor tose y tiembla. Quien maneja: `p = L.persona(...)`, `p.pose("maneja")`, girada -90° y con la cadera en (0.24, -0.38, 0.48) del coche (ver `tomas/coche_sin_arrancar.py`) | 23 dic |
 | Objetos | `L.Portal()`, `L.Mascota()`, `L.poste()`, `L.palmera()` | 19 dic |
 | Luz y cámara | `L.luces_cine()`, `L.camara(pos, mira, lente, foco, f)`, `L.brillo_final()` | 19 dic |
 | **Cubitos: biblioteca** | `import cubitos as K` (`motor3d/cubitos.py`). `K.nueva()`, `K.plano_a_3d(m)` (0 plano de 8 bits → 1 plástico 3D) | 21 dic |
@@ -34,15 +36,18 @@ Seguimiento propio del 3D, igual que `ESTILO-ILUSTRACION.md` para el dibujo 2D. 
 | Cubitos: cuarto de los 90 | `K.cuarto_90()` (duela, papel a rayas, ventana, tapete), `K.sillon(pos)`, `K.Tele(pos, rot, imagenes)` (la pantalla enseña cuadros de otra toma con `.muestra(i)`), `K.consola()`, `K.Control(pos, padre)` (`.luz(1)` ilumina la cruceta), `K.pistola_juguete()`, `K.cable(puntos)`, `K.librito()`, `K.flecha()`, paleta `"cuarto"` | 21 dic (noche) |
 | Cubitos: personas | `K.PersonaCubitos(pos, piel, pelo, camisa, franja, pantalon, tenis, pelo_largo)` sentadas; `.cara('feliz'\|'seria'\|'enojo'\|'sorpresa')`, `.brazos(izq, der)` (x = -1.4 al frente, -2.6 arriba). Ojo: nunca camisa turquesa con pantalón azul (se parecería a un personaje famoso de cubos) | 21 dic (noche) |
 | Cubitos: objetos | `K.MascotaCubitos()`, `K.moneda(x, y)`, `K.gema(x, y)`, `K.gelatina(x)`, `K.letrero("PUNTOS", color, grupo, x, y)` | 21 dic |
+| **Animado: biblioteca** | `import animado as A` (`motor3d/animado.py`, usa lib3d). `A.PersonaAnimada(oficio, pos, alto, semilla, piel=, pelo=)`: figura de juguete con cara grande, ojos con brillo, chapitas y ropa de su oficio. 10 oficios: `plomero explorador cocinera bombera policia cientifica granjero piloto ladron gamer` (uno nuevo = una línea en `A.OFICIOS`) | 23 dic |
+| Animado: gestos y caras | `p.anima(t, gesto)`: `quieto saluda camina corre festeja sorpresa duda apunta asustado` (siempre respira y parpadea); `p.cara("feliz"\|"sorpresa"\|"duda"\|"enojo"\|"triste", k)` | 23 dic |
+| Animado: lugares y luz | `A.parque_dia()` (pasto, camino, cerros, árboles de bolita, nubes, flores), `A.calle_atardecer()` (la ciudad de juguete de `portal-animado`), `A.luces_estudio(centro)`. Galería: `tomas/galeria_animado.py` | 23 dic |
 | Cubitos: luz y cámara | `K.luces(pal)`, `K.camara().pon(m, fx, fy, az, el, …)` (de frente y lejos = plano → en esquina y cerca), `K.hud_frente()`, `K.ajustes()`, `K.renderiza()` | 21 dic |
 
-**Tomas ya renderizadas** (`motor3d/tomas/listas/`): `portal-ladron` (4.8 s: el portal se traga a una persona, la escupe y camina a la cámara), `retro-cubitos` (6 s: juego de 8 bits que se vuelve 3D; la favorita de Dany), `portal-animado` (5 s: la acción del portal con figura de juguete), `pato-esquiva` (cubitos, 4.5 s: un pato de 8 bits esquiva tres disparos de una mira —arriba, abajo y hacia un lado— y el mundo se vuelve 3D en cámara lenta; sirve para cualquier "algo vuela y lo persiguen" de un juego de píxeles).
+**Tomas ya renderizadas** (`motor3d/tomas/listas/`): `portal-ladron` (4.8 s: el portal se traga a una persona, la escupe y camina a la cámara), `retro-cubitos` (6 s: juego de 8 bits que se vuelve 3D; la favorita de Dany), `portal-animado` (5 s: la acción del portal con figura de juguete), `pato-esquiva` (cubitos, 4.5 s: un pato de 8 bits esquiva tres disparos de una mira —arriba, abajo y hacia un lado— y el mundo se vuelve 3D en cámara lenta; sirve para cualquier "algo vuela y lo persiguen" de un juego de píxeles), `2026-12-24-1-gta-vi-robar-coches` (realista, 4 s, código `tomas/coche_sin_arrancar.py`: de día, la ventana de un coche genérico estalla hacia la cámara, adentro una persona gira la llave tres veces, el coche tiembla, el foco rojo parpadea y no arranca; ella voltea a la cámara. Sirve para cualquier "robar / prender un coche").
 
 | Estilo | Toma de ejemplo | Código | Qué tan listo está |
 |---|---|---|---|
 | Cubitos | `retro-cubitos`, `pato-esquiva`, Short completo de Duck Hunt (`2026-12-22-2-duck-hunt-segundo-control-a` … `-f`) | `cubitos.py` + `tomas/retro_cubitos.py`, `tomas/pato_esquiva.py`, `tomas/duckhunt_3d.py` | biblioteca de funciones, 2 mundos (noche y día) y cuarto de los 90, 7 personajes/objetos, personas sentadas + mascota |
-| Realista | `portal-ladron` | `lib3d.py` + `tomas/portal_ladron.py` | 8 personas, calle, portal, mascota |
-| Animado | `portal-animado` | `tomas/portal_animado.py` | un solo personaje (ladrón); falta pasarlo a funciones |
+| Realista | `portal-ladron`, `2026-12-24-1-gta-vi-robar-coches` | `lib3d.py` + `tomas/portal_ladron.py`, `tomas/coche_sin_arrancar.py` | 8 personas (de pie, caminando y sentadas al volante), calle de noche y de día, coche genérico, portal, mascota |
+| Animado | `portal-animado`, galería de oficios | `animado.py` + `tomas/galeria_animado.py` (`tomas/portal_animado.py` todavía tiene su propio código) | 10 oficios con 9 gestos y 5 caras, 2 lugares (parque de día y calle al atardecer); falta mascota y animales en este estilo |
 
 ## Cómo se usan en un Short
 
@@ -59,27 +64,34 @@ El gancho, los letreros y los subtítulos van encima como siempre. La mascota 2D
 
 En la nota de cada Short: "Render 3D: sí (toma, segundos) / no". Con 4 o más Shorts con 3D y más de 48 horas, comparar % que se queda, % visto y la caída del s 4 al 8 contra los que son solo 2D del mismo tipo de tema. Hasta entonces no hay conclusión.
 
-**Estado al 21 dic:** 1 Short con 3D (GTA VI portal 2002, 19 dic). Faltan datos: se necesitan 4 con más de 48 horas.
+**Estado al 23 dic:** 2 Shorts con "Render 3D: sí" en su nota (GTA VI portal 2002, 19 dic; Duck Hunt segundo control, 22 dic, que todavía no cumple 48 horas). Faltan datos: se necesitan 4 con más de 48 horas, así que todavía no hay comparación contra los de solo 2D.
 
 ## Mejoras pendientes (de más a menos impacto)
 
-**Hecho el 21 dic:** el mundo de cubitos ya es una biblioteca (`cubitos.py`), ver el registro.
+**Hecho el 23 dic:** el estilo animado ya es una biblioteca (`animado.py`, 10 oficios, 2 lugares) y el realista tiene coche genérico, ciudad de día y persona sentada al volante. Ver el registro.
 
-**Siguiente (no es prioridad marcada por Dany; va primero porque el animado es el más atrasado, con un solo personaje): estilo animado como funciones.** `persona_animada("plomero")`…: cuerpo, ojos y ropa de figura de juguete, con 6 a 8 oficios y 3 lugares de colores vivos, sin parecerse a ningún personaje.
-
-1. **Manos:** quedan como garra en reposo; dedos relajados y pulgar natural.
-2. **Caminar y correr:** el pie resbala un poco; falta que se apoye de verdad (cinemática inversa) y que el peso pase de una pierna a otra.
-3. **Ropa del canal:** sudadera con capucha, chamarra de cuero y uniforme de policía genérico (hoy el ladrón lleva camisa).
-4. **Piel y pelo:** poros, barba corta y brillo natural; el pelo son láminas y de cerca se nota.
-5. **Más lugares:** playa de día, interior de tienda, oficina, azotea, cuarto de los 90 con consola.
-6. **Objetos para GTA VI:** coche y moto genéricos, helicóptero, maletín, celular (existen en 2D, faltan en 3D).
-7. **Cubitos, lo que sigue:** cuarto de los 90 con tele y consola genérica en cubitos (lo piden los guiones de clásicos con "lo jugabas en…"), personas sentadas en sillón, control y pistola de juguete genéricos, y un mundo de 16 bits (más colores y sombreado por cubito). Más animales en cubitos (perro, gato, pez, tortuga, ratón) para la regla 18.
-8. **Animales en 3D.**
-9. **Gorro:** pegarlo mejor a la cabeza por los lados.
-10. **Velocidad:** 12 s por cuadro en el campo y 20-35 s en el cuarto; un Short completo en 3D tarda unas 4 horas. Probar menos muestras con buen filtro y quitar cubitos que no se ven (piso y paredes del cuarto son lo más pesado).
-11. **Personas de cubitos:** caras más expresivas (enojo se lee poco de lado), manos y pies con más forma, y personas de pie que caminen.
+1. **GTA VI, lo que piden los guiones:** lancha y mar de día (el guion del 24 #2 pedía una lancha saltando una ola), moto genérica, helicóptero, celular y maletín en 3D. El coche ya existe: falta abrir la puerta y que alguien se suba o se baje (el guion del 24 #1 lo pide en el s 20).
+2. **Animado, lo que sigue:** pasar `portal_animado.py` a `animado.py`, la mascota del canal en estilo animado como función, y animales de juguete para la regla 18 (tortuga, ratón, erizo, lagartija, dragón, bolita redonda) en colores naturales. Un tercer lugar: cuarto de juegos de los 90 o castillo genérico.
+3. **Manos (realista):** quedan como garra en reposo; dedos relajados y pulgar natural (en el volante se nota poco, de cerca sí).
+4. **Caminar y correr (realista):** el pie resbala un poco; falta que se apoye de verdad (cinemática inversa) y que el peso pase de una pierna a otra.
+5. **Ropa del canal (realista):** sudadera con capucha, chamarra de cuero y uniforme de policía genérico (hoy el ladrón lleva camisa).
+6. **Piel y pelo (realista):** poros, barba corta y brillo natural; el pelo son láminas y de cerca se nota.
+7. **Más lugares realistas:** playa de día, interior de tienda, oficina, azotea.
+8. **Cubitos, lo que sigue:** mundo de 16 bits (más colores y sombreado por cubito), más animales en cubitos (perro, gato, pez, tortuga, ratón) para la regla 18, personas de cubitos de pie que caminen y caras más expresivas.
+9. **Coche, detalles:** humo del escape cuando tose (hoy solo tiembla y prende el foco), placas sin letras, rines de otro diseño y 2 o 3 carrocerías (sedán, camioneta, taxi genérico) con el mismo `L.Coche`.
+10. **Gorro (realista):** pegarlo mejor a la cabeza por los lados.
+11. **Velocidad:** 12-18 s por cuadro en la calle, 20-35 s en el cuarto de cubitos; un Short completo en 3D tarda unas 4 horas. Probar menos muestras con buen filtro y quitar lo que no se ve.
 
 ## Registro de cambios
+
+### 2026-12-23 — coche genérico + estilo animado como biblioteca ✅ guardado
+- **Toma para mañana:** `2026-12-24-1-gta-vi-robar-coches` (realista, 4 s) para el Short "GTA VI hizo DIFÍCIL robar coches (Parte 1)": la ventana estalla hacia la cámara, ella gira la llave 3 veces, el coche tiembla, el foco rojo parpadea, no arranca y voltea a la cámara. Va con corte directo (el coche 2D del guion no está en el mismo lugar de la pantalla, así que no hay losetas). La Parte 2 (lancha) no se hizo: no hay lancha ni mar en 3D y no cabía en la noche; queda como mejora 1.
+- **Piezas nuevas (realista):** `L.Coche()` (coche compacto genérico con cabina por dentro, ventana que estalla, foco del tablero, temblor de motor), `L.calle_dia()` (ciudad tropical de día), poses `sentado` y `maneja`, `L.vidrio_mat()`.
+- **Mejora grande (animado, el más atrasado):** `motor3d/animado.py` con `PersonaAnimada` en 10 oficios (antes había un solo ladrón metido en una toma), 9 gestos, 5 caras, `parque_dia()`, `calle_atardecer()` y `luces_estudio()`. Galería en `tomas/galeria_animado.py`.
+- **Intentos:** (1) los pedazos de vidrio salían blancos como papel: más transparentes y con tinte azul claro. (2) Se veían los pies de la persona por debajo del coche: bajos oscuros en el coche y zapatos ocultos dentro. (3) Las manos quedaban en el aire, lejos del volante: se midió dónde quedan las muñecas con la pose `maneja` y se movió el volante a las manos (y se cerraron los brazos). (4) El pañuelo de `ladrona` parecía cubrebocas y tapaba la cara: en esta toma va sin pañuelo. (5) Animado: el casco de bombera tenía una cresta que salía como pico (acortada); la gorra de piloto y el gorro tapaban la cara (corte más alto); el antifaz como anillo tapaba los ojos (ahora son dos parches oscuros alrededor de los ojos con un puente). (6) El granjero salió con camisa roja y overol azul, que recuerda a un personaje famoso: cambiado a camisa azul cielo y overol café.
+- **Prueba:** cuadros de prueba de la toma a 360 y 540 px revisados a tamaño completo antes del render (0.0, 0.4, 0.5, 1.3, 2.1, 2.9, 3.8, 3.9 s). Los cambios en `lib3d.py` son solo funciones nuevas y dos poses nuevas; se comprobó que `portal-ladron` sale igual con la biblioteca de antes y la nueva (2 cuadros, 0.5 y 3.5 s: diferencia media 0.3 de 255 después de quitar el grano de película, que cambia en cada corrida). Imagen: `ilustracion/2026-12-23-3d/antes-despues.jpg`; vista previa: `ilustracion/2026-12-23-3d/vista-previa.mp4`.
+- **Tiempo:** unos 15-18 s por cuadro a 540 px con 12 muestras (la calle de día con el coche), 96 cuadros, unos 35 min de render.
+- **Lo que no quedó tan bien:** las figuras nuevas de `animado.py` son más sencillas que el ladrón hecho a mano de `portal-animado` (menos detalle en la ropa y la cara); la mano que gira la llave casi no se ve; desde abajo del coche asoma una sombra gris de la pierna en algunos cuadros.
 
 ### 2026-12-21 (noche) — primer Short COMPLETO en 3D ✅ guardado
 - **Qué:** Dany pidió que el Short de Duck Hunt (22 dic, #2) vaya completo en 3D con transición. Se hicieron 7 tomas de cubitos (`tomas/duckhunt_3d.py`, escenas A, B, C, D, E1, E2 y F; cerca de 27 s en total) y el guion de la cola dice cuál va en cada toma. Una sola transición: losetas de 2D a 3D en el s 1.2 del gancho.
