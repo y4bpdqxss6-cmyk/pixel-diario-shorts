@@ -12,7 +12,7 @@ Prueba qué pasa si: sí (regla 21).
 Experimento E1: sí — "¿Fallabas misiones en San Andreas?" (última línea de la descripción y chip "¿TE PASABA?" en el último 1.5 s). Comentario fijado de la Parte 2: "¿Te perdiste la Parte 1? Está en el canal 👆".
 Experimento E2: sí — última frase abierta: "Y lo mejor: haz la prueba cuando" → (bucle) "GTA VI te pide perseguir a alguien en moto, y tú agarras una lancha."
 Experimento E3: no (la serie del 24 es toda de GTA VI).
-Render 3D: no (`portal-ladron` no muestra esto; no forzarla).
+Render 3D: sí, **Short COMPLETO en 3D** (pedido de Dany, 24 dic); estilo realista, 5 tomas. Ver "## Toma 3D lista" al final.
 Técnica: normal (juego de 2026). Al menos 1 de cada 3 tomas de día (`mar`, `autopista_dia`, `playa_dia`).
 
 **Primera línea (0-3 s, 13 palabras):** "GTA VI te pide perseguir a alguien en moto, y tú agarras una lancha."
@@ -64,3 +64,34 @@ La misión te dice cómo, pero no te obliga. Segunda parte de la serie de hoy. F
 ## Inspiración
 - Outlier de hoy: LowPolyLore "The Insane Cyberpunk 2077 Detail 99% of Players Never Noticed" (~5.8×): el juego reescribe tu diario de misiones según lo que pasa.
 - Regla 9 de outliers (algo que el jugador puede probar él mismo) y regla 6 de mis propios videos (secreto de diseño).
+
+## Toma 3D lista
+**Short COMPLETO en 3D** (Dany, 24 dic, madrugada: "Te pedí usar más 3D. Usar un pedazo de 3D se ve muy mal"). Estilo **realista** en todo el Short; el 3D va desde el cuadro 0, sin losetas. Letreros ("FALLASTE", "REINICIAR" tachado, burbuja de diálogo, chips), glitches y subtítulos van encima en 2D como siempre; la mascota 2D no sale en estos cuadros.
+
+Todas en `noticias-bots/shorts/motor3d/tomas/listas/` (1080 × 1920, 24 cuadros por segundo, sin audio). Código: `tomas/gta_mision.py`.
+
+| Tiempo del guion | Toma 3D | Dura | Qué se ve |
+|---|---|---|---|
+| 0-3 s | `2026-12-24-2-gta-vi-mision-a` | 3 s | Cuadro 0: la lancha ya va en el aire saltando una ola, él al timón; en la playa, una moto genérica abandonada con una flecha amarilla de objetivo que gira y parpadea. |
+| 3-7 s | `…-b` | 4 s | La misma lancha de cerca, a toda velocidad entre olas (el letrero "FALLASTE" cae encima en 2D y se rompe). |
+| 7-10 s | `…-c` | 3 s | Zoom al celular del tablero: 4 líneas blancas del objetivo se borran una por una (s 1.0-1.8) y se escriben 5 verdes nuevas (s 1.8-2.8). El texto "SÍGUELO POR EL MAR" va en 2D encima. |
+| 10-14 s | `…-d` | 4 s | El perseguido, en otra lancha (franja naranja), voltea a ver con sorpresa en el s 1.0 (la burbuja va en 2D). |
+| 14-23 s | `…-e` | 9 s | Maqueta de una ciudad inventada vista desde arriba: se enciende la ruta ideal amarilla (s 0.4) y luego otras tres (s 2.6, 3.5, 4.4: verde por calles, rosa por azotea, azul por el agua) hasta la misma meta roja. Desde el s 4.2 la cámara se aleja y aparece la mesa y la persona que la diseña, señalando las líneas (sonríe en el s 6.5). Cubre las dos frases ("Lo explicó Rockstar…" y "Lo hicieron a propósito…"). |
+| 23-27 s | `…-a` otra vez, estirada | 3 s → 4 s | Regreso exacto al cuadro 0 (bucle). |
+
+**Código para `guion.py`** (mismo ayudante que el Short de la mañana):
+```python
+def toma3d(nombre, ini=0.0, vel=1.0, dur=None):
+    def esc(F, t, lt, e):
+        x = ini + lt * vel
+        if dur: x = min(x, dur - 0.02)
+        if not clip3d(F, nombre, x): escena_2d(F, t, lt)
+    return esc
+N = "2026-12-24-2-gta-vi-mision"
+ESCENAS = [toma3d(N + "-a", dur=3), toma3d(N + "-b", dur=4), toma3d(N + "-c", dur=3), toma3d(N + "-d", dur=4),
+           toma3d(N + "-e", dur=9),                                   # una sola toma para las dos frases (14-23 s): usa ini=lt global de esa parte
+           toma3d(N + "-a", vel=0.75, dur=3)]
+```
+- Si el guion parte 14-19 y 19-23 en dos escenas, la segunda usa `toma3d(N + "-e", ini=5.0, dur=9)` para que la toma siga sin brincar.
+
+**Base (regla 18):** protagonista → `L.persona("ladron")` (gorro y pañuelo genéricos) · perseguido → `L.persona("civil")` · quien diseña → `L.persona("programador")` · lanchas → `L.Lancha()` genéricas · moto → `L.Moto()` genérica · flecha → `L.marcador()` · mapa → maqueta de calles inventadas, sin el mapa del juego.
