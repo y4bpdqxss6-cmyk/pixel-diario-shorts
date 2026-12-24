@@ -1,41 +1,39 @@
 # Calidad de los Shorts — Pixel Diario
 
-Revisión: **2026-12-23** (analista automático). Ritmo medido con `shorts/medir_ritmo.sh` en los Shorts hechos desde la revisión anterior (GTA VI nadie te ve y Mario 3 caballo, 23 dic; Duck Hunt se volvió a medir); cuadros en el s 0, 3, 5, 8, 10, 20 y el último. Volumen con `volumedetect`. Curvas de retención nuevas: GTA VI 62 aves y GTA VI engordar (21 dic, 2 días de Analytics).
+Revisión: **2026-12-24** (analista automático). Ritmo medido con `shorts/medir_ritmo.sh` en los Shorts hechos desde la revisión anterior (GTA VI robar coches y GTA VI misión, 24 dic); cuadros en el s 0, 3, 5, 10, 20 y el último. Volumen con `volumedetect`. Curvas de retención nuevas: GTA VI ni sus creadores y Duck Hunt (22 dic, 1 día de Analytics; los dos con E2).
 
 ## Dónde se va la gente (curvas nuevas)
 
 De los que seguían viendo al empezar cada tramo, qué parte se fue:
 
-| Short | % visto | Caída más fuerte | s 4–8 | Último 10 % | Qué hay en pantalla |
+| Short | % visto | Caída más fuerte | s 4–8 | s 8–16 | Último 10 % |
 |---|---|---|---|---|---|
-| **GTA VI 62 aves (21 dic, 32 s, Parte 1)** | 64 % | **s 9–13: se va 31 %** | 24 % | 39 % | Después de la vista de binoculares, se explica la lista de aves antes de enseñar el porqué |
-| **GTA VI engordar (21 dic, 32 s, Parte 2)** | 64 % | **s 27–31 (el final): se va 39 %** | 27 % | 45 % | Final que repite el gancho completo (antes de E2) |
+| **GTA VI ni sus creadores (22 dic, 26 s, E2)** | 76 % | **s 4–5.5: se va 12 %** en 1.3 s | 25 % | 30 % | **10 %** |
+| **Duck Hunt segundo control (22 dic, 25 s, E2)** | 75 % | **s 4–5.5: se va 16 %** en 1.3 s | 29 % | 24 % | **9 %** |
 
-- Los dos son de antes de E2 y pierden mucho al final (39–45 % de los que quedaban en el último 10 %). Es la base para ver si E2 sirve.
-- 62 aves es el primero en semanas cuya caída más fuerte no está en el s 4–8: el s 9–13 se usa para explicar la lista y no pasa nada nuevo en pantalla (10 cambios en 31 s, de los más bajos).
+- **El final ya casi no pierde gente:** 9–10 % en el último 10 %, contra 39–45 % de 62 aves y engordar (sin E2). Es la primera señal de que E2 sirve.
+- La caída más fuerte de los dos está en el mismo lugar: s 4–5.5, justo cuando se va el texto del gancho (regla 7 de "Aprendizajes de mis propios videos").
 
 ## Medidor de ritmo
 
-- **GTA VI nadie te ve (23 dic, 31.3 s):** 12 cambios, hueco 4.1 s, se mueve en el cuadro 0 → PASA. Volumen −16.3 / −1.5 dB.
-- **Mario 3 caballo (23 dic, 33.1 s):** 31 cambios, hueco 3.0 s, se mueve en el cuadro 0 → PASA. Volumen −17.2 / −1.3 dB. **No se publicó** (Zapier 429 y Metricool en el límite de la cuenta).
-- **Duck Hunt segundo control (22 dic, 25.4 s):** 23 cambios, hueco 2.0 s → PASA.
-- Los 37 últimos Shorts PASAN.
+- **GTA VI robar coches (24 dic, 25.2 s, todo en 3D):** 10 cambios, hueco 5.4 s (al límite de 5.5), se mueve en el cuadro 0 → PASA. Volumen −16.6 / −1.4 dB.
+- **GTA VI misión (24 dic, 25.1 s, todo en 3D):** 14 cambios, hueco 4.9 s → PASA. Volumen −16.3 / −1.5 dB. **No se publicó** (Zapier 429 y Metricool en el límite de la cuenta).
+- Los 39 últimos Shorts PASAN. Los dos que van todo en 3D tienen pocos cambios (10 y 14 en 25 s): las tomas 3D son largas y el medidor casi no cuenta su movimiento.
 
 ## Shorts nuevos
 
-**GTA VI nadie te ve (23 dic).** Cuadro 0 claro: "SIN TESTIGOS, SIN ESTRELLAS", la ladrona con la bolsa y la barra de 6 luces apagadas. En el s 3–5 siguen la ladrona, la bolsa y la barra (chip "0 DE 6"). En el s 8 ya cambió a una tienda con otra persona y Glitch: la barra sigue, pero la ladrona se fue justo al cerrar el tramo de la regla 7 (está en el límite). Chip "¿TE ESCAPABAS?" al final (E1) y el último cuadro es el del inicio (E2). Sin problemas nuevos.
+**GTA VI robar coches (24 dic, Parte 1).** Cuadro 0 claro: la ventana del coche rota y "EL COCHE NO ARRANCA". En el s 3–5 sigue el mismo coche (la conductora adentro y luego los cables de cerca). Personas realistas genéricas, sin ropa ni rasgos de los protagonistas; el letrero "GRAND THEFT AUTO" (s 10) es texto, no logo. Chip "PARTE 2 HOY →" al final y el último cuadro vuelve al coche (E2). Sin problemas nuevos.
 
-**Mario 3 caballo (23 dic).** Cuadro 0 en píxeles: el plomero galopando en un caballo café, "MARIO A CABALLO". Del s 3 al s 8 siguen el mismo jinete y caballo, y les pasa algo (chip "¿QUIÉN?", se baja del caballo). Personajes bien resueltos por lo que son (plomero, caballo real, sin rasgos firma). Bucle E2 con el último cuadro igual al cuadro 0 y chip "¿LO JUGASTE?". **Problema nuevo:** en el s 20 el cuaderno del boceto tapa la mitad del letrero de la barra ("…MORIA" en vez de "MEMORIA") y el logo de arriba. Aviso del motor: el letrero "0 CABALLOS" de la escena C no se dibujó (repetía la voz); no se ve raro.
+**GTA VI misión (24 dic, Parte 2, no salió).** Cuadro 0: lancha con el ladrón genérico y "LANCHA EN VEZ DE MOTO". **Problema nuevo:** en el s 3 el letrero "VOLVER A EMPEZAR" queda pegado a la orilla de arriba, encima del logo y del chip "PARTE 2/2". En el s 5 la voz dice "En muchos juegos…": contexto en el tramo s 3–8 (regla 7), aunque la lancha sigue. En el s 10 una tarjeta negra con rayas no se entiende sin sonido. Chip "¿TE PASABA?" al final (E1).
 
 ## Problemas que se repiten
 
-- **Letreros encimados o tapados:** Fortnite mapa (20 dic, fundido) y ahora Mario 3 caballo (s 20, tapado por el cuaderno).
-- **Subtítulo encima del dibujo que se explica, Glitch tapando, letreros de fecha o lugar antes del s 16:** no aparecieron en los de hoy.
+- **Letreros fuera de lugar:** Fortnite mapa (20 dic, fundido), Mario 3 caballo (23 dic, tapado por el cuaderno) y ahora GTA VI misión (24 dic, encima del logo).
+- **Subtítulo encima del dibujo, Glitch tapando, letreros de fecha o lugar antes del s 16:** no aparecieron en los de hoy.
 
 ## Ya corregido
 
-- El final ya no repite el gancho completo (E2) en los 4 del 22 y 23 dic, y el último cuadro es el del inicio.
-- Objeto del gancho del s 3 al s 8: los 8 del 20 al 23 dic (nadie te ve, en el límite).
+- El final ya no repite el gancho completo (E2) en los 6 del 22 al 24 dic, y el último cuadro es el del inicio.
 - Cambio grande antes del s 2.5, cuadro 0 con el objeto del gancho, volumen parejo, chips de serie y de E1, nombres de juego sin partir.
 
 ## Qué mejorar (va a "Calidad: corregir en los próximos Shorts" de la guía)
@@ -43,6 +41,6 @@ De los que seguían viendo al empezar cada tramo, qué parte se fue:
 1. El objeto del gancho sigue hasta el s 8 completo, y le pasa algo nuevo.
 2. En el s 3–16, ni año, ni lugar, ni fuente en un letrero.
 3. Nada pasa del 85 % del ancho y el subtítulo no tapa el dibujo.
-4. **Ampliado:** en un fundido los letreros no se enciman, y ningún letrero queda tapado por otro dibujo (Mario 3 caballo s 20).
-5. Ni la mascota ni Glitch tapan lo que se explica.
+4. En un fundido los letreros no se enciman, y ningún letrero queda tapado por otro dibujo.
+5. **Nuevo:** ningún letrero por arriba de y 150 ni encima del logo (GTA VI misión s 3); ni la mascota ni Glitch tapan lo que se explica.
 6. El nombre de un juego nunca se parte entre dos subtítulos.

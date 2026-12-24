@@ -859,3 +859,23 @@ Más subs: Creeper iba a ser un cerdo (6; 97 % vista media), Pac-Man (3; 84 %), 
 **Experimento nuevo:** ninguno (ya hay 3 activos: E1, E2, E3).
 
 **Problemas:** **el Short de la noche (Mario 3 caballo) no salió:** Zapier dio 429 tres veces y el respaldo de Metricool marcó ERROR por el límite de la cuenta (el límite sigue desde el 11 dic). Se avisó a Dany por notificación y se aclaró en `INSTRUCCIONES-SHORTS.md` (regla 2) qué hacer con un 429. Calidad nueva: en Mario 3 caballo (s 20) el cuaderno tapa la mitad del letrero de la barra.
+
+## 2026-12-24 — Revisión automática (YouTube Analytics vía Zapier)
+
+**Fuentes:** Analytics por video (1 nov–23 dic; llega hasta el **22 dic**), por día, fuentes de tráfico, tipo de contenido y 2 curvas nuevas (GTA VI ni sus creadores, Duck Hunt); Data API (24 dic, ~18:45 ET) para vistas, likes y comentarios de los 97 videos y para el canal parecido; Metricool (post programado del 24 dic). Tablas: `METRICAS-POR-VIDEO.md`; calidad: `CALIDAD.md`.
+
+**Canal (7 días con datos, 16–22 dic, vs 9–15 dic):** 17,954 vistas vs 17,826 (igual) · **likes 126 vs 208 (0.70 vs 1.17 por 100 vistas, −39 %)** · **subs 14 ganados y 5 perdidos vs 11 y 2 (0.78 vs 0.62 por 1,000 vistas)** · 47 % se queda vs 48 %. Hoy **65** suscriptores (igual que ayer).
+
+**Canal parecido (el mismo desde el 20 dic; se cambia el 27 dic): Crónicas del cartucho** (`UCUHL7-bGN2zH7WTzLjS4B0g`). **541 suscriptores (+28 desde ayer; nosotros 0).** En 7 días: 13 Shorts ellos, 12 nosotros (+2 que no salieron). Sus 16 con 48 h+: ~8,380 vistas (mediana 6,290), 3.09 likes por 100, 0.27 comentarios por 1,000; nuestros 16 del 15–22 dic: ~1,280 vistas, ~0.75 likes por 100. **Lo nuevo de hoy:** movieron su segundo Short a la tarde-noche (17:00 y 19:30 ET el 23 dic, 17:00 el 24; antes 13:00 y 18:00), dentro del pico de 6–8 pm de nuestro público; su mejor de la semana (Pokémon, 24 k vistas en 26 h) salió a las 17:00. Un solo dato: no se cambia nada (las horas no las toca el analista). En comentarios ya les ganamos con E1 (0.43 vs 0.27 por 1,000).
+
+**Experimentos y pruebas decididos hoy:**
+- *E1 (pregunta de recuerdo):* 4 con 48 h, solo 1 sin GTA VI → **SIGUE**. GTA VI con E1 0.75 vs 0.60 likes por 100 sin él (+25 %); **comentarios 0.43 vs 0.09 por 1,000 (×5)**; % visto 70 vs 68. Se decide con el Short de la noche del 25 (cuenta el 27).
+- *E2 (bucle que no se nota):* 2 con 48 h → SIGUE, primera señal buena: en el último 10 % se va 9–10 % vs 39–45 % sin E2; 76 % vs 67 % visto.
+- *E3:* empieza el 25 en la noche (Resident Evil, puerta).
+- *Prueba corta (Dany):* 11 vs 11 → likes 0.99 vs 0.69 (+43 %), visto 74 vs 62 %, subs 1.00 vs 0.60 por 1,000 (+67 %). Gana en los tres; se decide el 26 dic.
+- *GTA VI (Dany):* 5 vs 11 → subs 0.35 vs 1.04 por 1,000 (−66 %), likes 0.69 vs 0.78 (−12 %). Termina el 25 dic.
+- *Series, comentario, "¿qué pasa si…?", 3D:* faltan datos (la serie del 24 se quedó en 1 parte).
+
+**Experimento nuevo:** ninguno (ya hay 3 activos: E1, E2, E3).
+
+**Problemas:** **el Short de la noche (GTA VI misión, Parte 2) no salió** — segundo día seguido: Zapier dio 429 dos veces y se programó en Metricool (17:00 ET), que volvió a dar ERROR por el límite de la cuenta. La tarea no siguió los reintentos de 10 minutos de `INSTRUCCIONES-SHORTS.md` (regla 2); se aclaró ahí. Se avisó a Dany por notificación con la ruta del .mp4. Calidad nueva: en GTA VI misión (s 3) el letrero queda encima del logo, pegado a la orilla de arriba.
