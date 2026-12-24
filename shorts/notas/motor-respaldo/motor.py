@@ -2199,6 +2199,7 @@ def persona(F, oficio="civil", x=540, y=1500, tam=520, col=None, cara="feliz", g
         _pieza(c, _pe_traza_rr(sd * lx_ - lw_ / 2, -20, lw_, 16 - lift, 4.5 + 1.5 * gg), ropa2, (sd * lx_ - lw_ / 2 - 0.2, -20, sd * lx_ + lw_ / 2 + 0.2, -4), lw=lw, brillo=False)
         zap = hx("3A2A28") if oficio not in ("ninja",) else hx("2C3060")
         if oficio == "caballero": zap = hx("8E9AB8")
+        zap = _ZAPATO.get(oficio, zap)                               # 24 dic: botas y sandalias por oficio
         zx_ = sd * (lx_ + 1.5)
         _pieza(c, _pe_elipse(zx_, -3.8 - lift, 8.8 + 1.5 * gg, 4.6), zap, (zx_ - 9, -9 - lift, zx_ + 9, 1 - lift), lw=lw, brillo=False)
     # torso
@@ -2277,7 +2278,7 @@ def persona(F, oficio="civil", x=540, y=1500, tam=520, col=None, cara="feliz", g
         c.move_to(-15, -54); c.curve_to(-9, -42, 9, -42, 15, -54); c.set_source_rgba(*_mezcla(ropa, (0, 0, 0.1), 0.4), 1); c.set_line_width(5); c.stroke()
         for sd in (-1, 1): c.move_to(sd * 5, -47); c.line_to(sd * 5.5, -37); c.set_source_rgba(1, 1, 1, 0.95); c.set_line_width(1.7); c.stroke()
         c.move_to(-12, -16); c.line_to(-9, -27); c.line_to(9, -27); c.line_to(12, -16); c.set_source_rgba(*_mezcla(ropa, (0, 0, 0.1), 0.4), 1); c.set_line_width(1.8); c.stroke()
-    elif oficio in ("policia", "ladron", "ladrona", "turista"): _ropa_nueva(c, oficio, ropa, ropa2)      # 18 dic
+    elif oficio in _ROPA_NUEVA: _ropa_nueva(c, oficio, ropa, ropa2)      # 18 dic (24 dic: también astronauta, romano, general)
     elif oficio == "civil":
         c.move_to(-8, -55); c.curve_to(-6, -48, 6, -48, 8, -55); c.set_source_rgba(*_mezcla(ropa, (1, 1, 1), 0.35), 1); c.set_line_width(2.4); c.stroke()
     c.restore()
@@ -2328,6 +2329,7 @@ def persona(F, oficio="civil", x=540, y=1500, tam=520, col=None, cara="feliz", g
         brazos[sd] = (lerp(q[0], p[0], g_in), lerp(q[1], p[1], g_in))
     manga = ropa if oficio not in ("plomero",) else camisa
     guante = hx("8E9AB8")[:3] if oficio == "caballero" else (hx("2C3060")[:3] if oficio == "ninja" else None)
+    if oficio in _GUANTE: guante = _GUANTE[oficio][:3]
     hy_ = -74
     # cabeza: orejas, cara, pelo / sombrero
     def dibuja_cabeza():
@@ -2398,7 +2400,7 @@ def persona(F, oficio="civil", x=540, y=1500, tam=520, col=None, cara="feliz", g
         elif gesto == "festeja": pass
         else:
             hx_, hy2 = brazos[1]
-            if o["prop"] == "escudo": hx_, hy2 = brazos[-1]; hx_ -= 4
+            if o["prop"] in ("escudo", "escudo_romano"): hx_, hy2 = brazos[-1]; hx_ -= 4
             if o["prop"] == "prismaticos": hx_, hy2 = (0, -38) if gesto == "sostiene" else (hx_, hy2)
             _pe_prop(c, o["prop"], hx_, hy2, lw, t)
     c.pop_group_to_source(); c.paint_with_alpha(a)
@@ -7385,3 +7387,229 @@ def _vapor():
     hp = n - np.concatenate([[0], n[:-1]]) * 0.97                                             # ruido agudo (siseo)
     return hp * 0.35 * np.minimum(1, tt / 0.05) * np.exp(-np.maximum(0, tt - 0.6) * 8)
 SFX.update(galope=_galope, vapor=_vapor)
+
+# ---------- 24 dic 2026 (director de arte): 3 personas nuevas, cohete, excavadora y sonido de despegue ----------
+# Para los temas que vienen (temas.md): Apolo 11 / chips → "astronauta" y cohete(); romanos → "romano"; Napoleón → "general";
+# Atari enterró sus juegos en el desierto → excavadora(). Todo genérico: traje sin agencia ni bandera de ningún país, legionario
+# de libro de historia, oficial de 1800 sin insignias reales, máquina sin marca.
+#    persona(F, "astronauta" | "romano" | "general", x, y, tam, ...)  (mismos gestos de siempre; en RETRO salen como sprite)
+#    cohete(F, x, y_suelo, tam=700, col="rojo", t=t, k=1, despega=0→1, fuego=None)   despega 0 = en la plataforma; 0→1 sube
+#       acelerando, con fuego que parpadea, resplandor, humo en la base y temblor. fuego=0..1 para prender el motor sin subir.
+#    excavadora(F, x, y_suelo, tam=700, col="FFB82E", t=t, k=1, vel=1, pala=0→1, quien=None, voltea=False)   oruga que
+#       rueda, cabina con quien maneja (quien=lambda f, x, y, tam: persona(f, "civil", x, y, tam, gesto="maneja", t=t)), humo del
+#       escape, pala que sube (pala=1) y tierra que salta enfrente al avanzar.
+#    sfx: ("despegue", t, vol) rugido grave de motor de cohete (2.4 s); ("motor_diesel", t, vol) motor de máquina (1.5 s).
+OFICIOS.update(astronauta=dict(ropa=hx("EEF1F7"), ropa2=hx("DCE1EB"), som="casco_espacial", prop="bandera", piel="media", pelo="negro"),
+               romano=dict(ropa=hx("C3CAD6"), ropa2=hx("B8322E"), som="casco_romano", prop="escudo_romano", piel="morena", pelo="negro"),
+               general=dict(ropa=hx("2E3F7A"), ropa2=hx("F2EEE4"), som="bicornio", prop="catalejo", piel="clara", pelo="cafe"))
+_ROPA_NUEVA = {"policia", "ladron", "ladrona", "turista", "astronauta", "romano", "general"}
+_ZAPATO = {"astronauta": hx("BFC6D4"), "romano": hx("8A5A3A"), "general": hx("1E1A24")}
+_GUANTE = {"astronauta": hx("DCE1EB"), "general": hx("F6F6F2")}
+_ropa_nueva0 = _ropa_nueva
+def _ropa_nueva(c, oficio, ropa, ropa2):
+    lu, os_, li = _ob_tonos(ropa)
+    if oficio == "astronauta":                                 # traje con costuras, caja de control y mangueras
+        for yy in (-40, -27): c.move_to(-22, yy); c.curve_to(-8, yy + 2.5, 8, yy + 2.5, 22, yy); c.set_source_rgba(*li, 0.35); c.set_line_width(1.1); c.stroke()
+        c.set_line_cap(cairo.LINE_CAP_ROUND)
+        for sd, col in ((-1, "4F8BFF"), (1, "FF5D73")):
+            c.move_to(sd * 6, -38); c.curve_to(sd * 14, -34, sd * 20, -42, sd * 19, -52); c.set_source_rgba(*_ob_tonos(hx(col)[:3])[2], 1); c.set_line_width(4.4); c.stroke()
+            c.move_to(sd * 6, -38); c.curve_to(sd * 14, -34, sd * 20, -42, sd * 19, -52); c.set_source_rgba(*hx(col)[:3], 1); c.set_line_width(2.6); c.stroke()
+        _pieza(c, _pe_traza_rr(-10, -46, 20, 13, 2.5), hx("8E97AE")[:3], (-10, -46, 10, -33), lw=1.0, brillo=False)
+        for i, col in enumerate(("FF4D5E", "FFC23A", "3BE38A")): c.arc(-5.5 + i * 5.5, -39.5, 1.9, 0, 6.3); c.set_source_rgba(*hx(col)[:3], 1); c.fill()
+        c.rectangle(-22, -22, 44, 4.5); c.set_source_rgba(*os_, 1); c.fill()
+        c.arc(-14, -50, 3.6, 0, 6.3); c.set_source_rgba(*hx("3D5BC4")[:3], 1); c.fill(); _estrella_camino(c, -14, -50, 2.4); c.set_source_rgba(1, 1, 1, 1); c.fill()
+    elif oficio == "romano":                                   # armadura de tiras, hombreras, cinturón y faldón de cuero
+        for yy in (-49, -43, -37, -31):
+            c.move_to(-23, yy); c.curve_to(-8, yy + 3, 8, yy + 3, 23, yy); c.set_source_rgba(*li, 0.9); c.set_line_width(1.6); c.stroke()
+            c.move_to(-23, yy + 1.6); c.curve_to(-8, yy + 4.6, 8, yy + 4.6, 23, yy + 1.6); c.set_source_rgba(1, 1, 1, 0.55); c.set_line_width(0.9); c.stroke()
+        for sd in (-1, 1):
+            c.move_to(sd * 23, -56); c.curve_to(sd * 14, -57, sd * 10, -53, sd * 9, -48); c.set_source_rgba(*li, 1); c.set_line_width(1.4); c.stroke()
+        c.rectangle(-22, -27, 44, 5); c.set_source_rgba(0.42, 0.26, 0.16, 1); c.fill()
+        for px in range(-17, 20, 7): c.arc(px, -24.5, 1.3, 0, 6.3); c.set_source_rgba(1, 0.78, 0.3, 1); c.fill()
+        for i, px in enumerate(range(-21, 22, 6)):
+            rrect(c, px, -22, 5, 9, 1.5); c.set_source_rgba(*((0.55, 0.34, 0.2) if i % 2 else (0.47, 0.28, 0.16)), 1); c.fill()
+    elif oficio == "general":                                  # casaca de 1800: pechera blanca, botones dorados, faja y hombreras
+        c.rectangle(-8, -55, 16, 30); c.set_source_rgba(*ropa2, 1); c.fill()
+        for sd in (-1, 1):
+            c.move_to(sd * 8, -55); c.line_to(sd * 8, -25); c.set_source_rgba(*hx("C8A43A")[:3], 1); c.set_line_width(1.4); c.stroke()
+            for yy in (-48, -40, -32): c.arc(sd * 12, yy, 1.8, 0, 6.3); c.set_source_rgba(*hx("FFD45A")[:3], 1); c.fill(); c.arc(sd * 12 - 0.6, yy - 0.6, 0.6, 0, 6.3); c.set_source_rgba(1, 1, 1, 0.9); c.fill()
+            _pieza(c, _pe_elipse(sd * 16, -53, 8, 3.6), hx("FFC23A")[:3], (sd * 16 - 8, -57, sd * 16 + 8, -49), lw=0.9, brillo=False)
+            for j in range(5): c.move_to(sd * (10 + j * 3), -50); c.line_to(sd * (10 + j * 3), -45); c.set_source_rgba(*hx("E0A02A")[:3], 1); c.set_line_width(1.2); c.stroke()
+        c.rectangle(-22, -25, 44, 6); c.set_source_rgba(*hx("C8323E")[:3], 1); c.fill()
+        c.move_to(-22, -22); c.line_to(22, -22); c.set_source_rgba(1, 0.6, 0.6, 0.5); c.set_line_width(1); c.stroke()
+    else: _ropa_nueva0(c, oficio, ropa, ropa2)
+
+_pe_sombrero1 = _pe_sombrero
+def _pe_sombrero(c, som, lw, t, pelo):
+    P = _pieza; hy = -74
+    if som == "casco_espacial":                                # casco de burbuja con visera dorada levantada y aro del cuello
+        P(c, _pe_traza_rr(-20, hy + 19, 40, 8, 4), hx("AEB6C8")[:3], (-20, hy + 19, 20, hy + 27), lw=lw, brillo=False)
+        c.new_path(); c.arc(0, hy - 2, 31, 0, 6.3); c.set_source(rgrad(-10, hy - 14, 4, 34, [(0, (0.85, 0.95, 1, 0.10)), (0.8, (0.6, 0.8, 1, 0.16)), (1, (0.5, 0.7, 1, 0.42))])); c.fill()
+        c.save(); c.new_path(); c.arc(0, hy - 2, 31, 0, 6.3); c.clip()
+        c.rectangle(-34, hy - 40, 68, 22); c.set_source(lgrad(0, hy - 40, 0, hy - 18, [(0, (1, 0.86, 0.35, 0.95)), (0.6, (0.95, 0.65, 0.2, 0.92)), (1, (0.7, 0.4, 0.1, 0.92))])); c.fill()
+        c.move_to(-34, hy - 18); c.line_to(34, hy - 18); c.set_source_rgba(0.45, 0.25, 0.05, 1); c.set_line_width(1.4); c.stroke()
+        c.restore()
+        c.new_path(); c.arc(0, hy - 2, 31, 0, 6.3); c.set_source_rgba(0.25, 0.3, 0.45, 1); c.set_line_width(3.6); c.stroke()
+        c.new_path(); c.arc(0, hy - 2, 31, 0, 6.3); c.set_source_rgba(0.95, 0.97, 1, 1); c.set_line_width(2.0); c.stroke()
+        c.new_path(); c.arc(0, hy - 2, 25, math.pi * 1.08, math.pi * 1.42); c.set_source_rgba(1, 1, 1, 0.85); c.set_line_width(3.2); c.set_line_cap(cairo.LINE_CAP_ROUND); c.stroke()
+        c.new_path(); c.arc(-19, hy + 8, 2.2, 0, 6.3); c.set_source_rgba(1, 1, 1, 0.7); c.fill()
+        P(c, _pe_traza_rr(27, hy - 6, 7, 9, 2), hx("8E97AE")[:3], (27, hy - 6, 34, hy + 3), lw=lw * 0.7, brillo=False)
+        c.arc(30.5, hy - 1.5, 2.2, 0, 6.3); c.set_source_rgba(1, 1, 0.8, 0.6 + 0.4 * (math.sin(t * 5) > 0)); c.fill()
+    elif som == "casco_romano":                                # casco de hierro, guardanucas, carrilleras y cresta roja de cerdas
+        sw = math.sin(t * 2.2) * 1.2
+        def cr(q): q.move_to(-20, hy - 27); q.curve_to(-20 + sw, hy - 50, 20 + sw, hy - 50, 20, hy - 27); q.close_path()
+        P(c, cr, hx("D9333F")[:3], (-20, hy - 50, 20, hy - 27), lw=lw, brillo=False)
+        for i in range(9):
+            u = -16 + i * 4; c.move_to(u * 0.9, hy - 28); c.line_to(u * 1.05 + sw, hy - 44 + abs(u) * 0.35); c.set_source_rgba(0.55, 0.08, 0.12, 0.8); c.set_line_width(1.1); c.stroke()
+        P(c, _pe_traza_rr(-3, hy - 32, 6, 6, 1.5), hx("C8A43A")[:3], (-3, hy - 32, 3, hy - 26), lw=lw * 0.6, brillo=False)
+        P(c, lambda q: (q.move_to(-24, hy - 4), q.curve_to(-24, hy - 36, 24, hy - 36, 24, hy - 4), q.close_path()), hx("BFC7D4")[:3], (-24, hy - 32, 24, hy - 4), lw=lw)
+        P(c, _pe_traza_rr(-27, hy - 8, 54, 5, 2.4), hx("9AA3B5")[:3], (-27, hy - 8, 27, hy - 3), lw=lw * 0.8, brillo=False)
+        for sd in (-1, 1):
+            P(c, lambda q, sd=sd: (q.move_to(sd * 18, hy - 5), q.line_to(sd * 24, hy - 5), q.line_to(sd * 23, hy + 14), q.curve_to(sd * 21, hy + 18, sd * 17, hy + 17, sd * 16, hy + 12), q.close_path()), hx("AEB7C6")[:3], (min(sd * 16, sd * 24), hy - 5, max(sd * 16, sd * 24), hy + 18), lw=lw * 0.8, brillo=False)
+            c.arc(sd * 20.5, hy + 2, 1.2, 0, 6.3); c.set_source_rgba(1, 0.8, 0.35, 1); c.fill()
+    elif som == "bicornio":                                    # sombrero de dos picos, de lado, con orilla dorada y escarapela
+        def bi(q): q.move_to(-40, hy - 10); q.curve_to(-24, hy - 22, -14, hy - 46, 0, hy - 46); q.curve_to(14, hy - 46, 24, hy - 22, 40, hy - 10); q.curve_to(22, hy - 14, -22, hy - 14, -40, hy - 10); q.close_path()
+        P(c, bi, hx("23202E")[:3], (-40, hy - 46, 40, hy - 10), lw=lw)
+        c.move_to(-38, hy - 11); c.curve_to(-24, hy - 22, -14, hy - 44, 0, hy - 44); c.curve_to(14, hy - 44, 24, hy - 22, 38, hy - 11); c.set_source_rgba(*hx("E8B93A")[:3], 1); c.set_line_width(2.2); c.stroke()
+        for r_, col in ((6.5, "C8323E"), (4.2, "F4F2EC"), (2.0, "2E3F7A")): c.arc(-12, hy - 22, r_, 0, 6.3); c.set_source_rgba(*hx(col)[:3], 1); c.fill()
+        c.move_to(-12, hy - 16); c.line_to(-12, hy - 34); c.set_source_rgba(*hx("E8B93A")[:3], 1); c.set_line_width(1.4); c.stroke()
+    else: _pe_sombrero1(c, som, lw, t, pelo)
+
+_pe_prop1 = _pe_prop
+def _pe_prop(c, prop, x, y, lw, t, arriba=False):
+    P = _pieza
+    if prop == "bandera":                                      # asta con bandera genérica que ondea (sin país)
+        c.save(); c.translate(x, y)
+        P(c, _pe_traza_rr(-1.6, -62, 3.2, 68, 1.6), hx("C9CDD9")[:3], (-2, -62, 2, 6), lw=lw * 0.7, brillo=False)
+        def fl(q):
+            q.move_to(1.5, -60)
+            for i in range(9): u = i / 8; q.line_to(1.5 + 30 * u, -60 + 2.4 * math.sin(u * 5 - t * 6) * u)
+            for i in range(8, -1, -1): u = i / 8; q.line_to(1.5 + 30 * u, -40 + 2.4 * math.sin(u * 5 - t * 6 + 0.4) * u)
+            q.close_path()
+        P(c, fl, hx("12B5A6")[:3], (1, -62, 32, -38), lw=lw * 0.8, brillo=False)
+        c.arc(16, -50, 4.5, 0, 6.3); c.set_source_rgba(1, 1, 1, 0.95); c.fill()
+        c.restore()
+    elif prop == "escudo_romano":                              # escudo rectangular curvo con orilla dorada y centro de metal
+        c.save(); c.translate(x - 4, y - 6)
+        P(c, _pe_traza_rr(-15, -24, 30, 46, 5), hx("C22E34")[:3], (-15, -24, 15, 22), lw=lw)
+        rrect(c, -12, -21, 24, 40, 3.5); c.set_source_rgba(1, 0.78, 0.3, 1); c.set_line_width(1.6); c.stroke()
+        for yy in (-12, 10): c.move_to(-11, yy); c.line_to(11, yy); c.set_source_rgba(1, 0.78, 0.3, 0.9); c.set_line_width(1.2); c.stroke()
+        P(c, _pe_elipse(0, -1, 6, 6), hx("D9DEE8")[:3], (-6, -7, 6, 5), lw=lw * 0.7, brillo=True)
+        c.move_to(-13, -18); c.curve_to(-14, 0, -14, 10, -12, 18); c.set_source_rgba(1, 0.6, 0.6, 0.35); c.set_line_width(2); c.stroke()
+        c.restore()
+    elif prop == "catalejo":                                   # catalejo de latón
+        c.save(); c.translate(x, y); c.rotate(-0.5 if not arriba else -1.2)
+        for x0, x1, r_, col in ((-4, 12, 3.2, "B9802E"), (10, 24, 4.0, "D9A23A"), (22, 34, 5.0, "E8B94A")):
+            P(c, _pe_traza_rr(x0, -r_, x1 - x0, 2 * r_, 1.5), hx(col)[:3], (x0, -r_, x1, r_), lw=lw * 0.7, brillo=False)
+        c.arc(34, 0, 3.6, 0, 6.3); c.set_source_rgba(0.6, 0.85, 1, 1); c.fill(); c.restore()
+    else: _pe_prop1(c, prop, x, y, lw, t, arriba)
+
+def cohete(F, x, y, tam=700, col="rojo", t=0.0, k=1.0, a=1.0, despega=0.0, fuego=None, voltea=False):
+    if k <= 0.01 or a <= 0.01: return
+    u = max(0.0, min(1.0, despega)); fu = (min(1.0, 0.35 + u * 3) if u > 0 else 0.0) if fuego is None else max(0.0, min(1.0, fuego))
+    s = tam / 200.0; c = F.c; b = _ob_col(col); luz, osc, li = _ob_tonos(b)
+    sube = 1700 * u ** 2.2; tiembla = (3.5 * math.sin(t * 61) + 2 * math.sin(t * 37)) * fu * s * 0.6
+    if fu > 0.01 and sube < 400:                               # humo de la base: nubes que se abren a los lados
+        for i in range(10):
+            q = ((t * 0.7) + i / 10) % 1; sd = -1 if i % 2 else 1; r_ = (18 + 42 * q) * s * (0.6 + 0.4 * fu)
+            xx = x + sd * (20 + 120 * q) * s; yy = y - 8 * s - 25 * q * s
+            c.arc(xx, yy, r_, 0, 6.3); c.set_source(rgrad(xx - r_ * 0.3, yy - r_ * 0.3, r_ * 0.1, r_, [(0, (1, 1, 1, 0.9 * fu * (1 - q) * a)), (1, (0.72, 0.74, 0.82, 0.75 * fu * (1 - q) * a))])); c.fill()
+    _ob_sombra(c, x, y, 60 * s * k, 10 * s * k, a * max(0, 1 - sube / 500))
+    sx, sy, ro = _entrada(k); F.save(); [(q.translate(x + tiembla, y - sube), q.rotate(ro), q.scale(s * sx * (-1 if voltea else 1), s * sy)) for q in F.both()]
+    P = lambda fn, cc, caja, lw=1.8, br=True: _pieza(c, fn, hx(cc)[:3] if isinstance(cc, str) else cc, caja, lw=lw, brillo=br)
+    if fu > 0.01:                                              # fuego: resplandor, llama exterior naranja y centro blanco
+        lf = (55 + 60 * fu) * (1 + 0.12 * math.sin(t * 43) + 0.06 * math.sin(t * 71))
+        F.g.set_source(rgrad(0, 40, 4, 64, [(0, (1, 0.7, 0.3, 0.42 * fu * a)), (1, (1, 0.4, 0.1, 0))])); F.g.arc(0, 40, 64, 0, 6.3); F.g.fill()
+        for w_, l_, cols in ((24, 1.0, ((1, 0.45, 0.1), (1, 0.25, 0.1))), (15, 0.72, ((1, 0.85, 0.3), (1, 0.6, 0.15))), (7, 0.42, ((1, 1, 0.95), (1, 0.95, 0.6)))):
+            c.move_to(-w_, 2); c.curve_to(-w_ * 1.1, 2 + lf * l_ * 0.4, -w_ * 0.3, 2 + lf * l_ * 0.8, 0, 2 + lf * l_)
+            c.curve_to(w_ * 0.3, 2 + lf * l_ * 0.8, w_ * 1.1, 2 + lf * l_ * 0.4, w_, 2); c.close_path()
+            c.set_source(lgrad(0, 2, 0, 2 + lf * l_, [(0, (*cols[0], a)), (1, (*cols[1], 0.0))])); c.fill()
+    P(lambda q: (q.move_to(-16, -22), q.line_to(16, -22), q.line_to(22, 2), q.line_to(-22, 2), q.close_path()), "4A4E6A", (-22, -22, 22, 2), br=False)
+    for sd in (-1, 1):                                         # aletas
+        P(lambda q, sd=sd: (q.move_to(sd * 22, -80), q.curve_to(sd * 44, -60, sd * 50, -30, sd * 50, -4), q.line_to(sd * 22, -24), q.close_path()), b, (min(sd * 22, sd * 50), -80, max(sd * 22, sd * 50), -4))
+    cu = lambda q: (q.move_to(-25, -24), q.line_to(-25, -150), q.curve_to(-25, -166, -16, -172, 0, -174), q.curve_to(16, -172, 25, -166, 25, -150), q.line_to(25, -24), q.close_path())
+    P(cu, "F4F6FB", (-25, -174, 25, -24), 2.0)
+    _recorte(c, cu, lambda q: (q.rectangle(-30, -66, 60, 12), q.set_source_rgba(*b, 1), q.fill(), q.rectangle(10, -174, 20, 150), q.set_source_rgba(*osc, 0.18), q.fill()))
+    P(lambda q: (q.move_to(-24, -152), q.curve_to(-22, -178, -8, -196, 0, -206), q.curve_to(8, -196, 22, -178, 24, -152), q.curve_to(10, -148, -10, -148, -24, -152), q.close_path()), b, (-24, -206, 24, -148))
+    c.arc(0, -116, 15, 0, 6.3); c.set_source_rgba(*li, 1); c.fill()
+    c.arc(0, -116, 12.5, 0, 6.3); c.set_source_rgba(0.75, 0.78, 0.88, 1); c.fill()
+    c.arc(0, -116, 9.5, 0, 6.3); c.set_source(rgrad(-3, -119, 1, 10, [(0, (0.75, 0.95, 1, 1)), (1, (0.15, 0.4, 0.8, 1))])); c.fill()
+    c.arc(-3.5, -119.5, 2.8, 0, 6.3); c.set_source_rgba(1, 1, 1, 0.9); c.fill()
+    for yy in (-90, -40): c.move_to(-25, yy); c.line_to(25, yy); c.set_source_rgba(*_ob_tonos(hx("F4F6FB")[:3])[2], 0.5); c.set_line_width(1.2); c.stroke()
+    _recorte(c, cu, lambda q: _ob_brillo_pasa(q, (-25, -174, 25, -24), t))
+    F.restore()
+globals()["cohete"] = _con_pop(cohete)
+
+def excavadora(F, x, y, tam=700, col="FFB82E", t=0.0, k=1.0, a=1.0, vel=1.0, pala=0.0, voltea=False, quien=None, humo_=True):
+    if k <= 0.01 or a <= 0.01: return
+    s = tam / 200.0; c = F.c; b = hx(col)[:3] if isinstance(col, str) and col not in OBJETO_COLORES else _ob_col(col); luz, osc, li = _ob_tonos(b); v = max(-1.0, min(1.0, vel))
+    _ob_sombra(c, x, y, 95 * s * k, 11 * s * k, a)
+    sx, sy, ro = _entrada(k); F.save(); [(q.translate(x, y), q.rotate(ro), q.scale(s * sx * (-1 if voltea else 1), s * sy)) for q in F.both()]
+    P = lambda fn, cc, caja, lw=1.8, br=True: _pieza(c, fn, hx(cc)[:3] if isinstance(cc, str) else cc, caja, lw=lw, brillo=br)
+    if abs(v) > 0.05:                                          # tierra que salta enfrente de la pala
+        for i in range(12):
+            q = ((t * 1.8) + i / 12) % 1; xx = 104 + 30 * q * (0.5 + _ez(3, i)); yy = -6 - 46 * math.sin(math.pi * q) * (0.4 + _ez(4, i))
+            c.arc(xx, yy, 3 + 4 * _ez(5, i), 0, 6.3); c.set_source_rgba(0.55, 0.36, 0.2, 0.95 * (1 - q) * abs(v)); c.fill()
+    vib = 0.9 * math.sin(t * 34) * (0.4 + 0.6 * abs(v))
+    # oruga: banda, ruedas que giran y tacos que avanzan
+    oru = _pe_traza_rr(-86, -34, 150, 34, 17)
+    P(oru, "2E2A38", (-86, -34, 64, 0), br=False)
+    def tacos(q):
+        d = (t * v * 42) % 12
+        for i in range(-1, 14): q.rectangle(-80 + i * 12 - d, -34, 6, 5); q.rectangle(-80 + i * 12 + d, -5, 6, 5)
+        q.set_source_rgba(0.45, 0.43, 0.52, 1); q.fill()
+    _recorte(c, oru, tacos)
+    for i, px in enumerate((-66, -36, -6, 24, 48)):
+        r_ = 12 if i in (0, 4) else 10; ang = t * v * 4.2
+        P(_pe_elipse(px, -17, r_, r_), "8E97AE", (px - r_, -17 - r_, px + r_, -17 + r_), br=False)
+        for j in range(3): an = ang + j * 2.094; c.move_to(px, -17); c.line_to(px + (r_ - 3) * math.cos(an), -17 + (r_ - 3) * math.sin(an)); c.set_source_rgba(0.3, 0.3, 0.4, 1); c.set_line_width(2); c.stroke()
+        c.arc(px, -17, 3, 0, 6.3); c.set_source_rgba(0.3, 0.3, 0.4, 1); c.fill()
+    F.save(); [q.translate(0, vib) for q in F.both()]
+    # brazos y pala (detrás del cuerpo) que suben con pala=1
+    py_ = -26 - 52 * max(0.0, min(1.0, pala))
+    for dy, cc in ((0, "4A4E6A"), (-14, "5A5F80")):
+        c.move_to(30, -48 + dy); c.line_to(92, py_ + dy * 0.6); c.set_source_rgba(*_ob_tonos(hx(cc)[:3])[2], 1); c.set_line_width(10); c.set_line_cap(cairo.LINE_CAP_ROUND); c.stroke()
+        c.move_to(30, -48 + dy); c.line_to(92, py_ + dy * 0.6); c.set_source_rgba(*hx(cc)[:3], 1); c.set_line_width(7); c.stroke()
+    c.move_to(36, -62); c.line_to(80, py_ - 18); c.set_source_rgba(0.85, 0.88, 0.95, 1); c.set_line_width(3.2); c.stroke()
+    bl = lambda q: (q.move_to(84, py_ - 46), q.curve_to(104, py_ - 44, 118, py_ - 10, 116, py_ + 26), q.line_to(96, py_ + 26), q.curve_to(98, py_ - 2, 92, py_ - 24, 82, py_ - 30), q.close_path())
+    P(bl, _mezcla(b, (0.4, 0.2, 0), 0.25), (82, py_ - 46, 118, py_ + 26))
+    for j in range(3): c.move_to(90 + j * 3, py_ - 34 + j * 18); c.curve_to(100 + j * 3, py_ - 30 + j * 18, 104 + j * 2, py_ - 22 + j * 18, 106 + j * 2, py_ - 14 + j * 18); c.set_source_rgba(*osc, 0.5); c.set_line_width(1.4); c.stroke()
+    c.move_to(96, py_ + 26); c.line_to(116, py_ + 26); c.set_source_rgba(0.85, 0.88, 0.95, 1); c.set_line_width(3); c.stroke()
+    # cuerpo, motor y escape
+    P(_pe_traza_rr(-80, -74, 124, 42, 6), b, (-80, -74, 44, -32))
+    P(_pe_traza_rr(-2, -88, 50, 20, 5), b, (-2, -88, 48, -68))
+    for i in range(4): c.rectangle(6 + i * 9, -84, 5, 12); c.set_source_rgba(*osc, 1); c.fill()
+    _recorte(c, _pe_traza_rr(-80, -74, 124, 42, 6), lambda q: [(q.move_to(-80 + i * 22, -32), q.line_to(-70 + i * 22, -42), q.line_to(-60 + i * 22, -32), q.close_path()) for i in range(6)] and (q.set_source_rgba(0.12, 0.1, 0.16, 0.85), q.fill()))
+    P(_pe_traza_rr(28, -118, 7, 32, 2), "3A3F5C", (28, -118, 35, -86), br=False)
+    if humo_:
+        for i in range(5):
+            q = ((t * 1.1) + i / 5) % 1; r_ = 5 + 14 * q
+            c.arc(31.5 - 18 * q, -122 - 60 * q, r_, 0, 6.3); c.set_source_rgba(0.35, 0.33, 0.4, 0.6 * (1 - q) * (0.5 + 0.5 * abs(v))); c.fill()
+    # cabina con quien maneja y vidrio encima
+    cab = lambda q: (q.move_to(-74, -74), q.line_to(-74, -138), q.curve_to(-74, -144, -70, -146, -64, -146), q.line_to(-20, -146), q.curve_to(-12, -146, -8, -142, -8, -136), q.line_to(-6, -74), q.close_path())
+    P(cab, b, (-74, -146, -6, -74))
+    vid = lambda q: (q.move_to(-66, -82), q.line_to(-66, -132), q.curve_to(-66, -136, -64, -138, -60, -138), q.line_to(-20, -138), q.curve_to(-16, -138, -15, -134, -15, -130), q.line_to(-14, -82), q.close_path())
+    vid(c); c.set_source_rgba(0.12, 0.16, 0.28, 1); c.fill()
+    if quien:
+        rs = RETRO.get("sprite", True); RETRO["sprite"] = False; s0 = _SIN_SOMBRA[0]; _SIN_SOMBRA[0] = True
+        try: c.save(); vid(c); c.clip(); quien(F, -40, -62, 78); c.restore()
+        finally: RETRO["sprite"] = rs; _SIN_SOMBRA[0] = s0
+    vid(c); c.set_source(lgrad(-66, -138, -14, -82, [(0, (0.8, 0.95, 1, 0.55)), (0.5, (0.55, 0.8, 1, 0.22)), (1, (0.4, 0.6, 0.95, 0.35))])); c.fill()
+    c.move_to(-58, -130); c.line_to(-46, -90); c.set_source_rgba(1, 1, 1, 0.45); c.set_line_width(4); c.stroke()
+    c.arc(-12, -150, 5, 0, 6.3); c.set_source_rgba(1, 0.55, 0.1, 0.6 + 0.4 * (math.sin(t * 8) > 0)); c.fill()
+    F.g.arc(-12, -150, 14, 0, 6.3); F.g.set_source_rgba(1, 0.6, 0.1, 0.5 * (math.sin(t * 8) > 0)); F.g.fill()
+    F.restore(); F.restore()
+globals()["excavadora"] = _con_pop(excavadora)
+
+def _despegue():
+    L = int(2.4 * SR); tt = np.arange(L) / SR; n = _rng.standard_normal(L)
+    lp = np.zeros(L); acc = 0.0
+    for i in range(L): acc += 0.035 * (n[i] - acc); lp[i] = acc                           # ruido grave (rugido)
+    env = np.minimum(1, tt / 0.6) * np.exp(-np.maximum(0, tt - 1.8) * 5)
+    return lp * 9.0 * env * (1 + 0.25 * np.sin(2 * np.pi * 7 * tt))
+def _motor_diesel():
+    L = int(1.5 * SR); tt = np.arange(L) / SR
+    f = 38 + 6 * np.sin(2 * np.pi * 0.7 * tt); ph = 2 * np.pi * np.cumsum(f) / SR
+    golpe = (np.sin(ph) > 0.6).astype(float) * 0.6 + 0.4 * np.sin(ph * 2)
+    return golpe * 0.32 * np.minimum(1, tt / 0.1) * np.exp(-np.maximum(0, tt - 1.2) * 8) + 0.04 * _rng.standard_normal(L)
+SFX.update(despegue=_despegue, motor_diesel=_motor_diesel)
