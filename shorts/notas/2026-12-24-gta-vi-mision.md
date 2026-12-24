@@ -53,3 +53,7 @@ Base: protagonista → persona adulta realista inventada (ladrón genérico, gor
 - **Grupo:** Rockstar / GTA
 
 Video relacionado (para el aviso): GTA VI hizo DIFÍCIL robar coches 🚗 (Parte 1) — https://youtube.com/shorts/TNhP66PQCZ4
+
+## Publicación
+- Zapier (YouTube Upload Video): falló 2 veces con "429 Too Many Requests" (24 dic ~16:25 EST); no se subió nada al canal (revisado con find_video).
+- Respaldo Metricool: programado para el 24 dic 2026 a las 17:00 America/New_York (las 16:30 de la regla 17 ya habían pasado), post 484825224 — https://app.metricool.com/planner/calendar?blogId=8066507&openWithPostUuid=8912966686429495676 . Primer comentario: el de series (Parte 2).
