@@ -53,3 +53,5 @@ Video largo:
 - Grupo: PlayStation / terror clásico
 
 Video relacionado: Mario esconde una canción si no juegas 🎵 (https://youtube.com/shorts/MZY5lFQQFAY) — no hay otro Short de Resident Evil en los últimos 50; es el más visto de los últimos 30 días según la cola.
+
+Subida: Zapier falló 3 veces (25 dic 16:30–16:40 ET, "429 Too Many Requests" de YouTube). Respaldo Metricool: programado 25 dic 5:00 pm ET (4:30 ya había pasado; regla 17 = mismo día), post 486047114 · https://app.metricool.com/planner/calendar?blogId=8066507&openWithPostUuid=7973971141891936023
