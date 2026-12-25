@@ -879,3 +879,23 @@ Más subs: Creeper iba a ser un cerdo (6; 97 % vista media), Pac-Man (3; 84 %), 
 **Experimento nuevo:** ninguno (ya hay 3 activos: E1, E2, E3).
 
 **Problemas:** **el Short de la noche (GTA VI misión, Parte 2) no salió** — segundo día seguido: Zapier dio 429 dos veces y se programó en Metricool (17:00 ET), que volvió a dar ERROR por el límite de la cuenta. La tarea no siguió los reintentos de 10 minutos de `INSTRUCCIONES-SHORTS.md` (regla 2); se aclaró ahí. Se avisó a Dany por notificación con la ruta del .mp4. Calidad nueva: en GTA VI misión (s 3) el letrero queda encima del logo, pegado a la orilla de arriba.
+
+## 2026-12-25 — Revisión automática (YouTube Analytics vía Zapier)
+
+**Fuentes:** Analytics por video (25 nov–24 dic; llega hasta el **23 dic**), por día, fuentes de tráfico, tipo de contenido y 1 curva nueva (GTA VI nadie te ve); Data API (25 dic, ~18:40 ET) para vistas y likes de los 21 Shorts del 14–25 dic y para el canal parecido; Metricool (posts programados del 23–25 dic). Tablas: `METRICAS-POR-VIDEO.md`; calidad: `CALIDAD.md`.
+
+**Canal (7 días con datos, 17–23 dic, vs 10–16 dic):** **16,605 vistas vs 18,460 (−10 %)** · likes 115 vs 206 (0.69 vs 1.12 por 100) · subs 11 ganados y 5 perdidos vs 15 y 3 (0.66 vs 0.81 por 1,000). Hoy **66** suscriptores (+1). Es la primera semana en que bajan las vistas; coincide con la semana GTA VI y con 3 noches sin Short.
+
+**Canal parecido (el mismo desde el 20 dic; se cambia el 27 dic): Crónicas del cartucho** (`UCUHL7-bGN2zH7WTzLjS4B0g`). 547 suscriptores (+6 desde ayer; nosotros +1). En 7 días: 12 Shorts ellos, 11 nosotros (+3 que no salieron). Sus 11 con 48 h+: ~8,320 vistas, 2.65 likes por 100; nuestros 17 del 15–23 dic: ~1,300 vistas, ~0.76 likes por 100. **Lo nuevo de hoy:** **todos** sus títulos llevan 2–3 hashtags al final con el juego y la consola ("Escondió un POKÉMON y nadie lo supo 🤫 #pokemon #nintendo #shorts") y empiezan con lo que hizo alguien ("Escondieron…", "Metió a MARIO…", "Rompieron las REGLAS…"), no con el nombre del juego. Sus 5 títulos con "Escondió/Escondieron" promedian ~13,000 vistas. Nosotros: título sin hashtags y con el juego primero (regla 1 de CLAUDE.md, de Dany), y la búsqueda nos da solo 4 % de las vistas. Como el título es regla de Dany, no se cambia: va como propuesta.
+
+**Experimentos y pruebas decididos hoy:**
+- *E2 (bucle que no se nota):* 3 de 4 con 48 h → **SIGUE**, se decide mañana con robar coches. 77 % vs 67 % visto (+10 puntos); en el último 10 % se va 10 % en los tres (39–45 % sin E2); subs 0.79 vs 0.83 por 1,000.
+- *E1 (pregunta de recuerdo):* 5 con 48 h, solo 1 sin GTA VI → **SIGUE**. GTA VI con E1 0.75 vs 0.60 likes por 100 (+25 %). Se decide a más tardar el 30.
+- *E3 (clásico de los 90):* el primero (Resident Evil) no salió → 0 medidos.
+- *GTA VI (Dany, termina hoy):* 6 vs 11 → **subs 0.42 vs 1.02 por 1,000 (−59 %)**, likes 0.71 vs 0.78, vistas 1,229 vs 1,336. Propuesta: máximo 1 por semana.
+- *Prueba corta (Dany):* 11 vs 12 → sigue ganando en likes, % visto y subs. Termina mañana.
+- *Series, comentario, "¿qué pasa si…?", 3D:* faltan datos.
+
+**Experimento nuevo:** ninguno (ya hay 3 activos). **Siguiente en la fila** si mañana se decide E2: el comentario/descripción no cambia; candidato = título que empieza con lo que hizo alguien ("Escondieron…", "Nadie…") cuando el secreto es algo escondido, sin romper la regla 1 (nombre famoso en el título, menos de 50 caracteres).
+
+**Problemas:** **tercera noche seguida sin Short:** "Resident Evil: ¿Qué pasa si abres una puerta?" (25 dic) no se publicó — Zapier dio 429 tres veces y Metricool marcó ERROR "You have reached your Metricool account limit" (igual que Mario 3 caballo el 23 y GTA VI misión el 24). Los 3 videos están listos en `shorts/`. Por esto E1 y E3 no se pueden medir. Calidad nueva: GTA VI película s 20 (pantalla del cine vacía) y RE puerta s 20 (subtítulo encima de Glitch).

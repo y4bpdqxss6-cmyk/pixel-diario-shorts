@@ -1,59 +1,60 @@
 # Métricas por video — Pixel Diario
 
-Actualizado: **2026-12-24** (~18:50 ET) por el analista automático.
+Actualizado: **2026-12-25** (~18:45 ET) por el analista automático.
 
-Fuentes: YouTube Analytics API vía Zapier (por video, 1 nov–23 dic; los datos llegan hasta el **22 dic**) para % que se queda (engagedViews ÷ views), % visto, suscriptores y compartidos; YouTube Data API (24 dic, ~18:45 ET) para vistas, likes y comentarios de los 97 videos. Curvas de retención nuevas: GTA VI ni sus creadores y Duck Hunt (22 dic, 1 día de Analytics). Ritmo = `bash shorts/medir_ritmo.sh` (cambios de imagen y hueco máximo; — = sin .mp4). Hora de publicación en Nueva York (ET).
+Fuentes: YouTube Analytics API vía Zapier (por video, 25 nov–24 dic, que cubre toda la vida de los Shorts desde el 25 nov; los datos llegan hasta el **23 dic**; los Shorts anteriores conservan los números de la revisión del 24 dic) para % que se queda (engagedViews ÷ views), % visto, suscriptores y compartidos; YouTube Data API (25 dic, ~18:40 ET) para vistas y likes de los 21 Shorts del 14 al 25 dic. Curva nueva: GTA VI nadie te ve (23 dic, 1 día de Analytics). Ritmo = `bash shorts/medir_ritmo.sh` (cambios de imagen, hueco más largo).
 
 - **muy nuevo** = menos de 48 h: no cuenta para conclusiones.
-- **Pruebas:** corta = prueba de 25–30 s de Dany (días pares, hasta el 26 dic); "corta: no" = día impar desde el 12 dic; serie = parte N de 2; GTA VI = semana GTA VI; comentario = responde un comentario; 3D = toma 3D; qué pasa si = título "¿Qué pasa si…?" (desde el 21 dic); E1 = pregunta de recuerdo al final (desde el 21 dic); E2 = bucle que no se nota (desde el 22 dic); E3 = clásico de maquinita/PC/PS1 (desde el 25 dic).
+- **Pruebas:** corta = prueba de 25–30 s de Dany (días pares, hasta el 26 dic); "corta: no" = día impar desde el 12 dic; serie = parte N de 2; GTA VI = semana GTA VI (19–25 dic); comentario = responde un comentario; 3D = toma 3D; qué pasa si = título "¿Qué pasa si…?" (desde el 21 dic); E1 = pregunta de recuerdo al final (desde el 21 dic); E2 = bucle que no se nota (desde el 22 dic); E3 = clásico de arcade, PC o PS1 (desde el 25 dic).
 - **Caída más fuerte:** tramo donde se va más gente (cuánto baja la curva y qué parte de los que seguían se va). Subs/1000 = suscriptores ganados por cada 1,000 vistas de Analytics.
-- **No salieron:** "Mario 3 iba a dejarte montar un CABALLO 🐴" (23 dic, noche) y "GTA VI: ¿Qué pasa si ignoras la misión? 🚤 (Parte 2)" (24 dic, noche): Zapier dio 429 y Metricool falló por el límite de la cuenta. No están en la tabla.
+- **No salieron (3 noches seguidas):** "Mario 3 iba a dejarte montar un CABALLO 🐴" (23 dic), "GTA VI: ¿Qué pasa si ignoras la misión? 🚤 (Parte 2)" (24 dic) y "Resident Evil: ¿Qué pasa si abres una puerta? 🚪" (25 dic): Zapier dio 429 y Metricool marcó ERROR "límite de la cuenta". No están en la tabla.
 
-**Canal:** 65 suscriptores (igual que ayer), 114,460 vistas totales. Últimos 7 días con datos (16–22 dic): **17,954 vistas · 126 likes (0.70 por 100) · 14 subs ganados y 5 perdidos (0.78 por 1,000)** · 47 % se queda, vs 9–15 dic: 17,826 · 208 (1.17) · 11 y 2 (0.62) · 48 %. 7 días por tipo (17–23 dic): Shorts 14,751 vistas, 47 % se queda, 10 subs.
-**De dónde llegan (30 días, 24 nov–23 dic):** feed de Shorts 64,829 (95 %) · búsqueda 2,444 (4 %) · página del canal 718 · otras páginas 283 · notificaciones 148 · suscripciones 66.
+**Canal:** 66 suscriptores (+1 desde ayer), 115,813 vistas totales. Últimos 7 días con datos (17–23 dic): **16,605 vistas · 115 likes (0.69 por 100) · 11 subs ganados y 5 perdidos (0.66 por 1,000)**, vs 10–16 dic: 18,460 · 206 (1.12) · 15 y 3 (0.81). 7 días por tipo (18–24 dic): Shorts 13,515 vistas, 47 % se queda, 9 subs.
+**De dónde llegan (30 días, 25 nov–24 dic):** feed de Shorts 65,884 (95 %) · búsqueda 2,475 (4 %) · página del canal 737 · otras páginas 280 · notificaciones 151 · suscripciones 63.
 
-## Rankings (94 Shorts con 48 h o más, sin la webcam)
+## Rankings (95 Shorts con 48 h o más, sin la webcam)
 
-**Top 5 por vistas:** Super Mario Bros. 3 nunca pasó de verdad 🎭 **3,439** · Pac-Man tiene un nivel que no se puede pasar 👾 **2,913** · Super Mario Bros. no cuenta segundos ⏱️ **2,194** · Mario esconde una canción si no juegas 🎵 **2,176** · GTA existe gracias a policías locos 🚓 **1,727**  
+**Top 5 por vistas:** Super Mario Bros. 3 nunca pasó de verdad 🎭 **3,439** · Pac-Man tiene un nivel que no se puede pasar 👾 **2,913** · Super Mario Bros. no cuenta segundos ⏱️ **2,194** · Mario esconde una canción si no juegas 🎵 **2,179** · GTA existe gracias a policías locos 🚓 **1,727**  
 **5 peores:** Pokémon Rojo tiene un ataque al revés 🔄 **136** · Assassin's Creed te miente con tu vida ❤️ **291** · Metal Gear Solid espiaba tus partidas 💾 **452** · The Last of Us vuelve invisible a Ellie 👀 **487** · Los Sims nacieron de una casa quemada 🔥 **504**
 
 **Top 5 por likes por 100 vistas:** Cleopatra vivió más cerca del iPhone que de las pirámides 🤯 **3.7** · Si mueres en Resident Evil 4, el juego se ablanda 🧟 **2.8** · BioShock nunca te pega el primer tiro 🎯 **2.7** · Street Fighter II no planeó sus combos 🥊 **2.5** · Tú hacías más rápidos a los marcianos 👾 **2.4**  
-**5 peores:** GTA VI: ¿Qué pasa si comes demasiado? 🍔 (Parte 2) **0.2** · GTA VI tiene un PERRO que te rescata 🐶 **0.3** · Pokémon tiene un número ANTES del 1 🐰 **0.4** · Sonic lleva los colores de Santa Claus 🎅 **0.4** · Pokémon tiene una ballena que pesa 398 kilos 🐋 **0.5**
+**5 peores:** GTA VI: ¿Qué pasa si comes demasiado? 🍔 (Parte 2) **0.2** · GTA VI tiene un PERRO que te rescata 🐶 **0.3** · Pokémon tiene un número ANTES del 1 🐰 **0.4** · Sonic lleva los colores de Santa Claus 🎅 **0.4** · Minecraft escribe MAL su nombre ✏️ (Parte 1) **0.5**
 
 **Top 5 por % que se queda:** November 10, 2026 **60 %** · Con 23 personas ya se repite un cumpleaños 🎂 **59 %** · Mario nació en una hoja de cuaderno 📝 **58 %** · GTA VI: ¿Qué pasa si comes demasiado? 🍔 (Parte 2) **57 %** · Los zombis de Minecraft suenan así por la gripe 🤒 **56 %**  
-**5 peores:** Zelda se llama así por la esposa de un autor 📚 **23 %** · Assassin's Creed te miente con tu vida ❤️ **24 %** · Metal Gear Solid espiaba tus partidas 💾 **25 %** · Metroid te escondió quién era su héroe 🚀 **28 %** · World of Warcraft terminó en una revista médica 🦠 **28 %**
+**5 peores:** Zelda se llama así por la esposa de un autor 📚 **23 %** · Assassin's Creed te miente con tu vida ❤️ **24 %** · Metal Gear Solid espiaba tus partidas 💾 **25 %** · World of Warcraft terminó en una revista médica 🦠 **28 %** · Metroid te escondió quién era su héroe 🚀 **28 %**
 
-**Top 5 por subs por 1,000 vistas:** El Creeper de Minecraft iba a ser un cerdo 🐷 **4.90** · Assassin's Creed te miente con tu vida ❤️ **3.44** · Eggman casi fue el héroe de Sonic 🥚 **2.79** · Fortnite se tragó su propio MAPA 🕳️ **2.61** · Los fantasmas de Pac-Man NO te persiguen igual **2.47**  
-**Peores (con 1,000+ vistas):** 27 Shorts con 0, entre ellos GTA existe gracias a policías locos 🚓, Mario tiene bigote por culpa de los píxeles 🎮, Nintendo te pasaba el nivel por teléfono 📞, Pokémon tiene una ballena que pesa 398 kilos 🐋, Pokémon tiene otro número 1 escondido 🔢
+**Top 5 por subs por 1,000 vistas:** El Creeper de Minecraft iba a ser un cerdo 🐷 **4.90** · Assassin's Creed te miente con tu vida ❤️ **3.44** · Eggman casi fue el héroe de Sonic 🥚 **2.79** · Fortnite se tragó su propio MAPA 🕳️ **2.54** · Los fantasmas de Pac-Man NO te persiguen igual **2.47**  
+**Peores (con 1,000+ vistas):** 27 Shorts con 0, entre ellos GTA VI tiene un PERRO que te rescata 🐶, GTA VI te pide encontrar 62 AVES 🐦 (Parte 1), Minecraft escribe MAL su nombre ✏️ (Parte 1), Pokémon tiene un número ANTES del 1 🐰, Mario 64 pide 70 estrellas y se pasa con 0 ⭐
 
 **Top 5 por % visto:** Tú hacías más rápidos a los marcianos 👾 **128 %** · Tetris NO te da las piezas al azar 🧱 **112 %** · BioShock nunca te pega el primer tiro 🎯 **109 %** · El Creeper de Minecraft iba a ser un cerdo 🐷 **97 %** · Los fantasmas de Pac-Man NO te persiguen igual **84 %**  
-**5 peores:** Zelda se llama así por la esposa de un autor 📚 **35 %** · El bug más famoso de la historia tenía alas **39 %** · Doom tiene monstruos que se traicionan 👹 **43 %** · Tetris no le pagó nada a su creador 🧱 **43 %** · Los Sims nacieron de una casa quemada 🔥 **44 %**
+**5 peores:** Zelda se llama así por la esposa de un autor 📚 **35 %** · El bug más famoso de la historia tenía alas **39 %** · Tetris no le pagó nada a su creador 🧱 **43 %** · Doom tiene monstruos que se traicionan 👹 **43 %** · Los Sims nacieron de una casa quemada 🔥 **44 %**
 
-**Muy nuevos (no cuentan):** GTA VI: ¿Qué pasa si nadie te ve? 👀 1,496 vistas, 10 likes · GTA VI hizo DIFÍCIL robar coches 🚗 (Parte 1) 937 vistas, 5 likes.
+**Muy nuevos (no cuentan):** GTA VI hizo DIFÍCIL robar coches 🚗 (Parte 1) 1,180 vistas, 6 likes · GTA VI ganó en 1 día más que cualquier PELÍCULA 🎬 900 vistas, 4 likes (en ~7 h).
 
-Promedio del canal (94 Shorts): **62 % visto**, **~1,203 vistas**, **45 % se queda**, **1.32 likes por 100 vistas**, **0.78 subs por 1,000 vistas**.
+Promedio del canal (95 Shorts): **62 % visto**, **~1,207 vistas**, **45 % se queda**, **1.35 likes por 100 vistas**, **0.79 subs por 1,000 vistas**.
 
 ## Tabla (ordenada por % visto; los muy nuevos al final)
 
 | Publicado (ET) | Título | Categoría | Fórmula | Pruebas | Dur. | Cambios | Hueco máx | Vistas | % se queda | Likes/100 | % visto | Caída más fuerte | Subs | Subs/1000 | Compart. |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 11-13 00:02 | Tú hacías más rápidos a los marcianos 👾 | Secretos de desarrollo | error que se volvió genial | — | 39 s | 21 | 5.0 s | 1,059 | 41 % | 2.4 | 128 % | s 4–8 (−0.28; se va 16 %) | 0 | 0.00 | 0 |
-| 12-18 16:26 | Tetris NO te da las piezas al azar 🧱 | Secretos de desarrollo | secreto de diseño | corta | 28 s | 12 | 4.3 s | 1,047 | 43 % | 1.1 | 112 % | s 4–8 (−0.23; se va 15 %) | 1 | 0.96 | 0 |
+| 12-18 16:26 | Tetris NO te da las piezas al azar 🧱 | Secretos de desarrollo | secreto de diseño | corta | 28 s | 12 | 4.3 s | 1,051 | 43 % | 1.1 | 112 % | s 4–8 (−0.23; se va 15 %) | 1 | 0.96 | 0 |
 | 11-09 21:20 | BioShock nunca te pega el primer tiro 🎯 | Secretos de desarrollo | el juego te engaña | — | 36 s | — | — | 1,281 | 44 % | 2.7 | 109 % | s 4–8 (−0.37; se va 21 %) | 2 | 1.56 | 0 |
 | 11-08 21:14 | El Creeper de Minecraft iba a ser un cerdo 🐷 | Historia u origen | iba a ser otra cosa | — | 45 s | — | — | 1,224 | 46 % | 1.9 | 97 % | s 4–8 (−0.36; se va 23 %) | 6 | 4.90 | 0 |
 | 11-14 10:07 | Los fantasmas de Pac-Man NO te persiguen igual | Secretos de desarrollo | secreto de diseño | — | 38 s | 12 | 4.2 s | 1,213 | 40 % | 1.2 | 84 % | s 24–29 (−0.18) | 3 | 2.47 | 0 |
 | 12-11 11:56 | Mario 64 pide 70 estrellas y se pasa con 0 ⭐ | Comunidad y cultura | número que no cuadra | — | 39 s | 18 | 4.8 s | 1,246 | 45 % | 1.2 | 83 % | s 4–8 (−0.29; se va 23 %) | 0 | 0.00 | 0 |
-| 12-20 11:41 | GTA VI tiene un PERRO que te rescata 🐶 | Conexión con el mundo real | objeto con historia | corta, GTA VI | 28 s | 10 | 3.6 s | 1,305 | 46 % | 0.3 | 82 % | s 4–6 (−0.22; se va 17 %) | 0 | 0.00 | 1 |
+| 12-20 11:41 | GTA VI tiene un PERRO que te rescata 🐶 | Conexión con el mundo real | objeto con historia | corta, GTA VI | 28 s | 10 | 3.6 s | 1,305 | 47 % | 0.3 | 81 % | s 4–6 (−0.22; se va 17 %) | 0 | 0.00 | 1 |
 | 12-04 16:06 | Pac-Man tiene un nivel que no se puede pasar 👾 | Récords y números | número que no cuadra | — | 40 s | 12 | 6.9 s | 2,913 | 45 % | 0.9 | 81 % | s 4–8 (−0.20; se va 18 %) | 2 | 0.69 | 1 |
 | 12-17 11:32 | Minecraft escribe MAL su nombre ✏️ (Parte 1) | Récords y números | lo has hecho mal toda la vida | corta: no, serie parte 1 | 33 s | 17 | 4.5 s | 1,354 | 52 % | 0.5 | 78 % | s 16–24 (−0.28; se va 33 %); en el s 4–8 solo 8 % | 0 | 0.00 | 0 |
+| 12-22 16:29 | Duck Hunt: ¿Qué pasa si usas el segundo control? 🦆 | Secretos de desarrollo | lo has hecho mal toda la vida | corta, qué pasa si, 3D, E1, E2 | 26 s | 23 | 2.0 s | 1,201 | 38 % | 0.7 | 78 % | s 4–5.5 (−0.18; se va 16 %); último 10 %: se va 9 % | 1 | 0.86 | 0 |
 | 12-18 11:38 | Ms. Pac-Man nació con patas y otro nombre 🦵 | Historia u origen | iba a ser otra cosa | corta | 29 s | 28 | 2.4 s | 1,218 | 43 % | 1.5 | 77 % | s 4–7 (−0.42; se va 31 %) | 1 | 0.82 | 0 |
-| 12-16 11:30 | Mario esconde una canción si no juegas 🎵 | Comunidad y cultura | secreto de diseño | corta | 28 s | 21 | 2.4 s | 2,176 | 45 % | 0.8 | 77 % | s 4–8 (−0.29; se va 25 %) | 3 | 1.38 | 0 |
-| 12-22 11:30 | GTA VI: ni sus creadores lo han visto TODO 🗺️ | Comparaciones | número que no cuadra | corta, GTA VI, E1, E2 | 26 s | 12 | 4.2 s | 1,257 | 48 % | 1.3 | 76 % | s 4–5.5 (−0.15; se va 12 %); último 10 %: se va 10 % | 1 | 0.84 | 0 |
+| 12-16 11:30 | Mario esconde una canción si no juegas 🎵 | Comunidad y cultura | secreto de diseño | corta | 28 s | 21 | 2.4 s | 2,179 | 45 % | 0.8 | 77 % | s 4–8 (−0.29; se va 25 %) | 3 | 1.38 | 0 |
+| 12-22 11:30 | GTA VI: ni sus creadores lo han visto TODO 🗺️ | Comparaciones | número que no cuadra | corta, GTA VI, E1, E2 | 26 s | 12 | 4.2 s | 1,264 | 48 % | 1.3 | 76 % | s 4–5.5 (−0.15; se va 12 %); último 10 %: se va 10 % | 1 | 0.80 | 0 |
 | 12-10 10:09 | Super Mario Bros. no cuenta segundos ⏱️ | Récords y números | número que no cuadra | — | 35 s | 16 | 4.9 s | 2,194 | 49 % | 1.7 | 76 % | s 4–8 (−0.19; se va 17 %) | 2 | 0.91 | 0 |
-| 12-22 16:29 | Duck Hunt: ¿Qué pasa si usas el segundo control? 🦆 | Secretos de desarrollo | lo has hecho mal toda la vida | corta, qué pasa si, 3D, E1, E2 | 26 s | 23 | 2.0 s | 1,172 | 38 % | 0.7 | 75 % | s 4–5.5 (−0.18; se va 16 %); último 10 %: se va 9 % | 1 | 1.09 | 0 |
+| 12-23 11:48 | GTA VI: ¿Qué pasa si nadie te ve? 👀 | Conexión con el mundo real | secreto de diseño | corta: no, GTA VI, qué pasa si, E1, E2 | 32 s | 12 | 4.1 s | 1,559 | 48 % | 0.8 | 76 % | s 22–26, la revelación (−0.15; se va 24 %); último 10 %: se va 10 % | 1 | 0.71 | 0 |
 | 11-22 12:05 | Donkey Kong iba a ser un juego de Popeye 🥫 | Historia u origen | iba a ser otra cosa | — | 33 s | 7 | 6.1 s | 1,034 | 38 % | 1.4 | 74 % | — | 1 | 0.97 | 0 |
 | 12-19 11:36 | Pokémon tiene un número ANTES del 1 🐰 | Récords y números | número que no cuadra | corta: no, comentario | 32 s | 15 | 5.2 s | 1,083 | 47 % | 0.4 | 73 % | s 4–8 (−0.27; se va 24 %) | 0 | 0.00 | 0 |
-| 12-20 16:30 | Fortnite se tragó su propio MAPA 🕳️ | Comunidad y cultura | número que no cuadra | corta | 27 s | 10 | 4.7 s | 1,183 | 44 % | 0.8 | 72 % | s 4–6 (−0.32; se va 26 %) | 3 | 2.61 | 0 |
+| 12-20 16:30 | Fortnite se tragó su propio MAPA 🕳️ | Comunidad y cultura | número que no cuadra | corta | 27 s | 10 | 4.7 s | 1,185 | 44 % | 0.8 | 72 % | s 4–6 (−0.32; se va 26 %) | 3 | 2.54 | 0 |
 | 11-18 10:11 | Mario tiene arbustos en el cielo ☁️ | Secretos de desarrollo | secreto de diseño | — | 34 s | 10 | 7.5 s | 1,561 | 50 % | 1.1 | 71 % | — | 1 | 0.64 | 0 |
 | 12-06 16:04 | Nintendo te pasaba el nivel por teléfono 📞 | Historia u origen | objeto con historia | — | 36 s | 10 | 5.2 s | 1,600 | 43 % | 1.0 | 70 % | — | 0 | 0.00 | 0 |
 | 12-08 10:09 | Super Mario Bros. te da clases sin avisar 🍄 | Secretos de desarrollo | secreto de diseño | — | 35 s | 12 | 4.5 s | 1,172 | 38 % | 1.0 | 70 % | — | 2 | 1.71 | 0 |
@@ -71,14 +72,14 @@ Promedio del canal (94 Shorts): **62 % visto**, **~1,203 vistas**, **45 % se que
 | 11-11 09:40 | El código Konami nació de perder 🎮 | Historia u origen | error que se volvió genial | — | 40 s | — | — | 996 | 35 % | 2.0 | 65 % | — | 0 | 0.00 | 0 |
 | 11-06 11:35 | Los videojuegos te mienten (y es a tu favor) 🎯 | Secretos de desarrollo | el juego te engaña | — | 43 s | — | — | 1,353 | 53 % | 1.7 | 64 % | — | 0 | 0.00 | 0 |
 | 11-27 21:38 | Eggman casi fue el héroe de Sonic 🥚 | Historia u origen | iba a ser otra cosa | — | 32 s | 3 | 9.9 s | 1,079 | 43 % | 1.8 | 64 % | — | 3 | 2.79 | 0 |
-| 12-21 16:27 | GTA VI: ¿Qué pasa si comes demasiado? 🍔 (Parte 2) | Historia u origen | lo has hecho mal toda la vida | corta: no, serie 2, GTA VI, qué pasa si, E1 | 32 s | 19 | 3.6 s | 1,084 | 57 % | 0.2 | 64 % | s 27–31, el final (−0.16; se va 39 %) | 0 | 0.00 | 0 |
+| 12-21 16:27 | GTA VI: ¿Qué pasa si comes demasiado? 🍔 (Parte 2) | Historia u origen | lo has hecho mal toda la vida | corta: no, serie 2, GTA VI, qué pasa si, E1 | 32 s | 19 | 3.6 s | 1,085 | 57 % | 0.2 | 64 % | s 27–31, el final (−0.16; se va 39 %) | 0 | 0.00 | 0 |
 | 12-04 10:32 | Super Mario Bros. 3 nunca pasó de verdad 🎭 | Secretos de desarrollo | secreto de diseño | — | 34 s | 5 | 7.9 s | 3,439 | 48 % | 0.8 | 63 % | s 4–8 (−0.34; se va 31 %) | 2 | 0.58 | 1 |
-| 12-21 11:40 | GTA VI te pide encontrar 62 AVES 🐦 (Parte 1) | Conexión con el mundo real | número que no cuadra | corta: no, serie 1, GTA VI, E1 | 32 s | 10 | 4.4 s | 1,133 | 53 % | 0.7 | 63 % | s 9–13 (−0.27; se va 31 %) | 0 | 0.00 | 0 |
+| 12-21 11:40 | GTA VI te pide encontrar 62 AVES 🐦 (Parte 1) | Conexión con el mundo real | número que no cuadra | corta: no, serie 1, GTA VI, E1 | 32 s | 10 | 4.4 s | 1,136 | 52 % | 0.7 | 63 % | s 9–13 (−0.27; se va 31 %) | 0 | 0.00 | 0 |
 | 11-23 15:45 | The Last of Us vuelve invisible a Ellie 👀 | Secretos de desarrollo | el juego te engaña | — | 30 s | 9 | 5.8 s | 487 | 39 % | 1.0 | 63 % | — | 0 | 0.00 | 0 |
 | 12-09 10:09 | Pac-Man prohíbe a los fantasmas subir aquí 👻 | Secretos de desarrollo | secreto de diseño | — | 36 s | 9 | 5.0 s | 1,192 | 47 % | 1.2 | 63 % | — | 0 | 0.00 | 0 |
 | 12-08 16:03 | Fortnite iba a ser un juego de zombis 🧟 | Historia u origen | iba a ser otra cosa | — | 38 s | 15 | 4.2 s | 1,391 | 55 % | 1.3 | 63 % | — | 0 | 0.00 | 0 |
 | 11-12 09:33 | Left 4 Dead mide tu estrés 🧟 | Secretos de desarrollo | el juego te engaña | — | 40 s | — | — | 1,092 | 50 % | 2.1 | 62 % | — | 1 | 0.92 | 0 |
-| 12-19 16:26 | GTA VI esconde un PORTAL al año 2002 🌀 | Comunidad y cultura | secreto de diseño | corta: no, GTA VI, 3D | 33 s | 24 | 2.7 s | 1,026 | 46 % | 1.0 | 61 % | s 4–8 (−0.30; se va 26 %) | 1 | 0.98 | 1 |
+| 12-19 16:26 | GTA VI esconde un PORTAL al año 2002 🌀 | Comunidad y cultura | secreto de diseño | corta: no, GTA VI, 3D | 33 s | 24 | 2.7 s | 1,026 | 46 % | 1.0 | 61 % | s 4–8 (−0.30; se va 26 %) | 1 | 0.97 | 1 |
 | 11-19 10:11 | Pokémon Rojo tenía un error que daba objetos 🐟 | Secretos de desarrollo | error que se volvió genial | — | 36 s | 11 | 5.8 s | 1,475 | 44 % | 1.7 | 61 % | — | 1 | 0.68 | 0 |
 | 11-20 10:10 | Street Fighter II no planeó sus combos 🥊 | Secretos de desarrollo | error que se volvió genial | — | 35 s | 9 | 5.1 s | 1,040 | 44 % | 2.5 | 61 % | — | 0 | 0.00 | 0 |
 | 11-30 10:16 | Mew se coló en Pokémon con solo 300 bytes 🧬 | Secretos de desarrollo | número que no cuadra | — | 34 s | 1 | 23.2 s | 1,179 | 41 % | 1.2 | 60 % | — | 2 | 1.70 | 0 |
@@ -130,7 +131,7 @@ Promedio del canal (94 Shorts): **62 % visto**, **~1,203 vistas**, **45 % se que
 | 11-15 10:08 | Tetris no le pagó nada a su creador 🧱 | Historia u origen | número que no cuadra | — | 36 s | 10 | 4.6 s | 954 | 35 % | 1.4 | 43 % | s 4–8 (−0.61; se va 56 %) | 1 | 1.05 | 0 |
 | 11-30 16:01 | Doom tiene monstruos que se traicionan 👹 | Secretos de desarrollo | secreto de diseño | — | 39 s | 1 | 32.1 s | 1,212 | 55 % | 2.0 | 43 % | s 4–8 (−0.50; se va 48 %) | 1 | 0.83 | 0 |
 | 11-06 15:37 | El bug más famoso de la historia tenía alas | Historia u origen | objeto con historia | — | 45 s | — | — | 1,147 | 46 % | 2.4 | 39 % | s 4–8 (−0.51; se va 47 %) | 1 | 0.87 | 2 |
-| 11-24 10:16 | Zelda se llama así por la esposa de un autor 📚 | Historia u origen | secreto de diseño | — | 38 s | 10 | 4.9 s | 817 | 23 % | 0.6 | 35 % | s 4–8 (−0.58; se va 55 %) | 0 | 0.00 | 0 |
 | 11-09 — | La primera webcam del mundo vigilaba una cafetera ☕️ | — | — (deducido) | — | — | — | — | 17 | 47 % | 5.9 | 36 % | — | 0 | 0.00 | 0 |
-| 12-23 11:48 | GTA VI: ¿Qué pasa si nadie te ve? 👀 **(muy nuevo)** | Conexión con el mundo real | secreto de diseño | corta: no, GTA VI, qué pasa si, E1, E2 | 32 s | 12 | 4.1 s | 1,496 | — | 0.7 | — | — | — | — | — |
-| 12-24 11:31 | GTA VI hizo DIFÍCIL robar coches 🚗 (Parte 1) **(muy nuevo)** | Comparaciones | lo has hecho mal toda la vida | corta, serie 1, GTA VI, 3D, E1, E2 | 25 s | 10 | 5.4 s | 937 | — | 0.5 | — | — | — | — | — |
+| 11-24 10:16 | Zelda se llama así por la esposa de un autor 📚 | Historia u origen | secreto de diseño | — | 38 s | 10 | 4.9 s | 817 | 23 % | 0.6 | 35 % | s 4–8 (−0.58; se va 55 %) | 0 | 0.00 | 0 |
+| 12-24 11:31 | GTA VI hizo DIFÍCIL robar coches 🚗 (Parte 1) **(muy nuevo)** | Comparaciones | lo has hecho mal toda la vida | corta, serie 1, GTA VI, 3D, E1, E2 | 25 s | 10 | 5.4 s | 1,180 | — | 0.5 | — | — | — | — | — |
+| 12-25 11:33 | GTA VI ganó en 1 día más que cualquier PELÍCULA 🎬 **(muy nuevo)** | Récords y números | número que no cuadra | corta: no, GTA VI, E1, E2 | 32 s | — | 4.6 s | 900 | — | 0.4 | — | — | — | — | — |
