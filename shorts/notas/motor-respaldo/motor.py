@@ -7613,3 +7613,344 @@ def _motor_diesel():
     golpe = (np.sin(ph) > 0.6).astype(float) * 0.6 + 0.4 * np.sin(ph * 2)
     return golpe * 0.32 * np.minimum(1, tt / 0.1) * np.exp(-np.maximum(0, tt - 1.2) * 8) + 0.04 * _rng.standard_normal(L)
 SFX.update(despegue=_despegue, motor_diesel=_motor_diesel)
+
+# ---------- 25 dic 2026 (director de arte): terror clásico sin sustos baratos, para "Resident Evil: ¿Qué pasa si abres una puerta?" ----------
+# 1) puerta(F, x, y_suelo, tam=1100, abre=0→1, t, k, a, col="madera", luz="FFD27A", detras=None, manija=None, lado=1, polvo=True)
+#      puerta de madera grande con marco, 4 tableros y manija; abre=0 cerrada (rendija de luz por debajo), abre=1 abierta del todo.
+#      Se abre en perspectiva (la orilla libre crece al acercarse), la luz de atrás entra por la rendija y pinta un abanico en el piso
+#      con polvo flotando. manija (0→1) gira la manija; si no se da, gira sola al empezar a abrir. lado=-1: bisagras a la derecha.
+#      detras = lambda F, x0, y0, w, h, t: ...  dibuja lo que hay del otro lado (recortado al hueco), p. ej. una silueta que se asoma.
+#      Devuelve (x0, y0, w, h) del hueco. tam = alto de la puerta (el ancho es 0.58 × tam).
+# 2) oscuridad(F, luces=[(x, y, r), ("cono", x, y, ang, largo, abre), ...], fuerza=0.88, t, parpadeo=0.0, col="05040C")
+#      oscurece TODA la escena dejando huecos de luz suaves (círculo o cono de linterna); se llama al final de la escena.
+#      persona(..., prop="linterna"): linterna en la mano con su haz de luz.
+# 3) escenario(F, t, "pasillo")  pasillo de mansión en perspectiva de un punto: puertas a los dos lados que pasan despacio
+#      (la cámara avanza), candelabros que titilan, tapiz, alfombra roja y puerta al fondo. También en POLÍGONOS.
+# 4) consola_disco(F, x, y, tam=620, t, k, a, abre=1.0, gira=1.0, col="gris", lee=True) consola genérica de disco (sin marca):
+#      tapa que se abre, disco tornasol que gira, luz del lector. disco(F, x, y, r=200, t, gira=1.0) el disco solo.
+# 5) silueta(F, fn, col="0A0812", borde="FFD27A", a=1.0)  dibuja lo que haga fn(F) como silueta negra con orilla de luz.
+#    sfx: ("rechina", t, vol) puerta que rechina (1.6 s) · ("pasos", t, vol) 4 pasos en piso de madera · ("lee_disco", t, vol) zumbido del lector.
+
+def _q_bil(p, u, v):
+    """punto (u, v) dentro del cuadrilátero p = (arriba-izq, arriba-der, abajo-der, abajo-izq)"""
+    (ax, ay), (bx, by), (cx, cy), (dx, dy) = p
+    tx, ty = ax + (bx - ax) * u, ay + (by - ay) * u; bx2, by2 = dx + (cx - dx) * u, dy + (cy - dy) * u
+    return (tx + (bx2 - tx) * v, ty + (by2 - ty) * v)
+def _q_sub(p, u0, v0, u1, v1): return [_q_bil(p, u0, v0), _q_bil(p, u1, v0), _q_bil(p, u1, v1), _q_bil(p, u0, v1)]
+def _q_traza(pts): return lambda q: ([q.line_to(*pp) for pp in pts], q.close_path())
+def _q_caja(pts): xs = [pp[0] for pp in pts]; ys = [pp[1] for pp in pts]; return (min(xs), min(ys), max(xs), max(ys))
+
+def puerta(F, x, y, tam=1100, abre=0.0, t=0.0, k=1.0, a=1.0, col="madera", luz="FFD27A", detras=None, manija=None, lado=1, polvo=True, marco=True):
+    if k <= 0.01 or a <= 0.01: return (x, y, 0, 0)
+    c, g = F.c, F.g; ab = max(0.0, min(1.0, abre)); base = _ob_col(col, "madera"); lu = hx(luz)[:3] if isinstance(luz, str) else tuple(luz[:3])
+    sx, sy, ro = _entrada(k)
+    h = tam * sy; w = tam * 0.58 * sx; x0, y0 = x - w / 2, y - h; mt = tam * 0.07
+    g.save(); g.set_operator(cairo.OPERATOR_CLEAR); g.rectangle(x0 - mt * 1.6, y0 - mt * 2, w + mt * 3.2, h + mt * 2); g.fill(); g.restore()   # la puerta tapa el resplandor de atrás
+    c.push_group(); g.push_group()
+    # luz del otro lado en el piso: abanico que crece con la rendija, con polvo flotando
+    gap = ab ** 0.8; ew = w * math.cos(ab * 1.42)
+    if gap > 0.01:
+        fa, fb = (x0 + ew, x0 + w) if lado > 0 else (x0, x0 + w - ew)
+        largo = tam * (0.55 + 0.6 * gap); abri = tam * (0.25 + 0.55 * gap)
+        for q_, al in ((c, 0.30), (g, 0.55)):
+            q_.move_to(fa, y); q_.line_to(fb, y); q_.line_to((fa + fb) / 2 + abri, y + largo); q_.line_to((fa + fb) / 2 - abri, y + largo); q_.close_path()
+            q_.set_source(lgrad(0, y, 0, y + largo, [(0, (*lu, al * gap ** 0.5 * a)), (1, (*lu, 0))])); q_.fill()
+        if polvo:
+            for i in range(26):
+                u = (_ez(i, 3) + t * (0.02 + 0.03 * _ez(i, 5))) % 1; v = (_ez(i, 7) - t * 0.04 * (0.5 + _ez(i, 9))) % 1
+                px = fa + (fb - fa) * 0.5 + (u - 0.5) * (fb - fa + abri * 0.9 * v * 1.5); py = y - h * 0.9 * (1 - v) + largo * 0.2 * v
+                if py < y and not (fa < px < fb): continue
+                if py >= y and abs(px - (fa + fb) / 2) > (fb - fa) / 2 + abri * (py - y) / largo: continue
+                al = 0.55 * gap * (0.4 + 0.6 * abs(math.sin(t * 1.3 + i * 1.7)))
+                g.arc(px, py, 2.0 + 2.6 * _ez(i, 11), 0, 6.3); g.set_source_rgba(*lu, al * a); g.fill()
+                c.arc(px, py, 1.4 + 1.8 * _ez(i, 11), 0, 6.3); c.set_source_rgba(1, 0.97, 0.88, al * 0.8 * a); c.fill()
+    # marco de la puerta: molduras con volumen
+    if marco:
+        _pieza(c, lambda q: (q.move_to(x0 - mt, y), q.line_to(x0 - mt, y0 - mt * 1.3), q.line_to(x0 + w + mt, y0 - mt * 1.3), q.line_to(x0 + w + mt, y), q.line_to(x0 + w, y), q.line_to(x0 + w, y0), q.line_to(x0, y0), q.line_to(x0, y), q.close_path()),
+               _mezcla(base, (0.16, 0.08, 0.04), 0.35), (x0 - mt, y0 - mt * 1.3, x0 + w + mt, y), lw=max(2.0, tam * 0.004), brillo=False)
+        _pieza(c, _pe_traza_rr(x0 - mt * 1.5, y0 - mt * 1.9, w + mt * 3, mt * 0.75, mt * 0.2), _mezcla(base, (1, 0.9, 0.7), 0.1), (x0 - mt * 1.5, y0 - mt * 1.9, x0 + w + mt * 1.5, y0 - mt * 1.15), lw=max(2.0, tam * 0.004), brillo=False)
+    # el hueco: cuarto de atrás con su luz
+    c.save(); c.rectangle(x0, y0, w, h); c.clip()
+    c.set_source(rgrad(x0 + w * 0.5, y0 + h * 0.55, w * 0.05, h * 0.75, [(0, (*_mezcla(lu, (1, 1, 1), 0.3), 1)), (0.35, (*lu, 1)), (1, (*_mezcla(lu, (0.15, 0.05, 0.02), 0.82), 1))])); c.paint()
+    c.rectangle(x0, y - h * 0.16, w, h * 0.16); c.set_source_rgba(*_mezcla(lu, (0.2, 0.1, 0.05), 0.55), 1); c.fill()      # piso del otro cuarto
+    for i in range(1, 5): c.move_to(x0, y - h * 0.16 + i * h * 0.04); c.line_to(x0 + w, y - h * 0.16 + i * h * 0.04); c.set_source_rgba(0.2, 0.1, 0.05, 0.35); c.set_line_width(2); c.stroke()
+    if detras:
+        try: detras(F, x0, y0, w, h, t)
+        except TypeError: detras(F)
+    c.restore()
+    # la hoja de la puerta en perspectiva
+    th = ab * 1.42; cw = math.cos(th); dh = h * 0.075 * math.sin(th); ex = w * cw
+    hxp = x0 if lado > 0 else x0 + w
+    fxp = hxp + lado * ex
+    if lado > 0: p = ((hxp, y0), (fxp, y0 - dh), (fxp, y + dh), (hxp, y))
+    else: p = ((fxp, y0 - dh), (hxp, y0), (hxp, y), (fxp, y + dh))
+    if abs(ex) > 2:
+        # sombra de la hoja sobre el piso del cuarto
+        luz_cara = 0.55 + 0.45 * cw                                     # la cara se oscurece al girar
+        cuerpo = _mezcla(base, (0.08, 0.03, 0.02), 0.5 * (1 - luz_cara))
+        _pieza(c, _q_traza(p), cuerpo, _q_caja(p), lw=max(2.0, tam * 0.004), brillo=False)
+        # vetas de la madera
+        for i in range(11):
+            u = (i + 0.5) / 11; a1 = _q_bil(p, u, 0.02); a2 = _q_bil(p, u + 0.02 * math.sin(i * 1.7), 0.98)
+            c.move_to(*a1); c.curve_to(*_q_bil(p, u - 0.015, 0.35), *_q_bil(p, u + 0.015, 0.65), *a2)
+            c.set_source_rgba(*_mezcla(cuerpo, (0, 0, 0), 0.4), 0.28); c.set_line_width(max(1.0, tam * 0.002 * cw)); c.stroke()
+        # 4 tableros con bisel (luz arriba-izquierda)
+        for (u0, v0, u1, v1) in ((0.14, 0.07, 0.86, 0.36), (0.14, 0.43, 0.86, 0.62), (0.14, 0.69, 0.47, 0.93), (0.53, 0.69, 0.86, 0.93)):
+            out = _q_sub(p, u0, v0, u1, v1); inn = _q_sub(p, u0 + 0.05, v0 + 0.025, u1 - 0.05, v1 - 0.025)
+            for j, col_ in enumerate((_mezcla(cuerpo, (1, 0.92, 0.8), 0.25), _mezcla(cuerpo, (0, 0, 0), 0.35), _mezcla(cuerpo, (0, 0, 0), 0.45), _mezcla(cuerpo, (1, 0.92, 0.8), 0.15))):
+                c.new_path(); c.move_to(*out[j]); c.line_to(*out[(j + 1) % 4]); c.line_to(*inn[(j + 1) % 4]); c.line_to(*inn[j]); c.close_path(); c.set_source_rgba(*col_, 1); c.fill()
+            c.new_path(); [c.line_to(*pp) for pp in inn]; c.close_path(); c.set_source_rgba(*_mezcla(cuerpo, (0.5, 0.3, 0.15), 0.12), 1); c.fill()
+        # bisagras
+        for v in (0.1, 0.5, 0.9):
+            bx_, by_ = _q_bil(p, 0.0 if lado > 0 else 1.0, v); c.rectangle(bx_ - tam * 0.008, by_ - tam * 0.03, tam * 0.016, tam * 0.06); c.set_source_rgba(0.25, 0.22, 0.2, 1); c.fill()
+        # manija que gira
+        mg = (min(1.0, ab * 8) if manija is None else max(0.0, min(1.0, manija)))
+        mx, my = _q_bil(p, 0.88 if lado > 0 else 0.12, 0.53); r_ = tam * 0.026 * (0.6 + 0.4 * cw)
+        c.arc(mx, my, r_ * 1.5, 0, 6.3); c.set_source_rgba(0.55, 0.42, 0.18, 1); c.fill()
+        c.arc(mx, my, r_ * 1.1, 0, 6.3); c.set_source(rgrad(mx - r_ * 0.4, my - r_ * 0.4, r_ * 0.1, r_ * 1.2, [(0, (1, 0.95, 0.7, 1)), (0.5, (0.9, 0.7, 0.3, 1)), (1, (0.45, 0.3, 0.1, 1))])); c.fill()
+        an = -0.15 + 0.75 * mg; ll = tam * 0.075 * (0.55 + 0.45 * cw) * (-lado)
+        c.move_to(mx, my); c.line_to(mx + ll * math.cos(an), my + abs(ll) * math.sin(an)); c.set_line_cap(cairo.LINE_CAP_ROUND)
+        c.set_source_rgba(0.4, 0.28, 0.1, 1); c.set_line_width(r_ * 1.0); c.stroke()
+        c.move_to(mx, my); c.line_to(mx + ll * math.cos(an), my + abs(ll) * math.sin(an)); c.set_source_rgba(1, 0.85, 0.45, 1); c.set_line_width(r_ * 0.45); c.stroke()
+        c.arc(mx, my + r_ * 2.6, r_ * 0.35, 0, 6.3); c.set_source_rgba(0.08, 0.04, 0.02, 1); c.fill()       # cerradura
+        # filo de luz en la orilla libre
+        if ab > 0.01:
+            ox = fxp
+            for q_, al, lw_ in ((g, 0.8, tam * 0.02), (c, 0.9, tam * 0.004)):
+                q_.move_to(ox, y0 - dh); q_.line_to(ox, y + dh); q_.set_source_rgba(*_mezcla(lu, (1, 1, 1), 0.4), al * min(1.0, ab * 5)); q_.set_line_width(lw_); q_.stroke()
+    if ab <= 0.01:                                                       # cerrada: rendija de luz por debajo
+        tt_ = 0.75 + 0.25 * math.sin(t * 2.1)
+        for q_, al, hh in ((g, 0.9, tam * 0.03), (c, 0.85, tam * 0.006)):
+            q_.rectangle(x0 + w * 0.04, y - hh / 2, w * 0.92, hh); q_.set_source_rgba(*lu, al * tt_); q_.fill()
+        c.move_to(x0, y); c.line_to(x0 + w, y); c.line_to(x + tam * 0.4, y + tam * 0.18); c.line_to(x - tam * 0.4, y + tam * 0.18); c.close_path()
+        c.set_source(lgrad(0, y, 0, y + tam * 0.18, [(0, (*lu, 0.22 * tt_)), (1, (*lu, 0))])); c.fill()
+    _ob_sombra(c, x, y + 4, w * 0.6, tam * 0.02, 0.6)
+    g.pop_group_to_source(); g.paint_with_alpha(a)
+    c.pop_group_to_source(); c.paint_with_alpha(a)
+    return (x0, y0, w, h)
+globals()["puerta"] = _con_pop(puerta)
+
+def oscuridad(F, luces=(), fuerza=0.88, t=0.0, parpadeo=0.0, col="05040C", linternas=True):
+    """oscurece toda la escena (también el resplandor) y deja huecos de luz suaves: (x, y, r) o ("cono", x, y, ang, largo, abre)"""
+    c, g = F.c, F.g; base = hx(col)[:3]; luces = list(luces)
+    if linternas:                                                        # las linternas de las personas de este cuadro alumbran solas
+        for (tt_, lx, ly, ang, sc) in _LINTERNAS:
+            if tt_ == _T[0]: luces.append(("cono", lx, ly, ang, max(300.0, min(1100.0, 230 * sc)), 0.62)); luces.append((lx, ly, max(90.0, 55 * sc)))
+    _LINTERNAS.clear()
+    fz = max(0.0, min(1.0, fuerza * (1 - parpadeo * (0.5 + 0.5 * math.sin(t * 23) * math.sin(t * 7.3)) * 0.35)))
+    for q_, fu in ((c, fz), (g, fz * 0.85)):
+        q_.save(); q_.identity_matrix(); q_.push_group()
+        q_.set_source_rgba(*base, fu); q_.paint()
+        q_.set_operator(cairo.OPERATOR_DEST_OUT)
+        for L in luces:
+            if L and L[0] == "cono":
+                _, lx, ly, ang, largo, abre_ = (list(L) + [0.5])[:6]
+                q_.save(); q_.translate(lx, ly); q_.rotate(ang)
+                q_.move_to(0, -largo * 0.03); q_.line_to(largo, -largo * math.tan(abre_ / 2)); q_.curve_to(largo * 1.12, -largo * 0.2, largo * 1.12, largo * 0.2, largo, largo * math.tan(abre_ / 2)); q_.line_to(0, largo * 0.03); q_.close_path()
+                q_.set_source(rgrad(0, 0, largo * 0.05, largo * 1.1, [(0, (0, 0, 0, 1)), (0.65, (0, 0, 0, 0.85)), (1, (0, 0, 0, 0))])); q_.fill()
+                q_.restore()
+            else:
+                lx, ly, r_ = L[:3]
+                q_.arc(lx, ly, r_, 0, 6.3); q_.set_source(rgrad(lx, ly, r_ * 0.15, r_, [(0, (0, 0, 0, 1)), (0.55, (0, 0, 0, 0.8)), (1, (0, 0, 0, 0))])); q_.fill()
+        q_.pop_group_to_source(); q_.paint(); q_.restore()
+    for L in luces:                                                      # un poco de luz cálida en el resplandor
+        if L and L[0] == "cono":
+            _, lx, ly, ang, largo = L[:5]; ex, ey = lx + math.cos(ang) * largo * 0.85, ly + math.sin(ang) * largo * 0.85
+            g.save(); g.identity_matrix(); g.arc(ex, ey, largo * 0.28, 0, 6.3); g.set_source(rgrad(ex, ey, 2, largo * 0.28, [(0, (1, 0.95, 0.75, 0.35)), (1, (1, 0.9, 0.6, 0))])); g.fill(); g.restore()
+
+_LINTERNAS = []
+_pe_prop2 = _pe_prop
+def _pe_prop(c, prop, x, y, lw, t, arriba=False):
+    if prop == "linterna":                                     # linterna metálica con su haz (en coordenadas de la persona)
+        c.save(); c.translate(x, y); c.rotate(0.35)
+        try:
+            lx_, ly_ = c.user_to_device(16.5 * 0.62, 0); bx_, by_ = c.user_to_device(100, 0)
+            _LINTERNAS.append((_T[0], lx_, ly_, math.atan2(by_ - ly_, bx_ - lx_), math.hypot(*c.user_to_device_distance(100, 0)) / 100))
+        except Exception: pass
+        c.move_to(9, 0); c.line_to(190, -46); c.curve_to(204, -16, 204, 16, 190, 46); c.close_path()
+        c.set_source(lgrad(9, 0, 200, 0, [(0, (1, 0.96, 0.75, 0.5)), (0.5, (1, 0.93, 0.65, 0.2)), (1, (1, 0.9, 0.6, 0.0))])); c.fill(); c.scale(0.62, 0.62)
+        _pieza(c, _pe_traza_rr(-14, -4.5, 22, 9, 3), hx("3A3F5C")[:3], (-14, -4.5, 8, 4.5), lw=lw * 0.7, brillo=False)
+        _pieza(c, lambda q: (q.move_to(6, -5), q.line_to(16, -8), q.line_to(16, 8), q.line_to(6, 5), q.close_path()), hx("B8C4E0")[:3], (6, -8, 16, 8), lw=lw * 0.7, brillo=False)
+        c.new_path(); c.arc(16.5, 0, 7.5, 0, 6.3); c.set_source(rgrad(16.5, 0, 1, 9, [(0, (1, 1, 0.95, 1)), (1, (1, 0.9, 0.5, 0.0))])); c.fill()
+        for i in range(3): c.rectangle(-10 + i * 5, -4.5, 2.2, 9); c.set_source_rgba(0.15, 0.15, 0.25, 0.8); c.fill()
+        c.restore()
+    else: _pe_prop2(c, prop, x, y, lw, t, arriba)
+OFICIOS.update(superviviente=dict(ropa=hx("4F6A8A"), ropa2=hx("2F3A4E"), som=None, prop="linterna", piel="media", pelo="cafe"))
+
+def _es_pasillo(F, c, g, t, x, piso, rep, loma, p):
+    """pasillo de mansión en perspectiva de un punto; la cámara avanza con x"""
+    vx, vy = 540, piso - 520; FY, CY, HW = 1280, -1250, 700          # piso, techo y medio ancho en el mundo
+    pr = lambda xw, yw, z: (vx + xw / z, vy + yw / z)
+    osc = lambda col, z: _mezcla(col, (0.02, 0.01, 0.03), min(0.88, (z - 0.9) * 0.16))
+    ZF = 7.5; X0, X1 = -500, W + 500
+    pa, pt, ma, al, al2, oro = p["me"], p["ce"], p["le"], p["su"], p["bo"], p["lz"]
+    # paredes, techo, piso y pared del fondo
+    for pts, col in (([pr(-HW, CY, 0.35), pr(-HW, CY, ZF), pr(-HW, FY, ZF), pr(-HW, FY, 0.35)], pa), ([pr(HW, CY, 0.35), pr(HW, CY, ZF), pr(HW, FY, ZF), pr(HW, FY, 0.35)], pa)):
+        c.new_path(); [c.line_to(*q) for q in pts]; c.close_path(); c.set_source(lgrad(pts[0][0], 0, pts[1][0], 0, [(0, (*pa, 1)), (1, (*osc(pa, ZF), 1))])); c.fill()
+    for yw, col in ((CY, p["ci"]), (FY, pt)):
+        pts = [pr(-HW, yw, 0.35), pr(HW, yw, 0.35), pr(HW, yw, ZF), pr(-HW, yw, ZF)]
+        c.new_path(); [c.line_to(*q) for q in pts]; c.close_path(); c.set_source(lgrad(0, pts[0][1], 0, pts[2][1], [(0, (*col, 1)), (1, (*osc(col, ZF), 1))])); c.fill()
+    bw = [pr(-HW, CY, ZF), pr(HW, CY, ZF), pr(HW, FY, ZF), pr(-HW, FY, ZF)]
+    c.new_path(); [c.line_to(*q) for q in bw]; c.close_path(); c.set_source_rgba(*osc(pa, ZF + 0.5), 1); c.fill()
+    cam = x * 4.0
+    # tapiz: rayas verticales en las paredes, lambrín de madera abajo y moldura
+    for sd in (-1, 1):
+        for n in range(0, 60):
+            zw = n * 0.5 - (cam / 400.0) % 1.0
+            z = 0.4 + zw
+            if z < 0.4 or z > ZF: continue
+            a1, b1 = pr(sd * HW, CY, z), pr(sd * HW, FY - 420, z)
+            c.move_to(*a1); c.line_to(*b1); c.set_source_rgba(*_mezcla(pa, oro, 0.25), 0.22 * (1 if n % 2 else 0.5)); c.set_line_width(max(1.0, 26 / z)); c.stroke()
+            if n % 2 == 0 and z < 4.5:                                     # rombos del tapiz
+                for j in range(5):
+                    dx_, dy_ = pr(sd * HW, CY + 420 + j * 300 + (150 if n % 4 else 0), z + 0.25); r_ = 30 / z
+                    c.move_to(dx_, dy_ - r_ * 1.6); c.line_to(dx_ + r_ * 0.55, dy_); c.line_to(dx_, dy_ + r_ * 1.6); c.line_to(dx_ - r_ * 0.55, dy_); c.close_path()
+                    c.set_source_rgba(*_mezcla(pa, oro, 0.45), 0.35 * max(0.0, 1 - (z - 0.4) / 4.1)); c.fill()
+        q4 = [pr(sd * HW, FY - 420, 0.35), pr(sd * HW, FY - 420, ZF), pr(sd * HW, FY, ZF), pr(sd * HW, FY, 0.35)]
+        c.new_path(); [c.line_to(*q) for q in q4]; c.close_path(); c.set_source(lgrad(q4[0][0], 0, q4[1][0], 0, [(0, (*ma, 1)), (1, (*osc(ma, ZF), 1))])); c.fill()
+        for yw, cc, lw_ in ((FY - 420, oro, 16), (CY + 160, oro, 12)):
+            c.move_to(*pr(sd * HW, yw, 0.35)); c.line_to(*pr(sd * HW, yw, ZF)); c.set_source_rgba(*cc, 0.55); c.set_line_width(lw_ / 1.0 * 0.6); c.stroke()
+    # piso de duelas y alfombra roja con orilla dorada
+    for i in range(-7, 8):
+        c.move_to(*pr(i * 100, FY, 0.35)); c.line_to(*pr(i * 100, FY, ZF)); c.set_source_rgba(0, 0, 0, 0.22); c.set_line_width(3); c.stroke()
+    car = [pr(-300, FY, 0.35), pr(300, FY, 0.35), pr(300, FY, ZF), pr(-300, FY, ZF)]
+    c.new_path(); [c.line_to(*q) for q in car]; c.close_path(); c.set_source(lgrad(0, car[0][1], 0, car[2][1], [(0, (*al, 1)), (1, (*osc(al, ZF), 1))])); c.fill()
+    for xw in (-250, 250): c.move_to(*pr(xw, FY, 0.35)); c.line_to(*pr(xw, FY, ZF)); c.set_source_rgba(*al2, 0.8); c.set_line_width(7); c.stroke()
+    for n in range(40):
+        z = 0.6 + n * 0.35 - (cam / 400.0 * 1.0) % 0.35
+        if z > ZF: break
+        a1, b1 = pr(-250, FY, z), pr(250, FY, z); c.move_to(*a1); c.line_to(*b1); c.set_source_rgba(*al2, 0.25 * max(0.0, 1 - z / ZF)); c.set_line_width(max(1, 5 / z)); c.stroke()
+    # puerta del fondo con luz por debajo
+    dw, dh_ = 230, 980; dq = [pr(-dw, FY - dh_, ZF), pr(dw, FY - dh_, ZF), pr(dw, FY, ZF), pr(-dw, FY, ZF)]
+    c.new_path(); [c.line_to(*q) for q in dq]; c.close_path(); c.set_source_rgba(*osc(_mezcla(ma, (0.3, 0.15, 0.05), 0.3), ZF - 1.5), 1); c.fill()
+    c.new_path(); [c.line_to(*q) for q in dq]; c.close_path(); c.set_source_rgba(*oro, 0.35); c.set_line_width(3); c.stroke()
+    for q_, al_ in ((c, 0.9), (g, 1.0)): q_.rectangle(dq[3][0], dq[3][1] - 4, dq[2][0] - dq[3][0], 5); q_.set_source_rgba(*oro, al_ * (0.7 + 0.3 * math.sin(t * 3))); q_.fill()
+    # puertas a los lados y candelabros, de lejos a cerca
+    objs = []
+    for n in range(-2, 14):
+        zw = n * 1.35 - cam / 400.0
+        z = 0.9 + zw
+        if z < 0.42 or z > ZF - 0.4: continue
+        objs.append((z, n))
+    for z, n in sorted(objs, reverse=True):
+        sd = -1 if n % 2 else 1; z2 = z + 0.42
+        door = [pr(sd * HW, FY - 1000, z), pr(sd * HW, FY - 1000, z2), pr(sd * HW, FY, z2), pr(sd * HW, FY, z)]
+        frm = [pr(sd * HW, FY - 1080, z - 0.06), pr(sd * HW, FY - 1080, z2 + 0.06), pr(sd * HW, FY, z2 + 0.06), pr(sd * HW, FY, z - 0.06)]
+        c.new_path(); [c.line_to(*q) for q in frm]; c.close_path(); c.set_source_rgba(*osc(_mezcla(ma, (0.1, 0.05, 0.02), 0.45), z), 1); c.fill()
+        c.new_path(); [c.line_to(*q) for q in door]; c.close_path(); c.set_source_rgba(*osc(_mezcla(ma, (1, 0.8, 0.6), 0.08), z), 1); c.fill()
+        for (u0, v0, u1, v1) in ((0.15, 0.07, 0.85, 0.45), (0.15, 0.53, 0.85, 0.93)):
+            pn = _q_sub(door, u0, v0, u1, v1); c.new_path(); [c.line_to(*q) for q in pn]; c.close_path(); c.set_source_rgba(*osc(_mezcla(ma, (0, 0, 0), 0.3), z), 1); c.set_line_width(max(1.0, 6 / z)); c.stroke()
+        hx_, hy_ = _q_bil(door, 0.82, 0.55); c.arc(hx_, hy_, max(2.0, 16 / z), 0, 6.3); c.set_source_rgba(*osc(oro, z), 1); c.fill()
+        # candelabro con vela que titila entre puerta y puerta
+        zc = z2 + 0.45
+        if zc < ZF - 0.3:
+            cx_, cy_ = pr(sd * (HW - 5), FY - 1350, zc); s_ = 1.0 / zc; fl = 0.8 + 0.2 * math.sin(t * 11 + n * 2.3) * math.sin(t * 4.1 + n)
+            c.move_to(cx_, cy_ + 60 * s_); c.line_to(cx_ - sd * 55 * s_, cy_ + 20 * s_); c.set_source_rgba(*osc(oro, zc), 1); c.set_line_width(max(1.5, 10 * s_)); c.stroke()
+            rrect(c, cx_ - sd * 55 * s_ - 10 * s_, cy_ - 30 * s_, 20 * s_, 50 * s_, 4 * s_); c.set_source_rgba(*osc((0.95, 0.92, 0.85), zc * 0.7), 1); c.fill()
+            fx_, fy_ = cx_ - sd * 55 * s_, cy_ - 44 * s_
+            c.move_to(fx_, fy_ - 26 * s_ * fl); c.curve_to(fx_ + 11 * s_, fy_ - 6 * s_, fx_ + 8 * s_, fy_ + 10 * s_, fx_, fy_ + 12 * s_); c.curve_to(fx_ - 8 * s_, fy_ + 10 * s_, fx_ - 11 * s_, fy_ - 6 * s_, fx_, fy_ - 26 * s_ * fl); c.set_source_rgba(1, 0.85, 0.4, 1); c.fill()
+            r_ = 420 * s_ * fl
+            for q_, al_ in ((c, 0.20), (g, 0.55)): q_.arc(fx_, fy_, r_, 0, 6.3); q_.set_source(rgrad(fx_, fy_, 2, r_, [(0, (1, 0.8, 0.45, al_)), (1, (1, 0.7, 0.3, 0))])); q_.fill()
+    # techo con vigas y niebla negra al fondo; viñeta
+    for n in range(30):
+        z = 0.5 + n * 0.6 - (cam / 400.0) % 0.6
+        if z > ZF: break
+        c.move_to(*pr(-HW, CY, z)); c.line_to(*pr(HW, CY, z)); c.set_source_rgba(0, 0, 0, 0.35); c.set_line_width(max(1, 40 / z)); c.stroke()
+    c.set_source(rgrad(vx, vy + 120, 30, 520, [(0, (0.01, 0.0, 0.02, 0.75)), (1, (0.01, 0.0, 0.02, 0))])); c.arc(vx, vy + 120, 520, 0, 6.3); c.fill()
+    c.save(); c.identity_matrix(); c.set_source(rgrad(W / 2, H * 0.45, W * 0.35, W * 1.15, [(0, (0, 0, 0, 0)), (1, (0, 0, 0, 0.42))])); c.paint(); c.restore()
+_ESC_PAL.update(pasillo=("2E2236", "2A1E30", "FFC46A", "7A4A30", "5E4868", "5A3C2C", "9A2A36", "D9A441"))
+_PLG_PROPIO.update({"pasillo", "sala"})                     # la sala de los 90 también: en polígonos salían montañas
+
+def disco(F, x, y, r=200, t=0.0, gira=1.0, k=1.0, a=1.0, plano=1.0):
+    """disco compacto genérico tornasol que gira (plano < 1: visto en perspectiva, aplastado)"""
+    if k <= 0.01 or a <= 0.01: return
+    c = F.c; sx, sy, ro = _entrada(k); ang = t * 9.0 * gira
+    c.save(); c.translate(x, y); c.scale(sx, sy * plano); c.push_group()
+    c.arc(0, 0, r, 0, 6.3); c.set_source(rgrad(-r * 0.3, -r * 0.3, r * 0.1, r, [(0, (0.96, 0.97, 1, 1)), (1, (0.72, 0.76, 0.86, 1))])); c.fill()
+    tonos = ((1, 0.45, 0.6), (1, 0.85, 0.35), (0.45, 1, 0.65), (0.35, 0.75, 1), (0.75, 0.45, 1))
+    for i in range(10):                                                    # tornasol: rebanadas de color que giran
+        a0 = ang + i * 0.628; cc = tonos[i % 5]
+        c.move_to(0, 0); c.arc(0, 0, r * 0.97, a0, a0 + 0.5); c.close_path(); c.set_source(rgrad(0, 0, r * 0.3, r, [(0, (*cc, 0.0)), (0.6, (*cc, 0.55)), (1, (*cc, 0.15))])); c.fill()
+    for sgn in (0, math.pi):                                               # dos brillos blancos fijos (la luz no gira)
+        c.move_to(0, 0); c.arc(0, 0, r * 0.97, -0.9 + sgn, -0.62 + sgn); c.close_path(); c.set_source_rgba(1, 1, 1, 0.55); c.fill()
+    for rr in (0.55, 0.75, 0.9): c.arc(0, 0, r * rr, 0, 6.3); c.set_source_rgba(1, 1, 1, 0.18); c.set_line_width(max(1.0, r * 0.006)); c.stroke()
+    c.arc(0, 0, r * 0.33, 0, 6.3); c.set_source_rgba(0.85, 0.88, 0.95, 1); c.fill()
+    c.arc(0, 0, r * 0.33, 0, 6.3); c.set_source_rgba(0.5, 0.55, 0.65, 1); c.set_line_width(max(1.0, r * 0.012)); c.stroke()
+    c.set_operator(cairo.OPERATOR_CLEAR); c.arc(0, 0, r * 0.11, 0, 6.3); c.fill(); c.set_operator(cairo.OPERATOR_OVER)
+    c.arc(0, 0, r, 0, 6.3); c.set_source_rgba(0.35, 0.38, 0.5, 1); c.set_line_width(max(1.5, r * 0.02)); c.stroke()
+    c.pop_group_to_source(); c.paint_with_alpha(a); c.restore()
+globals()["disco"] = _con_pop(disco)
+
+def consola_disco(F, x, y, tam=620, t=0.0, k=1.0, a=1.0, abre=1.0, gira=1.0, col="gris", lee=True):
+    """consola de disco genérica, sin marca: caja gris en 3/4, tapa redonda que se abre, disco que gira y luz del lector"""
+    if k <= 0.01 or a <= 0.01: return
+    c, g = F.c, F.g; b = _ob_col(col, "gris"); s = tam / 200.0; sx, sy, ro = _entrada(k); ab = max(0.0, min(1.0, abre))
+    _ob_sombra(c, x, y, 105 * s * sx, 12 * s, a)
+    c.save(); c.translate(x, y); c.rotate(ro); c.scale(s * sx, s * sy); c.push_group()
+    P = lambda fn, cc, caja, lw=1.6, br=False: _pieza(c, fn, cc, caja, lw=lw, brillo=br)
+    top = [(-100, -62), (70, -62), (100, -36), (-70, -36)]
+    P(lambda q: (q.move_to(-70, -36), q.line_to(100, -36), q.line_to(100, 0), q.line_to(-70, 0), q.close_path()), _mezcla(b, (0, 0, 0), 0.12), (-70, -36, 100, 0))   # frente
+    P(lambda q: (q.move_to(-100, -62), q.line_to(-70, -36), q.line_to(-70, 0), q.line_to(-100, -26), q.close_path()), _mezcla(b, (0, 0, 0), 0.3), (-100, -62, -70, 0))   # costado
+    P(_q_traza(top), _mezcla(b, (1, 1, 1), 0.18), (-100, -62, 100, -36))
+    c.move_to(-62, -10); c.line_to(92, -10); c.set_source_rgba(0, 0, 0, 0.25); c.set_line_width(1.2); c.stroke()
+    for i, px in enumerate((-40, -10)):                                    # puertos de mando
+        rrect(c, px, -26, 22, 9, 2); c.set_source_rgba(0.15, 0.16, 0.22, 1); c.fill()
+    for px, cc in ((52, (0.55, 0.58, 0.68)), (76, (0.55, 0.58, 0.68))):    # botones redondos
+        c.arc(px, -18, 6.5, 0, 6.3); c.set_source_rgba(*_mezcla(b, (0, 0, 0), 0.35), 1); c.fill(); c.arc(px - 1, -19, 5, 0, 6.3); c.set_source_rgba(*cc, 1); c.fill()
+    on = 0.7 + 0.3 * math.sin(t * 3)
+    c.arc(28, -18, 2.6, 0, 6.3); c.set_source_rgba(0.3, 1, 0.45, on); c.fill()
+    # hueco del disco en la tapa (elipse por la perspectiva)
+    cx_, cy_ = 4, -49; rx, ry = 52, 10.5
+    c.save(); c.translate(cx_, cy_); c.scale(1, ry / rx); c.arc(0, 0, rx, 0, 6.3); c.restore(); c.set_source_rgba(0.12, 0.13, 0.18, 1); c.fill()
+    c.pop_group_to_source(); c.paint_with_alpha(a); c.restore()
+    # el disco (con la escala real para que se vea nítido)
+    dx, dy = x + cx_ * s * sx, y + cy_ * s * sy
+    disco(F, dx, dy, r=46 * s * sx, t=t, gira=gira, plano=ry / rx, a=a)
+    if lee and gira > 0.05:                                                # luz roja del lector que va y viene
+        u = 0.5 + 0.45 * math.sin(t * 2.3); lx, ly = dx + (u - 0.5) * 70 * s * sx, dy + 3 * s * sy
+        for q_, al, rr in ((g, 0.9, 16 * s), (c, 1.0, 2.6 * s)): q_.arc(lx, ly, rr, 0, 6.3); q_.set_source_rgba(1, 0.2, 0.2, al * a); q_.fill()
+    # tapa redonda que se abre hacia atrás (de lado: elipse que se levanta)
+    if ab < 0.999:
+        h_ = 1 - ab
+        c.save(); c.translate(dx, dy); c.scale(s * sx, s * sy)
+        c.save(); c.scale(1, max(0.02, ry / rx * (1 - ab) + ab * 0.0)); c.arc(0, 0, rx + 2, 0, 6.3); c.restore()
+        c.set_source_rgba(*_mezcla(b, (1, 1, 1), 0.25), a * h_ if ab > 0 else a); c.fill(); c.restore()
+    else:
+        c.save(); c.translate(dx, dy - (ry + 30) * s * sy); c.scale(s * sx, s * sy)
+        _pieza(c, lambda q: (q.save(), q.scale(1, 0.58), q.arc(0, 0, rx + 3, 0, 6.3), q.restore()), _mezcla(b, (1, 1, 1), 0.22), (-rx, -32, rx, 32), lw=1.6, brillo=True)
+        c.save(); c.scale(1, 0.58); c.arc(0, 0, rx - 8, 0, 6.3); c.restore(); c.set_source_rgba(*_mezcla(b, (0, 0, 0), 0.25), 0.6); c.set_line_width(2); c.stroke()
+        c.restore()
+globals()["consola_disco"] = _con_pop(consola_disco)
+
+def silueta(F, fn, col="0A0812", borde="FFD27A", a=1.0, grosor=4.0):
+    """dibuja fn(F) como silueta oscura con una orilla de luz arriba-izquierda (lo que se asoma en lo oscuro)"""
+    c = F.c; cc = hx(col)[:3] if isinstance(col, str) else col; bb = hx(borde)[:3] if isinstance(borde, str) else borde
+    g0 = F.g; F.g = cairo.Context(cairo.ImageSurface(cairo.FORMAT_ARGB32, 4, 4))     # sin resplandor propio
+    try:
+        c.push_group(); fn(F); pat = c.pop_group()
+    finally: F.g = g0
+    if bb is not None:
+        c.save(); c.translate(-grosor, -grosor * 0.8); c.set_source_rgba(*bb, 0.9 * a); c.mask(pat); c.restore()
+    c.set_source_rgba(*cc, a); c.mask(pat)
+
+def _rechina():
+    L = int(1.6 * SR); tt = np.arange(L) / SR
+    f = 380 + 160 * np.sin(2 * np.pi * 0.55 * tt) + 60 * np.sin(2 * np.pi * 3.1 * tt) * np.sin(2 * np.pi * 0.9 * tt)
+    ph = 2 * np.pi * np.cumsum(f) / SR; saw = 2 * ((ph / (2 * np.pi)) % 1) - 1
+    stick = 0.55 + 0.45 * (np.sin(2 * np.pi * 23 * tt + 2 * np.sin(2 * np.pi * 5 * tt)) > 0.2)          # roce que se traba
+    env = np.minimum(1, tt / 0.12) * np.exp(-np.maximum(0, tt - 1.25) * 9)
+    w = (saw * 0.6 + 0.4 * np.sin(ph * 2)) * stick * env
+    return w / (np.abs(w).max() + 1e-9) * 0.7
+def _pasos():
+    L = int(2.2 * SR); tt = np.arange(L) / SR; w = np.zeros(L); r = np.random.default_rng(31)
+    for i in range(4):
+        t0 = 0.12 + i * 0.5; q = np.maximum(0, tt - t0); on = tt >= t0
+        w += on * (np.sin(2 * np.pi * 95 * q) * np.exp(-q * 30) * 0.9 + r.standard_normal(L) * np.exp(-q * 60) * 0.35)
+    return w / (np.abs(w).max() + 1e-9)
+def _lee_disco():
+    L = int(1.8 * SR); tt = np.arange(L) / SR
+    f = 180 + 520 * np.minimum(1, tt / 0.9); ph = 2 * np.pi * np.cumsum(f) / SR
+    clicks = sum((np.abs(tt - t0) < 0.004).astype(float) * 0.8 for t0 in (0.05, 0.42, 0.61, 1.2))
+    w = 0.22 * np.sin(ph) + 0.08 * np.sin(ph * 3.01) + clicks + 0.03 * _rng.standard_normal(L)
+    return w * np.minimum(1, tt / 0.05) * np.exp(-np.maximum(0, tt - 1.5) * 10)
+SFX.update(rechina=_rechina, pasos=_pasos, lee_disco=_lee_disco)

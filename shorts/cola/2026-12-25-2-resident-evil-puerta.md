@@ -13,6 +13,7 @@ Experimento E2: sí — última frase abierta: "Por eso, cada vez que" → (bucl
 Experimento E3: **sí — Resident Evil (1996, PlayStation)**: clásico de PS1 de los 90 de la lista; sin sangre ni golpes (el zombi solo se asoma).
 Render 3D: no hay toma lista que encaje (las generales son portal, pato y cubitos). Si la tarea de 3D prepara `2026-12-25-2-resident-evil-puerta*` en estilo **realista** (puerta de madera en un pasillo oscuro que se abre sola, regla 20), úsala en el gancho; si no, 2D.
 Técnica: **polígonos** (PS1: `motor.POLIGONOS["on"] = True`, `escenario()` en todas las escenas, figuras `tam` ≥ 450).
+Motor (director de arte, 25 dic): ya no hace falta dibujar la puerta a mano: `puerta()` (se abre en perspectiva, manija, luz, polvo y `detras=` para la silueta con `silueta()`), `escenario("pasillo")` para el pasillo de puertas, `consola_disco()` para la consola con disco que gira, `persona("superviviente")` con linterna + `oscuridad()`, y sfx `rechina`, `pasos`, `lee_disco`. Ver regla 7 de "Estilo de ilustración" en la guía.
 
 **Primera línea (0-3 s, 11 palabras):** "Resident Evil te hace mirar cada puerta, y era un truco."
 Para la voz: "Résident Ívil".
