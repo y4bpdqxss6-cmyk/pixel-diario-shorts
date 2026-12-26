@@ -2163,11 +2163,13 @@ def persona(F, oficio="civil", x=540, y=1500, tam=520, col=None, cara="feliz", g
     fase = (sum(map(ord, oficio)) % 7) * 0.9
     resp = 0.0 if _SPRITE[0] else math.sin(2 * math.pi * t / 1.8 + fase)   # un sprite no "respira" (las filas parpadearían)
     tb = (t + fase) % 3.3; parp = 1.0 - (1 - abs(tb - 0.07) / 0.07) if tb < 0.14 else 1.0
+    if gesto == "guardia" and mira is None: mira = 0.85 if x < W / 2 else -0.85     # en guardia mira al centro (26 dic)
     if mira is None: mira = 0.4 * math.sin(t * 0.7 + fase)
     g_in = ease(lt / 0.25)                                         # el gesto entra en 0.25 s
     if gesto == "festeja": salto = max(salto, abs(math.sin(lt * 5.5)) * 0.9)
     if gesto == "sorpresa": salto = max(salto, 0.6 * math.sin(math.pi * min(1, lt / 0.35)))
     if gesto == "baila": salto = max(salto, 0.35 * abs(math.sin(lt * 7.5)))   # rebota al ritmo (19 dic)
+    if gesto == "guardia": salto = max(salto, 0.28 * abs(math.sin(lt * 6.2)))    # rebote de pelea en las puntas (26 dic)
     alto = salto * 14
     if _PATAS[0]: camina = max(camina, 1.6 * _PATAS[0])            # de cabeza: patalea
     paso = math.sin(t * 9) * camina + (0.8 * math.sin(lt * 7.5) if gesto == "baila" else 0)
@@ -2320,6 +2322,8 @@ def persona(F, oficio="civil", x=540, y=1500, tam=520, col=None, cara="feliz", g
         m_ = max(-1, min(1, 1.6 * math.sin(lt * 7.5))); pos = {sd: (sd * (31 + 7 * sd * m_), -56 - 32 * sd * m_) for sd in (-1, 1)}
     elif gesto == "levanta":                                                                                                         # sube y baja una barra con pesas (21 dic)
         m_ = 0.5 - 0.5 * math.cos(lt * 3.2); pos = {sd: (sd * 31, -78 - 30 * m_) for sd in (-1, 1)}
+    elif gesto == "guardia":                                                                                                         # puños arriba, uno adelante (26 dic)
+        d = 1 if x < W / 2 else -1; b_ = 2.2 * math.sin(lt * 6.2); pos = {d: (d * 36, -52 + b_), -d: (d * 15, -45 + b_)}
     elif gesto == "come":                                                                                                            # se lleva la mano a la boca y mastica (21 dic)
         m_ = max(0.0, math.sin(lt * 4.5)); pos[1] = (10 + 6 * (1 - m_), -60 + 10 * (1 - m_))
     if off_ and gesto != "maneja": pos = {sd: ((p_[0] + sd * off_) if abs(p_[0]) > 14 else p_[0], p_[1]) for sd, p_ in pos.items()}
@@ -7954,3 +7958,292 @@ def _lee_disco():
     w = 0.22 * np.sin(ph) + 0.08 * np.sin(ph * 3.01) + clicks + 0.03 * _rng.standard_normal(L)
     return w * np.minimum(1, tt / 0.05) * np.exp(-np.maximum(0, tt - 1.5) * 10)
 SFX.update(rechina=_rechina, pasos=_pasos, lee_disco=_lee_disco)
+
+# ============================================================================================================
+# 26 dic 2026 (director de arte): para el Short de esta noche (Street Fighter II: "¿qué pasa si eligen al mismo?") y cualquier
+# Short de maquinitas o juegos de pelea. Todo genérico: sin luchadores, logos, letras ni diseños de ningún juego.
+#   seleccion(F, x=540, y=980, w=940, cols=4, filas=2, sel1=1, sel2=1, t=0.0, lt=None, x_roja=0.0, choque=None, k=1.0, a=1.0, caras=None)
+#       pantalla inventada de "elige a tu luchador": cuadrícula de retratos (bustos de persona() con ropa, piel y pelo distintos)
+#       en marcos de color, y dos cursores que parpadean (1P amarillo, 2P cian; en el mismo retrato el 2P va por dentro).
+#       sel1/sel2 = índice del retrato (con fracción, el cursor se desliza); choque = segundos desde que el 2P chocó (rebota y se
+#       pone rojo; repítelo cada intento); x_roja 0→1 = X roja enorme que late sobre el retrato de sel1.
+#       caras = lista opcional de dict(col=, piel=, pelo=, cara=) para los retratos.
+#   maquinita(F, x, y_suelo, tam=900, col="violeta", pantalla=None, encendida=1.0, t=0.0, k=1.0, a=1.0, voltea=False)
+#       mueble de arcade genérico en 3/4: costado con franjas, marquesina con focos que corren, pantalla de tubo con lo que
+#       dibuje pantalla(F, x0, y0, w, h) (recortado, con rayas y reflejo de vidrio), tablero con palanca y 6 botones, ranuras de
+#       moneda que brillan. encendida 0→1 = se prende como tele vieja (línea blanca que se abre y destello).
+#   persona(..., gesto="guardia"): puños arriba, uno adelante, rebote de pelea en las puntas; mira sola hacia el centro (sin golpear).
+#   repinta(F, antes, despues, p, y0, y1, x0=None, x1=None, t=0.0, col="FFFFFF")
+#       cambia un dibujo por otro con un barrido de arriba abajo (p 0→1) y una franja de luz que recorre SOLO la figura, con
+#       chispas a los lados si das x0/x1: para "le cambiaron los colores". antes/despues = funciones f(F) que dibujan.
+#   Sonidos nuevos (generados aquí): "cursor" (bip de selección), "rechazo" (bip doble grave), "prende_tele" (golpe y zumbido).
+
+_SEL_CARAS = [dict(col="rojo", piel="clara", pelo="negro", cara="concentrado"), dict(col="cielo", piel="morena", pelo="negro", cara="feliz"),
+              dict(col="lima", piel="media", pelo="rubio", cara="contento"), dict(col="oro", piel="oscura", pelo="negro", cara="concentrado"),
+              dict(col="violeta", piel="clara", pelo="rojo", cara="feliz"), dict(col="coral", piel="media", pelo="cafe", cara="concentrado"),
+              dict(col="turquesa", piel="morena", pelo="gris", cara="contento"), dict(col="rosa", piel="oscura", pelo="cafe", cara="feliz")]
+_SEL_FONDOS = ["FF5F6E", "3FA7FF", "5CD66B", "F2B33D", "9B6BFF", "FF8A5C", "2FC6B8", "FF6FB0"]
+
+def seleccion(F, x=540, y=980, w=940, cols=4, filas=2, sel1=1, sel2=1, t=0.0, lt=None, x_roja=0.0, choque=None, k=1.0, a=1.0, caras=None):
+    """pantalla genérica de selección de luchador con dos cursores (ver el comentario de arriba)"""
+    if k <= 0.01 or a <= 0.01: return
+    if lt is None: lt = t
+    c, g = F.c, F.g; sx, sy, ro = _entrada(k)
+    pad, gap = 30, 20
+    cw = (w - 2 * pad - gap * (cols - 1)) / cols; ch = cw * 1.2; h = filas * ch + gap * (filas - 1) + 2 * pad
+    x0, y0 = -w / 2, -h / 2
+    caras = caras or _SEL_CARAS
+    def centro(i):
+        i = max(0.0, min(cols * filas - 1.0, float(i))); i0 = int(math.floor(i)); f = i - i0; i1 = min(cols * filas - 1, i0 + 1)
+        p0 = (x0 + pad + (i0 % cols) * (cw + gap) + cw / 2, y0 + pad + (i0 // cols) * (ch + gap) + ch / 2)
+        p1 = (x0 + pad + (i1 % cols) * (cw + gap) + cw / 2, y0 + pad + (i1 // cols) * (ch + gap) + ch / 2)
+        f = eio(f); return lerp(p0[0], p1[0], f), lerp(p0[1], p1[1], f)
+    _AIRE["nivel"] += 1                                                       # el panel entero cuenta como una sola cosa
+    try:
+        for q_ in F.both(): q_.save(); q_.translate(x, y); q_.rotate(ro); q_.scale(sx, sy)
+        c.push_group()
+        # panel: vidrio oscuro con doble orilla de neón
+        rrect(c, x0 - 14, y0 - 14, w + 28, h + 28, 34); c.set_source_rgba(0.02, 0.01, 0.06, 0.92); c.fill()
+        rrect(c, x0, y0, w, h, 26); c.set_source(lgrad(0, y0, 0, y0 + h, [(0, (0.10, 0.06, 0.26, 1)), (1, (0.03, 0.02, 0.10, 1))])); c.fill()
+        for yy in range(int(y0) + 8, int(y0 + h), 9): c.rectangle(x0 + 6, yy, w - 12, 2); c.set_source_rgba(1, 1, 1, 0.025); c.fill()
+        for q_, (ww, col_, al) in ((c, (7, (1, 0.37, 0.78), 1)), (c, (3, (0.25, 0.9, 1), 1)), (g, (26, (1, 0.37, 0.78), 0.35))):
+            rrect(q_, x0 - (6 if ww != 3 else -6), y0 - (6 if ww != 3 else -6), w + (12 if ww != 3 else -12), h + (12 if ww != 3 else -12), 30 if ww != 3 else 20)
+            q_.set_source_rgba(*col_, al); q_.set_line_width(ww); q_.stroke()
+        # retratos
+        for i in range(cols * filas):
+            cx, cy = centro(i); bx, by = cx - cw / 2, cy - ch / 2; cc = caras[i % len(caras)]; fo = hx(_SEL_FONDOS[i % len(_SEL_FONDOS)])[:3]
+            rrect(c, bx, by, cw, ch, 16); c.set_source(lgrad(0, by, 0, by + ch, [(0, (*_mezcla(fo, (1, 1, 1), 0.25), 1)), (0.65, (*fo, 1)), (1, (*_mezcla(fo, (0, 0, 0), 0.45), 1))])); c.fill()
+            c.save(); rrect(c, bx, by, cw, ch, 16); c.clip()
+            for r_ in range(8):                                               # rayos detrás de la cara
+                a0 = r_ * math.pi / 4 + t * 0.4 + i
+                c.move_to(cx, cy - ch * 0.08); c.arc(cx, cy - ch * 0.08, ch, a0, a0 + 0.32); c.close_path(); c.set_source_rgba(1, 1, 1, 0.10); c.fill()
+            sp = cw * 0.31 / 24.0; hcy = by + ch * 0.40
+            persona(F, "civil", cx, hcy + 74 * sp, 100 * sp, col=cc.get("col"), piel=cc.get("piel"), pelo=cc.get("pelo"), cara=cc.get("cara", "feliz"),
+                    t=t + i * 0.37, lt=lt, prop=False, mira=0.0, musculo=cc.get("musculo", 0.6))
+            c.rectangle(bx, by + ch * 0.84, cw, ch * 0.16); c.set_source_rgba(0.02, 0.01, 0.08, 0.55); c.fill()   # franja de abajo con "nivel"
+            for s_ in range(3): _estrella_camino(c, cx + (s_ - 1) * cw * 0.2, by + ch * 0.92, cw * 0.055); c.set_source_rgba(1, 0.88, 0.3, 0.95 if s_ <= i % 3 else 0.25); c.fill()
+            c.restore()
+            rrect(c, bx, by, cw, ch, 16); c.set_source_rgba(*_mezcla(fo, (0, 0, 0), 0.6), 1); c.set_line_width(5); c.stroke()
+            rrect(c, bx + 5, by + 5, cw - 10, ch - 10, 12); c.set_source_rgba(1, 1, 1, 0.22); c.set_line_width(2); c.stroke()
+        # cursores
+        mismo = abs(float(sel1) - float(sel2)) < 0.5
+        dx2, rojo = 0.0, 0.0
+        if choque is not None and 0 <= choque < 0.9:
+            dx2 = 44 * math.sin(choque * 26) * math.exp(-choque * 6); rojo = math.exp(-choque * 4.5)
+        for quien, sel, col_, m, tab in (("1P", sel1, (1, 0.9, 0.23), 16, "arriba"), ("2P", sel2, _mezcla((0.25, 0.89, 1), (1, 0.23, 0.3), rojo), 3 if mismo else 16, "abajo")):
+            cx, cy = centro(sel); cx += dx2 if quien == "2P" else 0
+            on = 1.0 if (math.sin(t * 13 + (0 if quien == "1P" else 1.6)) > -0.35) else 0.45
+            for q_, ww, al in ((g, 30, 0.45 * on), (c, 13, on), (c, 4, on)):
+                rrect(q_, cx - cw / 2 - m, cy - ch / 2 - m, cw + 2 * m, ch + 2 * m, 18 + m * 0.4)
+                q_.set_source_rgba(*((1, 1, 1) if ww == 4 else col_), al); q_.set_line_width(ww); q_.stroke()
+            tw_, th_ = 92, 54
+            tx = cx - cw / 2 - m - 4 if tab == "arriba" else cx + cw / 2 + m + 4 - tw_
+            ty = cy - ch / 2 - m - th_ + 8 if tab == "arriba" else cy + ch / 2 + m - 8
+            rrect(c, tx, ty, tw_, th_, 12); c.set_source_rgba(*col_, 1); c.fill()
+            rrect(c, tx, ty, tw_, th_, 12); c.set_source_rgba(0.05, 0.02, 0.12, 1); c.set_line_width(4); c.stroke()
+            texto(c, quien, tx + tw_ / 2, ty + th_ / 2, 36, (0.06, 0.03, 0.14, 1))
+        # X roja que late
+        xr = max(0.0, min(1.0, x_roja))
+        if xr > 0.01:
+            cx, cy = centro(sel1); e_ = back(min(1.0, xr * 1.15)) if xr < 1 else 1.0; L = cw * 0.62 * e_ * (1 + 0.07 * math.sin(t * 11))
+            for q_, ww, col_ in ((g, cw * 0.36, (1, 0.15, 0.2, 0.5)), (c, cw * 0.24, (0.25, 0.0, 0.04, 1)), (c, cw * 0.17, (1, 0.2, 0.27, 1)), (c, cw * 0.05, (1, 0.62, 0.62, 0.9))):
+                q_.set_line_cap(cairo.LINE_CAP_ROUND); q_.set_line_width(ww * e_); q_.set_source_rgba(*col_)
+                for sg in (-1, 1): q_.move_to(cx - L / 2, cy - sg * L * 0.62); q_.line_to(cx + L / 2, cy + sg * L * 0.62)
+                q_.stroke()
+        c.pop_group_to_source(); c.paint_with_alpha(a)
+        for q_ in F.both(): q_.restore()
+    finally:
+        _AIRE["nivel"] -= 1
+
+def maquinita(F, x, y, tam=900, col="violeta", pantalla=None, encendida=1.0, t=0.0, k=1.0, a=1.0, voltea=False):
+    """mueble de arcade genérico en 3/4 (ver el comentario de arriba). (x, y) = centro de la base en el suelo; tam = alto en px"""
+    if k <= 0.01 or a <= 0.01: return
+    c, g = F.c, F.g; b = _ob_col(col, "violeta"); lu, os_, li = _ob_tonos(b); s = tam / 210.0; sx, sy, ro = _entrada(k)
+    vx = -1 if voltea else 1
+    _ob_sombra(c, x - vx * 8 * s, y, 62 * s * sx, 9 * s, a)
+    def T(ux, uy): return x + vx * ux * s * sx, y + uy * s * sy                   # unidades del mueble → píxeles
+    c.save(); c.translate(x, y); c.rotate(ro); c.scale(vx * s * sx, s * sy); c.push_group()
+    P = lambda fn, cc, caja, lw=1.6, br=False: _pieza(c, fn, cc, caja, lw=lw, brillo=br)
+    perfil = [(-42, 0), (-42, -80), (-48, -86), (-48, -92), (-40, -96), (-38, -152), (-44, -160), (-44, -202)]
+    dz = (-22, -12)
+    lado = perfil + [(px + dz[0], py + dz[1]) for px, py in reversed(perfil)]
+    P(_q_traza(lado), _mezcla(b, (0, 0, 0), 0.38), (-70, -214, -40, 0))           # costado
+    c.save(); _q_traza(lado)(c); c.clip()                                          # franjas de color en el costado
+    for i, cc in enumerate(("FF5FC8", "FFE14A", "3FE3FF")):
+        c.move_to(-80, -40 - i * 16); c.line_to(-30, -96 - i * 16); c.set_source_rgba(*hx(cc)[:3], 0.9); c.set_line_width(7); c.stroke()
+    c.restore()
+    P(_q_traza([(-44, -202), (44, -202), (22, -214), (-66, -214)]), _mezcla(b, (1, 1, 1), 0.2), (-66, -214, 44, -202))   # tapa
+    P(_q_traza([(-42, 0), (42, 0), (42, -80), (-42, -80)]), _mezcla(b, (0, 0, 0), 0.08), (-42, -80, 42, 0))              # frente de abajo
+    P(_q_traza([(-40, -96), (40, -96), (38, -152), (-38, -152)]), _mezcla(b, (0, 0, 0), 0.2), (-40, -152, 40, -96))       # marco de la pantalla
+    P(_q_traza([(-44, -160), (44, -160), (44, -202), (-44, -202)]), b, (-44, -202, 44, -160))                            # caja de la marquesina
+    # tablero inclinado y su orilla
+    P(_q_traza([(-48, -86), (48, -86), (40, -96), (-40, -96)]), _mezcla(b, (1, 1, 1), 0.28), (-48, -96, 48, -86))
+    P(_q_traza([(-48, -86), (48, -86), (48, -80), (-48, -80)]), _mezcla(b, (0, 0, 0), 0.3), (-48, -86, 48, -80), br=False)
+    # puerta de monedas
+    P(_q_traza([(-17, -60), (17, -60), (17, -22), (-17, -22)]), _mezcla(b, (0, 0, 0), 0.45), (-17, -60, 17, -22))
+    for px in (-8, 8):
+        rrect(c, px - 4.5, -54, 9, 13, 2); c.set_source_rgba(0.12, 0.1, 0.16, 1); c.fill()
+        on = 0.65 + 0.35 * math.sin(t * 4 + px)
+        rrect(c, px - 2.6, -51, 5.2, 7.5, 1.4); c.set_source_rgba(1, 0.28, 0.2, on); c.fill()
+        rrect(c, px - 1, -50.5, 2, 6.5, 1); c.set_source_rgba(0.08, 0.04, 0.05, 1); c.fill()
+    for px in (-8, 8): c.rectangle(px - 3, -36, 6, 2); c.set_source_rgba(0, 0, 0, 0.5); c.fill()
+    # palanca y botones
+    an = 0.35 * math.sin(t * 3.1) + 0.2 * math.sin(t * 7.3)
+    c.save(); c.translate(-24, -91); c.scale(1, 0.45); c.arc(0, 0, 7, 0, 6.3); c.restore(); c.set_source_rgba(0.08, 0.06, 0.12, 1); c.fill()
+    c.move_to(-24, -91); c.line_to(-24 + 9 * an, -104); c.set_source_rgba(0.75, 0.76, 0.82, 1); c.set_line_width(2.6); c.set_line_cap(cairo.LINE_CAP_ROUND); c.stroke()
+    c.arc(-24 + 9 * an, -106, 5.2, 0, 6.3); c.set_source(rgrad(-26 + 9 * an, -108, 0.5, 5.5, [(0, (1, 0.7, 0.7, 1)), (1, (0.9, 0.1, 0.18, 1))])); c.fill()
+    botones = ((-4, -92.5, "FFE14A"), (6, -93.5, "5CF2B0"), (16, -94.5, "3FB8FF"), (-2, -88.5, "FF5F8A"), (8, -89.5, "FF9A3C"), (18, -90.5, "C77DFF"))
+    for i, (px, py, cc) in enumerate(botones):
+        pr = 1 if math.sin(t * 6 + i * 2.1) > 0.82 else 0
+        c.save(); c.translate(px, py + 0.6 * pr); c.scale(1, 0.55)
+        c.arc(0, 0.9, 3.6, 0, 6.3); c.set_source_rgba(*_mezcla(hx(cc)[:3], (0, 0, 0), 0.5), 1); c.fill()
+        c.arc(0, 0, 3.4, 0, 6.3); c.set_source_rgba(*_mezcla(hx(cc)[:3], (1, 1, 1), 0.25 * pr), 1); c.fill()
+        c.arc(-1, -1, 1.2, 0, 6.3); c.set_source_rgba(1, 1, 1, 0.6); c.fill(); c.restore()
+    # marquesina iluminada con focos que corren (sin letras)
+    ma = _mezcla(b, (1, 0.9, 0.3), 0.55)
+    rrect(c, -38, -197, 76, 31, 4); c.set_source(lgrad(0, -197, 0, -166, [(0, (*_mezcla(ma, (1, 1, 1), 0.65), 1)), (1, (*ma, 1))])); c.fill()
+    for dx_, rr in ((-20, 6.5), (0, 9), (20, 6.5)): _estrella_camino(c, dx_, -181.5, rr, rot=0.2 * math.sin(t * 2 + dx_)); c.set_source_rgba(*li, 1); c.fill()
+    for i in range(11):
+        px = -35 + i * 7; on = 1.0 if (int(t * 8) - i) % 3 == 0 else 0.35
+        for py in (-199.5, -163.5): c.arc(px, py, 1.7, 0, 6.3); c.set_source_rgba(1, 0.95, 0.6, on); c.fill()
+    c.pop_group_to_source(); c.paint_with_alpha(a); c.restore()
+    for i, (dx_, dy_) in enumerate(((0, -181),)):                                 # resplandor de la marquesina
+        px_, py_ = T(dx_, dy_); rrect(g, px_ - 40 * s, py_ - 18 * s, 80 * s, 36 * s, 6 * s); g.set_source_rgba(*ma, 0.16 * a); g.fill()
+    # pantalla de tubo
+    e = max(0.0, min(1.0, encendida))
+    X0, Y0 = T(-32 if not voltea else 32, -147); X1, Y1 = T(32 if not voltea else -32, -101)
+    sx0, sx1 = min(X0, X1), max(X0, X1); sw, sh = sx1 - sx0, Y1 - Y0
+    c.save(); rrect(c, sx0, Y0, sw, sh, 8 * s); c.clip()
+    c.set_source_rgba(0.02, 0.02, 0.05, a); c.paint()
+    if e > 0.0:
+        if e < 0.3: bh = max(2.0, sh * 0.012); bw = sw * ease(e / 0.3)
+        else: bw = sw; bh = sh * ease((e - 0.3) / 0.5)
+        c.save(); c.rectangle(sx0 + (sw - bw) / 2, Y0 + (sh - bh) / 2, bw, bh); c.clip()
+        if pantalla is not None: pantalla(F, sx0, Y0, sw, sh)
+        else:
+            c.set_source(lgrad(0, Y0, 0, Y1, [(0, (0.04, 0.06, 0.25, 1)), (1, (0.12, 0.02, 0.22, 1))])); c.paint()
+            for i in range(14):
+                bq = sw * 0.06; xx = sx0 + ((_ez(1, i) * sw + t * (40 + 15 * (i % 3)) * (1 if i % 2 else -1)) % sw); yy = Y0 + sh * (0.08 + 0.8 * _ez(2, i))
+                c.rectangle(int(xx / bq) * bq, int(yy / bq) * bq, bq, bq); c.set_source_rgba(*hx(("FFE14A", "FF5F8A", "5CF2B0", "7FD4FF")[i % 4])[:3], 1); c.fill()
+        if e < 0.85:
+            c.set_source_rgba(1, 1, 1, (1 - e / 0.85) ** 1.5); c.paint()
+        c.restore()
+    for yy in range(int(Y0), int(Y1), max(3, int(3.2 * s / 2))):                  # rayas de tele y reflejo de vidrio
+        c.rectangle(sx0, yy, sw, max(1, int(s / 2.5))); c.set_source_rgba(0, 0, 0, 0.18 * a); c.fill()
+    c.move_to(sx0, Y0); c.line_to(sx0 + sw * 0.55, Y0); c.line_to(sx0, Y0 + sh * 0.7); c.close_path(); c.set_source_rgba(1, 1, 1, 0.08 * a); c.fill()
+    c.set_source(rgrad(sx0 + sw / 2, Y0 + sh / 2, sh * 0.3, sw * 0.75, [(0, (0, 0, 0, 0)), (1, (0, 0, 0, 0.5 * a))])); c.paint()
+    c.restore()
+    rrect(c, sx0, Y0, sw, sh, 8 * s); c.set_source_rgba(0.02, 0.01, 0.05, a); c.set_line_width(3 * s); c.stroke()
+    if e > 0.3:
+        rrect(g, sx0 - 10 * s, Y0 - 10 * s, sw + 20 * s, sh + 20 * s, 12 * s); g.set_source_rgba(0.45, 0.6, 1, 0.12 * a * min(1, (e - 0.3) / 0.4)); g.fill()
+    if 0.3 < e < 0.8:
+        g.set_source_rgba(1, 1, 1, 0.35 * a * (1 - abs(e - 0.45) / 0.35)); rrect(g, sx0, Y0, sw, sh, 8 * s); g.fill()
+
+def repinta(F, antes, despues, p, y0, y1, x0=None, x1=None, t=0.0, col="FFFFFF"):
+    """barrido de arriba abajo que cambia 'antes' por 'despues', con una franja de luz que recorre la figura (ver arriba)"""
+    p = max(0.0, min(1.0, p))
+    if p <= 0.0: antes(F); return
+    if p >= 1.0: despues(F); return
+    yl = lerp(y0, y1, p); cc = hx(col)[:3] if isinstance(col, str) else col; c = F.c
+    for q_ in F.both(): q_.save(); q_.rectangle(-4000, yl, 12000, 12000); q_.clip()
+    try: antes(F)
+    finally:
+        for q_ in F.both(): q_.restore()
+    for q_ in F.both(): q_.save(); q_.rectangle(-4000, yl - 12000, 12000, 12000); q_.clip()
+    try: despues(F)
+    finally:
+        for q_ in F.both(): q_.restore()
+    g0 = F.g; F.g = cairo.Context(cairo.ImageSurface(cairo.FORMAT_ARGB32, 4, 4))   # silueta de la figura (sin resplandor)
+    try:
+        c.push_group(); despues(F); figura = c.pop_group()
+    finally: F.g = g0
+    banda = max(18.0, (y1 - y0) * 0.07)
+    c.save(); c.set_source(lgrad(0, yl - banda, 0, yl + banda * 0.5, [(0, (*cc, 0)), (0.75, (*cc, 0.95)), (1, (*cc, 0))])); c.mask(figura); c.restore()
+    if x0 is not None and x1 is not None:
+        g = F.g
+        g.save(); g.set_source(lgrad(0, yl - banda * 2, 0, yl + banda * 2, [(0, (*cc, 0)), (0.5, (*cc, 0.55)), (1, (*cc, 0))])); g.rectangle(x0, yl - banda * 2, x1 - x0, banda * 4); g.fill(); g.restore()
+        for i in range(10):                                                    # chispas que saltan de la línea
+            u = (t * 2.3 + _ez(3, i)) % 1.0; sd = -1 if i % 2 else 1
+            px = (x0 if sd < 0 else x1) + sd * 60 * u + (x1 - x0) * 0.08 * (_ez(4, i) - 0.5); py = yl - 80 * u * (0.4 + _ez(5, i)) + 30 * u * u
+            r = 9 * (1 - u) + 2
+            for q_, rr, al in ((g, r * 2.6, 0.5), (c, r, 1.0)): q_.arc(px, py, rr, 0, 6.3); q_.set_source_rgba(*_mezcla(cc, (1, 0.9, 0.4), 0.3 * (i % 3 == 0)), al * (1 - u)); q_.fill()
+
+def _cursor():
+    L = int(0.16 * SR); tt = np.arange(L) / SR
+    f = np.where(tt < 0.06, 1320.0, 1760.0); ph = 2 * np.pi * np.cumsum(f) / SR
+    w = np.sign(np.sin(ph)) * 0.5 * np.exp(-np.maximum(0, tt - 0.06) * 30) * np.minimum(1, tt / 0.003)
+    return w * 0.55
+def _rechazo():
+    L = int(0.42 * SR); tt = np.arange(L) / SR; w = np.zeros(L)
+    for t0 in (0.0, 0.2):
+        q = tt - t0; on = (q >= 0) & (q < 0.15); ph = 2 * np.pi * 196 * q
+        w += on * (np.sign(np.sin(ph)) * 0.45 + 0.25 * np.sign(np.sin(ph * 1.5))) * np.exp(-np.maximum(0, q) * 7)
+    return w / (np.abs(w).max() + 1e-9) * 0.6
+def _prende_tele():
+    L = int(1.1 * SR); tt = np.arange(L) / SR
+    golpe = np.sin(2 * np.pi * 55 * tt) * np.exp(-tt * 14) * 0.9
+    estatica = _rng.standard_normal(L) * np.exp(-tt * 6) * 0.25
+    zumbido = np.sin(2 * np.pi * 7800 * tt) * 0.035 * np.minimum(1, tt / 0.05) * np.exp(-np.maximum(0, tt - 0.6) * 8)
+    w = golpe + estatica + zumbido
+    return w / (np.abs(w).max() + 1e-9) * 0.8
+SFX.update(cursor=_cursor, rechazo=_rechazo, prende_tele=_prende_tele)
+globals()["maquinita"] = _con_aire(_con_pop(maquinita))
+globals()["seleccion"] = _con_pop(seleccion)
+
+#   naipes(F, x, y, tam=520, n=5, abre=1.0, t=0.0, k=1.0, a=1.0, dorso=False)  (26 dic, paso 2d: "Nintendo empezó vendiendo cartas en 1889")
+#       abanico de cartas de papel grueso, genéricas e inventadas: flor de 5 pétalos, luna sobre lomas, ave en vuelo, pino y
+#       nubes, con orilla de color y textura de papel. abre 0→1 abre el abanico; dorso=True las muestra de espaldas (rojo liso).
+def _naipe_dibujo(c, i, w, h, t):
+    v = i % 5; R, N, Cr = (0.85, 0.16, 0.2), (0.1, 0.08, 0.12), (0.98, 0.93, 0.82)
+    if v == 0:                                                                   # flor de 5 pétalos
+        for p in range(5):
+            an = p * 1.2566 + 0.15 * math.sin(t); c.save(); c.translate(0, -h * 0.08); c.rotate(an); c.scale(1, 1.6)
+            c.arc(0, -w * 0.12, w * 0.1, 0, 6.3); c.restore(); c.set_source_rgba(*R, 1); c.fill()
+        c.arc(0, -h * 0.08, w * 0.07, 0, 6.3); c.set_source_rgba(0.98, 0.8, 0.25, 1); c.fill()
+        c.move_to(0, h * 0.04); c.curve_to(w * 0.05, h * 0.2, -w * 0.08, h * 0.3, 0, h * 0.42); c.set_source_rgba(0.2, 0.5, 0.25, 1); c.set_line_width(w * 0.035); c.stroke()
+    elif v == 1:                                                                 # luna sobre lomas
+        c.rectangle(-w / 2, -h / 2, w, h * 0.62); c.set_source_rgba(*R, 1); c.fill()
+        c.arc(0, -h * 0.12, w * 0.24, 0, 6.3); c.set_source_rgba(*Cr, 1); c.fill()
+        c.move_to(-w / 2, h * 0.2); c.curve_to(-w * 0.2, -h * 0.02, w * 0.1, h * 0.05, w / 2, h * 0.08); c.line_to(w / 2, h / 2); c.line_to(-w / 2, h / 2); c.close_path(); c.set_source_rgba(*N, 1); c.fill()
+    elif v == 2:                                                                 # ave en vuelo
+        al = 0.12 * math.sin(t * 3)
+        c.move_to(-w * 0.36, -h * 0.05 - al * h); c.curve_to(-w * 0.15, -h * 0.2, -w * 0.05, -h * 0.02, 0, 0); c.curve_to(w * 0.05, -h * 0.02, w * 0.15, -h * 0.2, w * 0.36, -h * 0.05 - al * h)
+        c.curve_to(w * 0.15, -h * 0.06, w * 0.06, h * 0.06, 0, h * 0.06); c.curve_to(-w * 0.06, h * 0.06, -w * 0.15, -h * 0.06, -w * 0.36, -h * 0.05 - al * h); c.set_source_rgba(*N, 1); c.fill()
+        c.arc(w * 0.03, -h * 0.01, w * 0.03, 0, 6.3); c.set_source_rgba(*R, 1); c.fill()
+        c.arc(w * 0.28, -h * 0.3, w * 0.12, 0, 6.3); c.set_source_rgba(*R, 1); c.fill()
+    elif v == 3:                                                                 # pino
+        for j in range(3):
+            yy = -h * 0.3 + j * h * 0.18; ww = w * (0.18 + 0.1 * j)
+            c.move_to(0, yy - h * 0.12); c.line_to(ww, yy + h * 0.08); c.line_to(-ww, yy + h * 0.08); c.close_path(); c.set_source_rgba(0.12, 0.42, 0.28, 1); c.fill()
+        c.rectangle(-w * 0.04, h * 0.16, w * 0.08, h * 0.14); c.set_source_rgba(0.45, 0.25, 0.15, 1); c.fill()
+        c.arc(-w * 0.25, -h * 0.34, w * 0.08, 0, 6.3); c.set_source_rgba(*R, 1); c.fill()
+    else:                                                                        # nubes y sol
+        c.arc(0, -h * 0.05, w * 0.2, 0, 6.3); c.set_source_rgba(*R, 1); c.fill()
+        for dx, dy, rr in ((-0.2, 0.12, 0.13), (0.0, 0.1, 0.16), (0.2, 0.13, 0.12)):
+            c.arc(dx * w, dy * h, rr * w, 0, 6.3); c.set_source_rgba(0.95, 0.95, 0.98, 1); c.fill_preserve(); c.set_source_rgba(*N, 0.6); c.set_line_width(2); c.stroke()
+
+def naipes(F, x, y, tam=520, n=5, abre=1.0, t=0.0, k=1.0, a=1.0, dorso=False):
+    """abanico de cartas genéricas (ver el comentario de arriba). (x, y) = punto donde se juntan las cartas abajo; tam = alto de carta"""
+    if k <= 0.01 or a <= 0.01: return
+    c = F.c; sx, sy, ro = _entrada(k); h = tam; w = tam * 0.62; ab = ease(max(0.0, min(1.0, abre)))
+    _ob_sombra(c, x, y + 10, w * 0.9 * sx, w * 0.12, a * 0.7)
+    c.save(); c.translate(x, y); c.rotate(ro); c.scale(sx, sy); c.push_group()
+    for i in range(n):
+        an = (i - (n - 1) / 2) * 0.24 * ab + 0.02 * math.sin(t * 1.5 + i)
+        c.save(); c.rotate(an); c.translate(0, -h * 0.55)
+        rrect(c, -w / 2 + 6, -h / 2 + 10, w, h, w * 0.08); c.set_source_rgba(0, 0, 0, 0.3); c.fill()       # sombra de cada carta
+        if dorso:
+            rrect(c, -w / 2, -h / 2, w, h, w * 0.08); c.set_source(lgrad(0, -h / 2, 0, h / 2, [(0, (0.92, 0.22, 0.26, 1)), (1, (0.62, 0.08, 0.14, 1))])); c.fill()
+            rrect(c, -w / 2 + w * 0.08, -h / 2 + w * 0.08, w * 0.84, h - w * 0.16, w * 0.05); c.set_source_rgba(1, 0.85, 0.6, 0.7); c.set_line_width(w * 0.025); c.stroke()
+        else:
+            rrect(c, -w / 2, -h / 2, w, h, w * 0.08); c.set_source(lgrad(-w / 2, -h / 2, w / 2, h / 2, [(0, (1, 0.97, 0.9, 1)), (1, (0.9, 0.84, 0.72, 1))])); c.fill()
+            c.save(); rrect(c, -w / 2 + w * 0.07, -h / 2 + w * 0.07, w * 0.86, h - w * 0.14, w * 0.05); c.clip()
+            c.set_source_rgba(0.98, 0.93, 0.82, 1); c.paint(); _naipe_dibujo(c, i, w * 0.86, h - w * 0.14, t)
+            for j in range(40): c.rectangle(-w / 2 + _ez(1, j + i) * w, -h / 2 + _ez(2, j + i * 3) * h, 2, 2); c.set_source_rgba(0.4, 0.3, 0.2, 0.18); c.fill()   # grano del papel
+            c.restore()
+            rrect(c, -w / 2 + w * 0.07, -h / 2 + w * 0.07, w * 0.86, h - w * 0.14, w * 0.05); c.set_source_rgba(0.25, 0.15, 0.1, 0.8); c.set_line_width(w * 0.018); c.stroke()
+        rrect(c, -w / 2, -h / 2, w, h, w * 0.08); c.set_source_rgba(0.2, 0.12, 0.1, 1); c.set_line_width(w * 0.022); c.stroke()
+        c.move_to(-w / 2 + w * 0.12, -h / 2 + 4); c.line_to(w / 2 - w * 0.12, -h / 2 + 4); c.set_source_rgba(1, 1, 1, 0.5); c.set_line_width(3); c.stroke()
+        c.restore()
+    c.pop_group_to_source(); c.paint_with_alpha(a); c.restore()
+globals()["naipes"] = _con_aire(_con_pop(naipes))
