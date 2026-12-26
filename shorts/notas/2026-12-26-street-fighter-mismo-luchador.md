@@ -52,3 +52,5 @@ RESULTADO: PASA
 ```
 
 Video relacionado (aviso): Mario esconde una canción si no juegas 🎵 (https://youtube.com/shorts/MZY5lFQQFAY)
+
+Subida: Zapier falló 2 veces (26 dic ~21:25 UTC, "429 Too Many Requests", reintento a los 75 s igual; el video NO quedó en el canal). Respaldo Metricool: programado hoy 26 dic a las 5:00 pm hora del Este (id 487349974; https://app.metricool.com/planner/calendar?blogId=8066507&openWithPostUuid=4627950618662422589). Las 4:30 pm de la regla 17 ya habían pasado; se usó la siguiente media hora libre.
