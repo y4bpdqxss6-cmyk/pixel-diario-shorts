@@ -60,3 +60,5 @@ Subida: Zapier falló 2 veces (26 dic ~21:25 UTC, "429 Too Many Requests", reint
 - **Secreto en 6-8 palabras:** No podías elegir al mismo luchador
 - **Puente de entrada:** "Y si eso te sorprendió, en las maquinitas pasaba algo peor:"
 - **Grupo:** Arcade / juegos de pelea
+
+Metricool también falló: a las 5:00 pm ET el post quedó en ERROR "You have reached your Metricool account limit." (revisado 17:05 ET; el video no está en el canal). Guardado en shorts/pendientes/2026-12-26-2-street-fighter-mismo-luchador.mp4 (+ .txt) para subirlo después.
