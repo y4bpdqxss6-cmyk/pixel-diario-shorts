@@ -73,3 +73,4 @@ El Mario 2 que jugaste fuera de Japón escondía otro juego debajo. Fuente: Nint
 - **Transición:** **corte directo, sin losetas3d**: la toma empieza plana como un juego de 8 bits desde el cuadro 0, así que no hace falta pasar de 2D a 3D (la vuelta a 3D pasa dentro de la toma). La mascota 2D no sale en esos cuadros.
 - **Render 3D en la nota:** "Render 3D: sí (2026-12-26-1-mario-2-otro-juego, s 0-5 y bucle)".
 - Base (3D): plomero (Mario) → plomero de cubitos genérico · personaje del otro juego → persona inventada de cubitos (sin turbante ni ropa del original) · verdura → nabo real de cubitos.
+> descartado: no — usado 2026-12-26 (mañana), publicado como shorts/2026-12-26-mario-2-otro-juego.mp4
