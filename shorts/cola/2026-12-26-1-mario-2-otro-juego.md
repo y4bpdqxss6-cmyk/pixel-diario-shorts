@@ -59,3 +59,17 @@ El Mario 2 que jugaste fuera de Japón escondía otro juego debajo. Fuente: Nint
 
 ## Inspiración
 - Regla 3 de mis propios videos ("iba a ser otra cosa" da más suscriptores; no hay en los últimos 4) y regla 11 de outliers (personaje famosísimo + forma rara en la que nació). Outlier de hoy: "Soplar el cartucho NO funcionaba 😱" (Neón y Cartucho, ~4.4×): recuerdo de NES + "NO" en mayúsculas.
+
+## Toma 3D lista
+- **Toma:** `2026-12-26-1-mario-2-otro-juego` (`noticias-bots/shorts/motor3d/tomas/listas/2026-12-26-1-mario-2-otro-juego.mp4`, código `tomas/nabo_jalon.py`). **Estilo: cubitos** (NES = juego de píxeles). 5.0 s, 24 fps, sin audio.
+- **Qué pasa en cada segundo:**
+  - 0-1.0 s: plano de 8 bits, como el juego. El plomero genérico (gorro naranja, overol gris verdoso, sin bigote) ya está agachado jalando las hojas de un nabo enorme que asoma morado del pasto y se sacude (cuadro 0 = lo más fuerte).
+  - 1.05 s: el nabo sale disparado con terrones, en cámara lenta; de 1.0 a 2.2 s el mundo se vuelve de cubitos 3D y la cámara gira a un lado.
+  - 2.1-3.0 s: el plomero lo atrapa sobre la cabeza (rebote).
+  - 3.0-4.25 s: sin moverse del lugar, el plomero se deshace en cubitos que salen volando y se arma OTRA persona (suéter mostaza, cola de caballo) con el mismo nabo arriba, con brillitos.
+  - 4.25-5.0 s: ella brinca con el nabo. Mismo nivel, mismo tamaño.
+- **Dónde va:** s 0-5 del guion, a pantalla completa desde el cuadro 0: `clip3d(F, "2026-12-26-1-mario-2-otro-juego", lt)` en la toma 0-3 y, en la toma 3-8, `clip3d(F, "2026-12-26-1-mario-2-otro-juego", lt + 3.0)` hasta el s 5; del s 5 al 8 sigue el 2D con la otra persona y su verdura (ya transformada, chip "1-1"). La transformación del 3D (s 3.0-4.25) cae justo en "Mira: el plomero cambia de cara… y es otra persona". El texto del gancho y los subtítulos van encima como siempre (lo importante queda abajo de la franja de subtítulos: el nabo desde ~37 % de la altura, la persona entre 50 y 75 %).
+- **Bucle (28-30 s):** el cuadro 0 exacto es el primer cuadro de la toma: `clip3d(F, "2026-12-26-1-mario-2-otro-juego", min(lt, 0.9))` para que el final regrese idéntico al inicio.
+- **Transición:** **corte directo, sin losetas3d**: la toma empieza plana como un juego de 8 bits desde el cuadro 0, así que no hace falta pasar de 2D a 3D (la vuelta a 3D pasa dentro de la toma). La mascota 2D no sale en esos cuadros.
+- **Render 3D en la nota:** "Render 3D: sí (2026-12-26-1-mario-2-otro-juego, s 0-5 y bucle)".
+- Base (3D): plomero (Mario) → plomero de cubitos genérico · personaje del otro juego → persona inventada de cubitos (sin turbante ni ropa del original) · verdura → nabo real de cubitos.

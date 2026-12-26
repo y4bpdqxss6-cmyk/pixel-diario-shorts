@@ -57,3 +57,15 @@ En la primera versión era imposible, y la solución fue más simple de lo que c
 
 ## Inspiración
 - Regla 9 de outliers ("¿qué pasa si…?" con una acción que cualquiera hizo) y regla 12 (lado a lado: la versión vieja contra la nueva). Experimento E3. Outlier de hoy: "Mario 1's SECRET Double Jump" / "Secret Animations Hidden in CS2" (~7.5×): una acción mínima que el jugador puede probar.
+
+## Toma 3D lista
+- **Toma:** `2026-12-26-2-street-fighter-mismo-luchador` (`noticias-bots/shorts/motor3d/tomas/listas/2026-12-26-2-street-fighter-mismo-luchador.mp4`, código `tomas/dos_iguales.py`). **Estilo: cubitos** (maquinita de 16 bits = juego de píxeles). 4.5 s, 24 fps, sin audio.
+- **Qué pasa en cada segundo:**
+  - 0-1.25 s: plano de 16 bits en un desierto inventado (mesas rojizas, cactus). Dos peleadores IGUALES (pelo corto, camiseta verde olivo sin mangas, pantalón gris oscuro; sin cinta en la frente ni traje de karate) en guardia, frente a frente; saltan a la vez.
+  - 1.1-2.3 s: en cámara lenta el mundo se vuelve de cubitos 3D y la cámara baja y gira de lado.
+  - 2.45-3.45 s: la cámara se acerca al de la derecha y lo repintan de arriba abajo (una línea de luz baja por su cuerpo): queda con camiseta azul y pantalón morado. Brillitos.
+  - 3.55-4.5 s: él da unos saltitos y la cámara se abre: se ven los dos, mismo luchador, distinto color. Nadie golpea.
+- **Dónde va:** en la revelación, **del s 20.0 al 24.5** a pantalla completa: parte la toma 19-25 del guion en dos escenas (19-20 s el 2D del acercamiento; 20-24.5 s `clip3d(F, "2026-12-26-2-street-fighter-mismo-luchador", t - 20.0)`, con `t` = segundo del Short), de modo que el repintado (2.45-3.45 de la toma) caiga en "uno sale con otros colores" (~22.5-23.5 s). Del 24.5 en adelante, el 2D de siempre (se saludan, Glitch feliz). Como la mascota 2D no sale en los cuadros 3D, la segunda aparición de Glitch va después del s 24.5.
+- **Transición:** **corte directo, sin losetas3d** (el 2D del s 19-20 es un acercamiento al de la derecha: no está en el mismo lugar de la pantalla que los dos del 3D). Una sola toma 3D en el Short.
+- **Render 3D en la nota:** "Render 3D: sí (2026-12-26-2-street-fighter-mismo-luchador, s 20.0-24.5)".
+- Base (3D): luchadores → peleadores de cubitos genéricos (colores lisos, sin traje firma) · escenario → desierto de cubitos inventado.
