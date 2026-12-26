@@ -899,3 +899,22 @@ Más subs: Creeper iba a ser un cerdo (6; 97 % vista media), Pac-Man (3; 84 %), 
 **Experimento nuevo:** ninguno (ya hay 3 activos). **Siguiente en la fila** si mañana se decide E2: el comentario/descripción no cambia; candidato = título que empieza con lo que hizo alguien ("Escondieron…", "Nadie…") cuando el secreto es algo escondido, sin romper la regla 1 (nombre famoso en el título, menos de 50 caracteres).
 
 **Problemas:** **tercera noche seguida sin Short:** "Resident Evil: ¿Qué pasa si abres una puerta?" (25 dic) no se publicó — Zapier dio 429 tres veces y Metricool marcó ERROR "You have reached your Metricool account limit" (igual que Mario 3 caballo el 23 y GTA VI misión el 24). Los 3 videos están listos en `shorts/`. Por esto E1 y E3 no se pueden medir. Calidad nueva: GTA VI película s 20 (pantalla del cine vacía) y RE puerta s 20 (subtítulo encima de Glitch).
+
+## 2026-12-26 — Revisión automática (YouTube Analytics vía Zapier)
+
+**Fuentes:** Analytics por video (26 nov–25 dic; llega hasta el **24 dic**), por día, fuentes de tráfico, tipo de contenido y 1 curva nueva (GTA VI robar coches); Data API (26 dic, ~18:45 ET) para vistas y likes de los 22 Shorts del 14–26 dic y para el canal parecido. Tablas: `METRICAS-POR-VIDEO.md`; calidad: `CALIDAD.md`.
+
+**Canal (7 días con datos, 18–24 dic, vs 11–17 dic):** **14,875 vistas vs 18,874 (−21 %)** · likes 111 vs 177 (0.75 vs 0.94 por 100) · subs 11 ganados y 4 perdidos vs 16 y 4 (0.74 vs 0.85 por 1,000). Hoy **69** suscriptores (+3 desde ayer: "GTA VI: ¿Qué pasa si nadie te ve?" pasó de 1 a 3). Segunda semana a la baja; el 24 dic, 1,367 vistas, el día más bajo desde el 11 dic.
+
+**Canal parecido (el mismo desde el 20 dic; se cambia el 27 dic): Crónicas del cartucho** (`UCUHL7-bGN2zH7WTzLjS4B0g`). 562 suscriptores (+15 desde ayer; nosotros +3). En 7 días: 13 Shorts ellos, 12 nosotros (+4 que no salieron). Sus 10 con 48 h+: ~8,875 vistas, 2.51 likes por 100, de 33 a 46 s; nuestros 15–24 dic: ~1,290 vistas, ~0.75 likes por 100, de 25 a 33 s. **Lo nuevo de hoy:** desde el 24 dic suben **1 Short al día, a las 7:30 pm ET** (antes 2: 1 pm y 6 pm); sus 3 desde el cambio promedian ~15,500 vistas (Konami 30,613 en 2 días). Son 3 videos: no se cambia nada (las horas no las toca el analista); va como dato para Dany junto con las noches que no salen.
+
+**Experimentos y pruebas decididos hoy:**
+- *E1 (pregunta de recuerdo):* 6 con 48 h → **SE QUITA.** GTA VI con E1 0.71 vs 0.60 likes por 100 (+18 %, meta +30 %); Duck Hunt 0.68 vs 0.88 de los otros; 2 comentarios en 7,400 vistas. El comentario fijado con pregunta puede seguir.
+- *E2 (bucle que no se nota):* 4 de 4 → **SIGUE hasta el 29 (última prórroga).** 73 % vs 70 % visto, 0.97 vs 0.78 subs por 1,000 (+24 %); el final mejora (10–26 % se va vs 39–45 %). Sin umbral todavía.
+- *E3 (clásico de los 90):* el segundo (Street Fighter II) tampoco salió → 0 medidos.
+- *Prueba corta (Dany, terminó hoy):* 13 vs 11 → **72 % vs 64 % visto (+8), 0.91 vs 0.72 likes por 100 (+26 %)**, subs igual (0.81 vs 0.83). Gana, sin llegar al umbral de regla.
+- *Series, comentario, "¿qué pasa si…?" (3 con 48 h: 0, 1 y 3 subs), 3D:* faltan datos.
+
+**Experimento nuevo: E4 · todos los Shorts de 25 a 30 s (70–80 palabras) desde el 27 dic**, para seguir subiendo % visto y likes; se decide con 6 Shorts (≈ 31 dic).
+
+**Problemas:** **cuarta noche seguida sin Short:** "Street Fighter II: ¿Qué pasa si eligen al mismo?" (26 dic) — Zapier 429 dos veces (la tarea reintentó a los 75 s, no a los 10 min de la regla 2 de `INSTRUCCIONES-SHORTS.md`) y Metricool en ERROR por el límite de la cuenta. Quedan 4 Shorts listos sin subir (Mario 3 caballo, GTA VI misión, Resident Evil puerta, Street Fighter II). Calidad nueva: Mario 2 s 0 (personaje cortado por el suelo, nabo borroso).

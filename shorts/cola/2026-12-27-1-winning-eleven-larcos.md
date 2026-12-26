@@ -6,8 +6,9 @@ Enfoque: un detalle que todos vieron en la pantalla de alineación (el nombre "m
 Categoría: Conexión con el mundo real
 Fórmula de gancho: **secreto de diseño** (regla 6 de mis propios videos: el detalle está ahí por una razón que nadie te dijo).
 Prueba corta: terminó el 26 dic (decisión pendiente de Dany; el analista propone 25-30 s): este guion dura ~28 s, válido en los dos casos. Prueba qué pasa si: no (va en el #2). Prueba GTA VI: no.
-Experimento E1: sí — "¿Jugaste Winning Eleven en tu PlayStation 2?" (última línea de la descripción) y chip "¿LO JUGASTE?" en el último 1.5 s. Comentario fijado = la misma pregunta.
+Experimento E1: **se quitó el 26 dic (analista): NO pongas el chip del último 1.5 s ni la pregunta al final de la descripción; el comentario fijado con la pregunta sí va.** Antes decía: sí — "¿Jugaste Winning Eleven en tu PlayStation 2?" (última línea de la descripción) y chip "¿LO JUGASTE?" en el último 1.5 s. Comentario fijado = la misma pregunta.
 Experimento E2: sí — última frase abierta: "Por eso, en la cancha de tu infancia," → (bucle) "Winning Eleven tenía a Roberto Larcos, y no es error de dedo."
+Experimento E4: sí (25–30 s; este guion ya cumple).
 Experimento E3: **sí — Winning Eleven / Pro Evolution Soccer (PlayStation 2)**, de la lista.
 Técnica: **normal** (PlayStation 2, 2002 en adelante).
 Render 3D: no (ninguna toma lista de fútbol; estilo sería realista). 2D.

@@ -6,8 +6,9 @@ Enfoque: una acción que cualquiera intentó de niño (robar) y el castigo escon
 Categoría: Secretos de desarrollo
 Fórmula de gancho: **lo has hecho mal toda la vida** ("Si haces X, resultado sorprendente") con "¿qué pasa si?" en el título (regla 9 de outliers).
 Prueba corta: terminó el 26 dic (decisión pendiente; ~29 s, válido en los dos casos). Prueba qué pasa si: **sí** (regla 21). Prueba GTA VI: no.
-Experimento E1: sí — "¿Tú también robaste en esa tienda?" (última línea de la descripción) y chip "¿TE ATREVISTE?" en el último 1.5 s. Comentario fijado = la misma pregunta.
+Experimento E1: **se quitó el 26 dic (analista): NO pongas el chip del último 1.5 s ni la pregunta al final de la descripción; el comentario fijado con la pregunta sí va.** Antes decía: sí — "¿Tú también robaste en esa tienda?" (última línea de la descripción) y chip "¿TE ATREVISTE?" en el último 1.5 s. Comentario fijado = la misma pregunta.
 Experimento E2: sí — última frase abierta: "Así que piénsalo dos veces, porque" → (bucle) "Zelda Link's Awakening te cambia el nombre si robas en la tienda."
+Experimento E4: sí (25–30 s; este guion ya cumple).
 Experimento E3: no (el clásico de los 90 del día es el #1, Winning Eleven).
 Técnica: **píxeles** (Game Boy, 1993): `motor.RETRO["on"] = True`; al menos 2 tomas con `mundo_pixel(...)` (la tienda se dibuja con `escenario("tienda")` en píxeles y la pantalla de nombre a mano).
 Render 3D: no (ninguna toma de cubitos de una tienda). 2D.
