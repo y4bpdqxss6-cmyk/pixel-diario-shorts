@@ -8247,3 +8247,409 @@ def naipes(F, x, y, tam=520, n=5, abre=1.0, t=0.0, k=1.0, a=1.0, dorso=False):
         c.restore()
     c.pop_group_to_source(); c.paint_with_alpha(a); c.restore()
 globals()["naipes"] = _con_aire(_con_pop(naipes))
+
+# ---------- 27 dic 2026 (director de arte): pantalla de nombre de 8 bits, tendero y futbolista, tarjeta de jugador, cancha, balón, sello ----------
+# Paso 2d: el Short de esta noche (cola: "Zelda Link's Awakening: ¿Qué pasa si robas en la tienda?", Game Boy, RETRO) pide una pantalla
+# de guardar de 8 bits donde el nombre se borra y se escribe letra por letra, un candado de 8 bits que se cierra y un tendero con mandil;
+# el del 29 (Winning Eleven, PS2) pide una tarjeta de jugador grande con letras que cambian de lugar, cancha, balón, lista de alineación
+# y un sello "SIN PERMISO" que cae. Todo inventado y genérico: ningún menú, letra, escudo, uniforme ni diseño de ningún juego.
+#    pantalla_nombre(F, x=540, y=900, w=900, antes="TU", despues="THIEF", p=0→1, t=t, k=1, candado=0→1, titulo="ARCHIVO 1", letras=True)
+#       recuadro de 8 bits con doble orilla, título, corazones, cuadrícula de letras con selector que salta a la letra que se escribe y cursor
+#       que parpadea. p 0→0.35 borra "antes" (de atrás hacia adelante), 0.35→1 escribe "despues" letra por letra (cada letra hace "pop").
+#       candado 0→0.5 baja el candado sobre el nombre; 0.5→1 se cierra con destello. Letra hecha de cuadros: en RETRO se ve como el juego.
+#    candado(F, x, y, tam=200, cierra=1.0, t=t, k=1, a=1)          candado de píxeles suelto (arco que baja y se cierra).
+#    persona(F, "tendero" | "futbolista", ...)   tendero: mandil con bolsa, paliacate y trapo al hombro. futbolista: playera con cuello en V,
+#       franjas a los lados, número en el pecho (motor.DORSAL["n"] = "6"), short y tacos; prop="balon" para cualquier persona.
+#    tarjeta_jugador(F, x, y, tam=640, nombre="R. LARCOS", brillan=(3, 6), cambia=0→1, numero="6", posicion="DEFENSA", col="cielo",
+#       quien=None, t=t, k=1, a=1, gira=None, barras=(0.92, 0.8, 0.86))   tarjeta de menú de los 2000 inventada: marco plateado con bisel,
+#       fondo azul con rayos, retrato (quien=lambda F, x, y, tam: persona(...); si no, un futbolista), 3 barras que se llenan, placa del nombre.
+#       Las letras de 'brillan' (índices) brillan en amarillo y con cambia 0→1 intercambian su lugar por arriba y por abajo. Se mece sola.
+#    escenario(F, t, "cancha")   estadio de noche: gradas con público que se mueve y flashes, 2 torres de luz que deslumbran, vallas de colores
+#       sin letras y pasto cortado en franjas en perspectiva con líneas blancas y círculo central.
+#    balon(F, x, y, tam=160, t=t, gira=1, k=1, a=1, estela=(dx, dy) o None, sombra_y=None)   balón de gajos que gira, con estela de velocidad.
+#    sello(F, x, y, tam=560, texto="SIN PERMISO", p=0→1, col="rojo", t=t, a=1, rot=-0.16)   el sello baja grande, golpea (anillo, salpicadura,
+#       temblor) y deja la tinta gastada; el mango se levanta después.
+#    alineacion(F, x, y, w=900, nombres=None, p=0→1, t=t, k=1, a=1, resalta=None, titulo="ALINEACION")   lista de 11 filas que entran una por una
+#       (sin nombres: 001…011), con número de posición de color y barrita.
+#    sfx: ("letra8", t, vol) bip de 8 bits por letra · ("candado", t, vol) clic-clac · ("sello", t, vol) golpe sordo de sello ·
+#         ("silbato", t, vol) silbatazo de árbitro · ("tribuna", t, vol) rugido de público (2.5 s).
+DORSAL = {"n": "10"}
+
+def _px_glifos(s):
+    s = "".join(ch if ch == "Ñ" else unicodedata.normalize("NFD", ch)[0] for ch in str(s).upper())
+    return [_MP_GL.get(ch, _MP_GL[" "]) for ch in s]
+
+def _px_ancho(s, esc):
+    L = _px_glifos(s); return max(0, (sum(len(g[0]) + 1 for g in L) - 1)) * esc
+
+def _px_txt(c, s, x, y, esc, col, centro=True, sombra=(0.05, 0.04, 0.12, 1)):
+    """texto de 'píxeles' hecho con cuadros (usa la letra de mundo_pixel); y = arriba de la letra; alto = 5 × esc"""
+    if _NITIDO[0] is not None and c is _NITIDO[0][0] and esc < 2.2 * RETRO["pixel"]:   # letra chica en RETRO: nítida encima (si no, se deshace)
+        o = _NITIDO[0][1]; o.set_matrix(c.get_matrix()); c = o
+    L = _px_glifos(s); an = max(0, (sum(len(g[0]) + 1 for g in L) - 1)) * esc; x0 = x - an / 2 if centro else x
+    for dx, cc in (((esc * 0.4, sombra),) if sombra else ()) + ((0, col),):
+        q = x0
+        for g in L:
+            for j, f in enumerate(g):
+                for i, v in enumerate(f):
+                    if v == "1": c.rectangle(q + i * esc + dx, y + j * esc + dx, esc + 0.3, esc + 0.3)
+            q += (len(g[0]) + 1) * esc
+        c.set_source_rgba(*cc); c.fill()
+    return an
+
+def _marco8(c, x0, y0, w, h, u, fondo=(0.03, 0.03, 0.10)):
+    """recuadro de 8 bits: esquinas recortadas, orilla blanca doble y fondo negro azulado"""
+    def caja(m):
+        c.move_to(x0 + m + u, y0 + m); c.line_to(x0 + w - m - u, y0 + m); c.line_to(x0 + w - m - u, y0 + m + u); c.line_to(x0 + w - m, y0 + m + u)
+        c.line_to(x0 + w - m, y0 + h - m - u); c.line_to(x0 + w - m - u, y0 + h - m - u); c.line_to(x0 + w - m - u, y0 + h - m); c.line_to(x0 + m + u, y0 + h - m)
+        c.line_to(x0 + m + u, y0 + h - m - u); c.line_to(x0 + m, y0 + h - m - u); c.line_to(x0 + m, y0 + m + u); c.line_to(x0 + m + u, y0 + m + u); c.close_path()
+    caja(0); c.set_source_rgba(0.96, 0.96, 1, 1); c.fill()
+    caja(u); c.set_source_rgba(0.35, 0.38, 0.62, 1); c.fill()
+    caja(u * 1.6); c.set_source_rgba(0.96, 0.96, 1, 1); c.fill()
+    caja(u * 2.2); c.set_source_rgba(*fondo, 1); c.fill()
+
+def _candado_dibujo(c, x, y, s, cierra, t):
+    """candado de píxeles centrado en (x, y) = centro del cuerpo; s = tamaño del cuadro de píxel"""
+    sube = (1 - ease(max(0.0, min(1.0, cierra)))) * 5 * s
+    oro, osc, luz = (1.0, 0.78, 0.22), (0.62, 0.38, 0.08), (1, 0.95, 0.6)
+    for j in range(7):                                         # arco: dos postes y la parte de arriba (sube cuando está abierto)
+        for i in (-4, -3, 3, 4):
+            if i in (3, 4) and j > 4 and sube > s: continue
+            c.rectangle(x + i * s - s / 2, y - (j + 4) * s - (sube if i < 0 or True else 0), s, s)
+    for i in range(-3, 4): c.rectangle(x + i * s - s / 2, y - 11 * s - sube, s, s)
+    c.set_source_rgba(0.75, 0.78, 0.88, 1); c.fill()
+    for i in (-4, 3):
+        for j in range(4, 11): c.rectangle(x + i * s - s / 2, y - j * s - sube, s * 0.4, s)
+    c.set_source_rgba(1, 1, 1, 0.8); c.fill()
+    c.rectangle(x - 6 * s, y - 4 * s, 12 * s, 9 * s); c.set_source_rgba(*osc, 1); c.fill()          # cuerpo
+    c.rectangle(x - 5.5 * s, y - 4 * s, 11 * s, 8 * s); c.set_source_rgba(*oro, 1); c.fill()
+    c.rectangle(x - 5.5 * s, y - 4 * s, 11 * s, 1.2 * s); c.set_source_rgba(*luz, 1); c.fill()
+    c.rectangle(x - 5.5 * s, y - 4 * s, 1.1 * s, 8 * s); c.fill()
+    c.rectangle(x - 1 * s, y - 1.5 * s, 2 * s, 2 * s); c.rectangle(x - 0.5 * s, y + 0.5 * s, 1 * s, 2 * s); c.set_source_rgba(0.2, 0.12, 0.04, 1); c.fill()   # cerradura
+
+def candado(F, x, y, tam=200, cierra=1.0, t=0.0, k=1.0, a=1.0):
+    if k <= 0.01 or a <= 0.01: return
+    c = F.c; sx, sy, ro = _entrada(k); c.save(); c.translate(x, y); c.rotate(ro); c.scale(sx, sy); c.push_group()
+    _candado_dibujo(c, 0, 0, tam / 13.0, cierra, t); c.pop_group_to_source(); c.paint_with_alpha(a); c.restore()
+
+def pantalla_nombre(F, x=540, y=900, w=900, antes="TU", despues="THIEF", p=0.0, t=0.0, lt=None, k=1.0, a=1.0, candado=0.0, titulo="ARCHIVO 1", letras=True, corazones=3):
+    """pantalla de guardar/nombre de 8 bits inventada (ver el comentario de arriba). (x, y) = centro"""
+    if k <= 0.01 or a <= 0.01: return
+    c = F.c; u = w / 60.0; h = w * (1.12 if letras else 0.62); x0, y0 = -w / 2, -h / 2
+    p = max(0.0, min(1.0, p)); antes, despues = str(antes).upper(), str(despues).upper()
+    if p < 0.35: nom = antes[:max(0, len(antes) - int(math.floor(p / 0.35 * (len(antes) + 0.999))))]; nueva = -1
+    else:
+        q = (p - 0.35) / 0.65; nn = min(len(despues), int(math.floor(q * len(despues) + 0.999))); nom = despues[:nn]
+        nueva = nn - 1; tl = q * len(despues) - (nn - 1)                    # 0→1 desde que entró la última letra
+    sx, sy, ro = _entrada(k); cl = ease(max(0.0, min(1.0, (candado - 0.5) / 0.15))) if candado > 0.5 else 0.0
+    tiembla = (math.sin(t * 70) * 6 * (1 - min(1, (candado - 0.5) / 0.25))) if 0.5 < candado < 0.75 else 0.0
+    c.save(); c.translate(x + tiembla, y); c.rotate(ro); c.scale(sx, sy); c.push_group()
+    c.rectangle(x0 + 3 * u, y0 + 4 * u, w, h); c.set_source_rgba(0, 0, 0, 0.45); c.fill()                     # sombra
+    _marco8(c, x0, y0, w, h, u)
+    _px_txt(c, titulo, 0, y0 + 4.2 * u, u * 0.9, (1, 0.85, 0.3, 1))
+    for i in range(corazones):                                 # corazones de 8 bits
+        hx0 = -w / 2 + 6 * u + i * 4.6 * u; hy0 = y0 + 11 * u
+        for j, f in enumerate(("0110110", "1111111", "1111111", "0111110", "0011100", "0001000")):
+            for ii, v in enumerate(f):
+                if v == "1": c.rectangle(hx0 + ii * u * 0.55, hy0 + j * u * 0.55, u * 0.56, u * 0.56)
+        c.set_source_rgba(1, 0.3, 0.35, 1); c.fill()
+    # recuadro del nombre
+    ny = y0 + 17 * u; nh = 15 * u
+    c.rectangle(x0 + 5 * u, ny, w - 10 * u, nh); c.set_source_rgba(0.10, 0.12, 0.28, 1); c.fill()
+    c.rectangle(x0 + 5 * u, ny + nh - 0.6 * u, w - 10 * u, 0.6 * u); c.set_source_rgba(0.35, 0.38, 0.62, 1); c.fill()
+    e = u * 1.9; slot = 4 * e; n_ = max(len(antes), len(despues), 5); xs = -slot * (n_ - 1) / 2
+    for i in range(n_):                                        # rayitas donde van las letras
+        c.rectangle(xs + i * slot - 1.6 * e, ny + nh - 3.2 * u, 3.2 * e, 0.5 * u); c.set_source_rgba(0.55, 0.6, 0.9, 0.6); c.fill()
+    for i, ch in enumerate(nom):
+        es = e; col = (1, 1, 1, 1)
+        if i == nueva and tl < 1.0: es = e * (1 + 0.45 * math.sin(math.pi * min(1, tl))); col = (1, 0.92, 0.35, 1)
+        elif p >= 0.35 and nom == despues[:len(nom)] and len(nom) == len(despues): col = (1, 0.35, 0.38, 1) if int(t * 4) % 2 or p >= 1 else (1, 1, 1, 1)
+        _px_txt(c, ch, xs + i * slot, ny + nh / 2 - 2.5 * es - 0.6 * u, es, col)
+    if int(t * 3.2) % 2 == 0 and len(nom) < n_ and candado < 0.5:   # cursor que parpadea
+        c.rectangle(xs + len(nom) * slot - 1.6 * e, ny + nh / 2 - 2.6 * e, 3.2 * e, 5 * e); c.set_source_rgba(1, 0.85, 0.3, 0.85); c.fill()
+    if letras:                                                 # cuadrícula de letras con el selector
+        ab = "ABCDEFGHIJKLMNOPQRSTUVWXYZ-."; cols = 7; gx = (w - 12 * u) / cols; gy = 6.2 * u; gy0 = ny + nh + 5 * u
+        obj = nom[-1] if nom and p >= 0.35 else "A"; sel = ab.find(obj) if obj in ab else 0
+        for i, ch in enumerate(ab):
+            cx_ = x0 + 6 * u + gx * (i % cols + 0.5); cy_ = gy0 + gy * (i // cols)
+            if i == sel:
+                c.rectangle(cx_ - gx * 0.42, cy_ - 0.9 * u, gx * 0.84, 6.0 * u); c.set_source_rgba(1, 0.85, 0.3, 0.95 if int(t * 5) % 2 else 0.6); c.fill()
+                _px_txt(c, ch, cx_, cy_, u * 0.85, (0.08, 0.05, 0.15, 1), sombra=None)
+            else: _px_txt(c, ch, cx_, cy_, u * 0.85, (0.8, 0.84, 1, 1))
+    c.save(); c.rectangle(x0, y0, w, h); c.clip()              # rayas de tele vieja
+    for j in range(int(h / (u * 0.7))):
+        if j % 2: c.rectangle(x0, y0 + j * u * 0.7, w, u * 0.35)
+    c.set_source_rgba(0, 0, 0, 0.12); c.fill(); c.restore()
+    if candado > 0.01:                                         # el candado baja y se cierra sobre el nombre
+        cd = ease(min(1.0, candado / 0.5)); ly = ny + nh * 0.98 - (1 - cd) * (h * 0.7); s_ = u * 1.5
+        _candado_dibujo(c, 0, ly, s_, cl, t)
+        if 0.5 < candado < 0.7:
+            fl = 1 - (candado - 0.5) / 0.2; c.rectangle(x0, y0, w, h); c.set_source_rgba(1, 1, 0.9, 0.55 * fl); c.fill()
+    c.pop_group_to_source(); c.paint_with_alpha(a); c.restore()
+
+# --- tendero y futbolista ---
+OFICIOS.update(tendero=dict(ropa=hx("5FA8D9"), ropa2=hx("4A4060"), camisa=hx("F4EFE2"), som="paliacate", prop=None, piel="morena", pelo="negro"),
+               futbolista=dict(ropa=hx("3F7BFF"), ropa2=hx("F4F6FB"), som=None, prop=None, piel="media", pelo="negro"))
+_ROPA_NUEVA = set(_ROPA_NUEVA) | {"tendero", "futbolista"}
+_ZAPATO.update(tendero=hx("5A3A2A"), futbolista=hx("1E1E2E"))
+_ropa_nueva1 = _ropa_nueva
+def _ropa_nueva(c, oficio, ropa, ropa2):
+    lu, os_, li = _ob_tonos(ropa)
+    if oficio == "tendero":                                    # mandil con bolsa y tirantes, trapo al hombro
+        crema = (0.97, 0.94, 0.86)
+        c.move_to(-13, -45); c.line_to(13, -45); c.line_to(16, -13); c.line_to(-16, -13); c.close_path(); c.set_source_rgba(*crema, 1); c.fill_preserve()
+        c.set_source_rgba(0.7, 0.62, 0.5, 1); c.set_line_width(1.0); c.stroke()
+        for sd in (-1, 1): c.move_to(sd * 11, -45); c.line_to(sd * 15, -56); c.set_source_rgba(*crema, 1); c.set_line_width(3); c.stroke()
+        rrect(c, -8, -32, 16, 9, 2); c.set_source_rgba(0.86, 0.8, 0.68, 1); c.fill(); c.move_to(-8, -32); c.line_to(8, -32); c.set_source_rgba(0.6, 0.5, 0.38, 1); c.set_line_width(0.9); c.stroke()
+        c.rectangle(-22, -27.5, 44, 3); c.set_source_rgba(0.86, 0.8, 0.68, 1); c.fill()
+        for yy in (-41, -37): c.move_to(-12, yy); c.line_to(12, yy); c.set_source_rgba(0.85, 0.3, 0.3, 0.5); c.set_line_width(0.8); c.stroke()
+        c.move_to(13, -56); c.line_to(22, -54); c.line_to(22, -38); c.line_to(17, -40); c.close_path(); c.set_source_rgba(1, 0.42, 0.42, 1); c.fill()   # trapo
+        for yy in (-52, -47, -42): c.move_to(14, yy); c.line_to(22, yy + 1); c.set_source_rgba(1, 1, 1, 0.8); c.set_line_width(1); c.stroke()
+    elif oficio == "futbolista":                               # playera lisa: cuello en V, franjas a los lados y número (sin escudo ni marca)
+        bl = (0.97, 0.98, 1)
+        for sd in (-1, 1): c.rectangle(sd * 18.5 - 2, -56, 4, 44); c.set_source_rgba(*bl, 1); c.fill()
+        c.move_to(-8, -56); c.line_to(0, -46); c.line_to(8, -56); c.set_source_rgba(*bl, 1); c.set_line_width(2.6); c.stroke()
+        c.move_to(-22, -17); c.line_to(22, -17); c.set_source_rgba(*os_, 1); c.set_line_width(2); c.stroke()
+        _px_txt(c, DORSAL.get("n", "10"), 0, -41, 2.3, (*bl, 1), sombra=(*os_, 1))
+        c.move_to(-20, -50); c.curve_to(-16, -40, -16, -30, -19, -20); c.set_source_rgba(*lu, 0.5); c.set_line_width(1.5); c.stroke()
+    else: _ropa_nueva1(c, oficio, ropa, ropa2)
+
+_pe_sombrero2 = _pe_sombrero
+def _pe_sombrero(c, som, lw, t, pelo):
+    if som == "paliacate":                                     # paliacate rojo con puntos y nudo atrás
+        hy = -74; P = _pieza
+        P(c, lambda q: (q.move_to(-23, hy - 6), q.curve_to(-25, hy - 30, 25, hy - 30, 23, hy - 6), q.curve_to(10, hy - 11, -10, hy - 11, -23, hy - 6), q.close_path()), hx("E0414E")[:3], (-25, hy - 28, 25, hy - 6), lw=lw)
+        for i, (dx, dy) in enumerate(((-12, -16), (-3, -20), (7, -17), (15, -12), (-17, -10), (2, -12))): c.arc(dx, hy + dy, 1.4, 0, 6.3); c.set_source_rgba(1, 1, 1, 0.9); c.fill()
+        sw = math.sin(t * 2.5) * 1.5
+        for sd in (0, 1): P(c, lambda q, sd=sd: (q.move_to(21, hy - 10), q.line_to(31 + sd * 3, hy - 4 + sd * 7 + sw), q.line_to(28 + sd * 2, hy + 1 + sd * 7 + sw), q.close_path()), hx("C93440")[:3], (21, hy - 10, 34, hy + 9), lw=lw * 0.7, brillo=False)
+    else: _pe_sombrero2(c, som, lw, t, pelo)
+
+def _balon_dibujo(c, x, y, r, rot, a=1.0):
+    c.save(); c.translate(x, y)
+    c.arc(0, 0, r, 0, 6.3); c.set_source(rgrad(-r * 0.35, -r * 0.4, r * 0.1, r * 1.05, [(0, (1, 1, 1, a)), (0.7, (0.9, 0.92, 0.97, a)), (1, (0.62, 0.66, 0.78, a))])); c.fill()
+    c.save(); c.arc(0, 0, r * 0.98, 0, 6.3); c.clip(); c.rotate(rot)
+    def penta(cx, cy, rr, an0):
+        for i in range(5):
+            an = an0 + i * 2 * math.pi / 5; (c.move_to if i == 0 else c.line_to)(cx + rr * math.cos(an), cy + rr * math.sin(an))
+        c.close_path()
+    penta(0, 0, r * 0.3, -math.pi / 2); c.set_source_rgba(0.1, 0.1, 0.16, a); c.fill()
+    for i in range(5):
+        an = -math.pi / 2 + i * 2 * math.pi / 5; vx, vy = r * 0.3 * math.cos(an), r * 0.3 * math.sin(an)
+        ox, oy = r * 0.86 * math.cos(an + math.pi / 5), r * 0.86 * math.sin(an + math.pi / 5)
+        penta(ox, oy, r * 0.27, an + math.pi / 5 + math.pi); c.set_source_rgba(0.1, 0.1, 0.16, a); c.fill()
+        c.move_to(vx, vy); c.line_to(vx * 2.0, vy * 2.0); c.set_source_rgba(0.35, 0.38, 0.5, a); c.set_line_width(r * 0.035); c.stroke()
+    c.restore()
+    c.arc(0, 0, r, 0, 6.3); c.set_source(rgrad(r * 0.3, r * 0.35, r * 0.2, r * 1.05, [(0, (0.1, 0.12, 0.3, 0)), (1, (0.1, 0.12, 0.3, 0.38 * a))])); c.fill()
+    c.save(); c.translate(-r * 0.38, -r * 0.42); c.scale(r * 0.28, r * 0.17); c.arc(0, 0, 1, 0, 6.3); c.restore(); c.set_source_rgba(1, 1, 1, 0.75 * a); c.fill()
+    c.arc(0, 0, r, 0, 6.3); c.set_source_rgba(0.15, 0.16, 0.28, a); c.set_line_width(max(1.0, r * 0.05)); c.stroke()
+    c.restore()
+
+def balon(F, x, y, tam=160, t=0.0, gira=1.0, k=1.0, a=1.0, estela=None, sombra_y=None):
+    if k <= 0.01 or a <= 0.01: return
+    c = F.c; r = tam / 2 * _entrada(k)[0]
+    if sombra_y is not None:
+        d = max(0.0, sombra_y - y); _ob_sombra(c, x, sombra_y, r * (1.0 - min(0.6, d / 900)), r * 0.22, a * (1 - min(0.7, d / 900)))
+    if estela:                                                 # líneas de velocidad detrás
+        dx, dy = estela; L_ = math.hypot(dx, dy) + 1e-6; ux, uy = dx / L_, dy / L_
+        for i, off in enumerate((-0.6, -0.2, 0.25, 0.65)):
+            px, py = -uy * r * off, ux * r * off; ln = r * (1.6 + 0.6 * (i % 2)) * min(1.0, L_ / 300)
+            c.move_to(x + px - ux * r * 0.9, y + py - uy * r * 0.9); c.line_to(x + px - ux * (r * 0.9 + ln), y + py - uy * (r * 0.9 + ln))
+            c.set_source_rgba(1, 1, 1, 0.55 * a); c.set_line_width(r * 0.09); c.set_line_cap(cairo.LINE_CAP_ROUND); c.stroke()
+    _balon_dibujo(c, x, y, r, t * gira * 7.0, a)
+
+_pe_prop_27 = _pe_prop
+def _pe_prop(c, prop, x, y, lw, t, arriba=False):
+    if prop == "balon": _balon_dibujo(c, x + 4, y - 6, 10, t * 0.8)
+    else: _pe_prop_27(c, prop, x, y, lw, t, arriba)
+
+# --- tarjeta de jugador ---
+def tarjeta_jugador(F, x, y, tam=640, nombre="R. LARCOS", brillan=(3, 6), cambia=0.0, numero="6", posicion="DEFENSA", col="cielo",
+                    quien=None, t=0.0, lt=None, k=1.0, a=1.0, gira=None, barras=(0.92, 0.8, 0.86)):
+    """tarjeta de jugador inventada (ver el comentario de arriba). (x, y) = centro; tam = ancho"""
+    if k <= 0.01 or a <= 0.01: return
+    if lt is None: lt = t
+    c = F.c; w = tam; h = tam * 1.38; b = _ob_col(col); lu, os_, li = _ob_tonos(b)
+    an = (0.16 * math.sin(t * 1.3)) if gira is None else gira; sx, sy, ro = _entrada(k)
+    _ob_sombra(c, x, y + h * 0.56, w * 0.5 * sx, w * 0.07, a * 0.8)
+    c.save(); c.translate(x, y + 6 * math.sin(t * 1.7)); c.rotate(ro); c.scale(sx * math.cos(an), sy); c.transform(cairo.Matrix(1, 0.10 * math.sin(an), 0, 1, 0, 0)); c.push_group()
+    R = w * 0.06
+    rrect(c, -w / 2, -h / 2, w, h, R); c.set_source(lgrad(-w / 2, -h / 2, w / 2, h / 2, [(0, (0.97, 0.98, 1, 1)), (0.3, (0.62, 0.66, 0.76, 1)), (0.55, (0.95, 0.96, 1, 1)), (1, (0.45, 0.48, 0.6, 1))])); c.fill()
+    m = w * 0.045; rrect(c, -w / 2 + m, -h / 2 + m, w - 2 * m, h - 2 * m, R * 0.7)
+    c.set_source(lgrad(0, -h / 2, 0, h / 2, [(0, (*_mezcla(b, (0.02, 0.03, 0.15), 0.55), 1)), (1, (0.03, 0.04, 0.14, 1))])); c.fill()
+    c.save(); rrect(c, -w / 2 + m, -h / 2 + m, w - 2 * m, h - 2 * m, R * 0.7); c.clip()
+    for i in range(9):                                         # rayos de luz que giran despacio detrás del retrato
+        a0 = i * 2 * math.pi / 9 + t * 0.25; c.move_to(0, -h * 0.12); c.arc(0, -h * 0.12, h, a0, a0 + 0.16); c.close_path(); c.set_source_rgba(*lu, 0.10); c.fill()
+    for j in range(14):                                        # tramado diagonal
+        c.move_to(-w + j * w * 0.16, h / 2); c.line_to(-w + j * w * 0.16 + h, -h / 2); c.set_source_rgba(1, 1, 1, 0.035); c.set_line_width(w * 0.03); c.stroke()
+    c.arc(0, -h * 0.12, w * 0.34, 0, 6.3); c.set_source(rgrad(0, -h * 0.12, 0, w * 0.34, [(0, (*lu, 0.55)), (1, (*lu, 0))])); c.fill()
+    # retrato
+    py = -h * 0.02
+    if quien: quien(F, w * 0.1, py, w * 0.58)
+    else: persona(F, "futbolista", w * 0.1, py, w * 0.58, col=col, t=t, lt=lt, cara="contento", gesto="quieto", musculo=0.6)
+    c.restore()
+    c.save(); rrect(c, -w / 2 + m, -h / 2 + m, w - 2 * m, h - 2 * m, R * 0.7); c.clip()  # placa del nombre y barras
+    ny = h * 0.08; c.rectangle(-w / 2, ny, w, h * 0.17); c.set_source(lgrad(0, ny, 0, ny + h * 0.17, [(0, (0.08, 0.1, 0.26, 0.96)), (1, (0.02, 0.03, 0.1, 0.96))])); c.fill()
+    c.rectangle(-w / 2, ny, w, w * 0.012); c.set_source_rgba(*lu, 1); c.fill()
+    for i, v in enumerate(barras[:3]):
+        by = ny + h * 0.215 + i * h * 0.062; c.rectangle(-w * 0.36, by, w * 0.72, h * 0.03); c.set_source_rgba(1, 1, 1, 0.12); c.fill()
+        f_ = v * ease(max(0.0, min(1.0, (lt - 0.2 - i * 0.12) / 0.6))) if k >= 1 else 0.0
+        c.rectangle(-w * 0.36, by, w * 0.72 * f_, h * 0.03); c.set_source(lgrad(-w * 0.36, 0, w * 0.36, 0, [(0, hx("3BE38A")), (1, hx("FFE53B"))])); c.fill()
+        c.arc(-w * 0.42, by + h * 0.015, h * 0.014, 0, 6.3); c.set_source_rgba(*(hx(("FF5F6E", "3FA7FF", "FFC23A")[i])[:3]), 1); c.fill()
+    c.restore()
+    rrect(c, -w / 2 + m, -h / 2 + m, w - 2 * m, h - 2 * m, R * 0.7); c.set_source_rgba(0.2, 0.22, 0.35, 1); c.set_line_width(w * 0.012); c.stroke()
+    q = (t * 0.35) % 1.6 - 0.3                                 # brillo que cruza el marco
+    c.save(); rrect(c, -w / 2, -h / 2, w, h, R); c.clip(); c.move_to(-w + q * 2 * w, -h / 2); c.line_to(-w + q * 2 * w + w * 0.2, -h / 2); c.line_to(-w + q * 2 * w - w * 0.3, h / 2); c.line_to(-w + q * 2 * w - w * 0.5, h / 2); c.close_path()
+    c.set_source_rgba(1, 1, 1, 0.22); c.fill(); c.restore()
+    c.pop_group_to_source(); c.paint_with_alpha(a)
+    # texto (encima, nítido): número, posición y nombre con letras que brillan y cambian de lugar
+    tc = (1, 1, 1, a)
+    texto(c, str(numero), -w * 0.30, -h * 0.36, w * 0.17, (*hx("FFE53B")[:3], a))
+    texto(c, posicion, -w * 0.405, -h * 0.25, w * 0.052, (0.85, 0.9, 1, a), ancla="l")
+    for i in range(4): _estrella_camino(c, -w * 0.38 + i * w * 0.062, -h * 0.20, w * 0.022); c.set_source_rgba(1, 0.85, 0.3, a * (1 if i < 3 else 0.35)); c.fill()
+    s_ = min(w * 0.12, w * 0.86 / max(1, len(nombre)) / 0.68); slot = s_ * 0.68; x0 = -slot * (len(nombre) - 1) / 2; yb = ny + h * 0.085
+    cm = ease(max(0.0, min(1.0, cambia))); i1, i2 = (list(brillan) + [None, None])[:2]
+    for i, ch in enumerate(nombre):
+        px, pyy = x0 + i * slot, yb; brilla = i in brillan
+        if i1 is not None and i2 is not None and i in (i1, i2) and cm > 0:
+            otro = i2 if i == i1 else i1; px = lerp(x0 + i * slot, x0 + otro * slot, cm); pyy = yb + (-1 if i == i1 else 1) * math.sin(math.pi * cm) * s_ * 1.3
+        if brilla:
+            g_ = 0.6 + 0.4 * math.sin(t * 6 + i)
+            c.arc(px, pyy, s_ * 0.62, 0, 6.3); c.set_source(rgrad(px, pyy, 0, s_ * 0.62, [(0, (1, 0.9, 0.3, 0.55 * g_ * a)), (1, (1, 0.9, 0.3, 0))])); c.fill()
+            texto(c, ch, px, pyy, s_, (*hx("FFE53B")[:3], a))
+        else: texto(c, ch, px, pyy, s_, tc)
+    c.restore()
+
+# --- cancha de fútbol ---
+_ESC_PAL.update(cancha=("060A24", "1C2C6A", "EAF4FF", "2A2F5E", "1E2350", "141838", "2E9E4C", "EFFFF0"))
+def _es_cancha(F, c, g, t, x, piso, rep, loma, p):
+    X0 = -500; top = piso - 820
+    c.set_source(lgrad(0, top - 400, 0, top + 120, [(0, hx("060A24")), (1, hx("1C2C6A"))])); c.rectangle(X0, -900, W + 1000, piso + 900); c.fill()
+    # gradas en 3 pisos con público
+    for f, (y0, y1, vel) in enumerate(((top + 40, top + 300, 0.25), (top + 300, top + 560, 0.35), (top + 560, piso - 150, 0.45))):
+        c.rectangle(X0, y0, W + 1000, y1 - y0); c.set_source(lgrad(0, y0, 0, y1, [(0, (*_mezcla(hx("2A2F6E")[:3], (0, 0, 0), 0.2 * (2 - f)), 1)), (1, (*hx("161A44")[:3], 1))])); c.fill()
+        c.rectangle(X0, y1 - 14, W + 1000, 14); c.set_source_rgba(*hx("4A5296")[:3], 1); c.fill()
+        r_ = 9 + 4 * f; filas = int((y1 - y0 - 20) / (r_ * 2.6))
+        for j in range(filas):
+            yy = y0 + 14 + r_ + j * r_ * 2.6
+            for n, q in rep(r_ * 2.7, vel):
+                v = _ez(f * 7 + j, n); col = hx(("FF5F6E", "FFD23F", "3FA7FF", "F4F6FB", "6BF178", "FF9A3D", "B07CFF")[int(v * 7) % 7])[:3]
+                ola = max(0.0, math.sin(t * 2.2 - (q + x * vel) * 0.004 + j * 0.3)) * r_ * 0.9 * (v > 0.25)
+                c.rectangle(q - r_ * 0.8, yy - ola + r_ * 0.4, r_ * 1.6, r_ * 1.4); c.set_source_rgba(*_mezcla(col, (0.05, 0.05, 0.2), 0.45), 1); c.fill()
+                c.arc(q, yy - ola, r_ * 0.62, 0, 6.3); c.set_source_rgba(*_mezcla(PIEL[("clara", "media", "morena", "oscura")[int(v * 41) % 4]][:3], (0.1, 0.1, 0.3), 0.35), 1); c.fill()
+                if _ez(f + 3, n * 3 + j) > 0.985 and (t * 3 + n * 0.37 + j) % 1.0 < 0.12:     # flash de cámara
+                    g.arc(q, yy - ola, r_ * 3, 0, 6.3); g.set_source_rgba(1, 1, 1, 0.9); g.fill(); c.arc(q, yy - ola, r_ * 0.7, 0, 6.3); c.set_source_rgba(1, 1, 1, 1); c.fill()
+    # torres de luz
+    for sd in (-1, 1):
+        tx = 540 + sd * 430 - x * 0.12; ty = top - 40
+        c.rectangle(tx - 9, ty, 18, 300); c.set_source_rgba(*hx("2A2F5E")[:3], 1); c.fill()
+        rrect(c, tx - 110, ty - 90, 220, 110, 10); c.set_source_rgba(*hx("3A4070")[:3], 1); c.fill()
+        for i in range(4):
+            for j in range(2):
+                lx, ly = tx - 80 + i * 53, ty - 62 + j * 48; c.arc(lx, ly, 19, 0, 6.3); c.set_source_rgba(1, 1, 0.93, 1); c.fill(); g.arc(lx, ly, 55, 0, 6.3); g.set_source_rgba(1, 1, 0.85, 0.75); g.fill()
+        c.move_to(tx - 100, ty + 10); c.line_to(tx + 100, ty + 10); c.line_to(540 + sd * 120, piso + 400); c.line_to(540 - sd * 520, piso + 400); c.close_path()
+        c.set_source(lgrad(0, ty, 0, piso + 400, [(0, (1, 1, 0.9, 0.16)), (1, (1, 1, 0.9, 0))])); c.fill()
+    # vallas de colores sin letras que corren
+    vy = piso - 150
+    for n, q in rep(280, 0.8):
+        cc = hx(("FF5F6E", "3FA7FF", "FFD23F", "6BF178", "B07CFF")[n % 5])[:3]
+        c.rectangle(q, vy, 272, 110); c.set_source(lgrad(q, 0, q + 272, 0, [(0, (*cc, 1)), (1, (*_mezcla(cc, (0, 0, 0.2), 0.4), 1))])); c.fill()
+        u_ = (t * 0.6 + n * 0.2) % 1.0; c.rectangle(q + 272 * u_ - 30, vy, 40, 110); c.set_source_rgba(1, 1, 1, 0.25); c.fill()
+        for i in range(3): rrect(c, q + 30 + i * 80, vy + 35, 60, 40, 8); c.set_source_rgba(1, 1, 1, 0.85 if i == n % 3 else 0.35); c.fill()
+    c.rectangle(X0, vy + 110, W + 1000, 40); c.set_source_rgba(*hx("12163A")[:3], 1); c.fill()
+    # pasto cortado en franjas en perspectiva
+    ys = [piso]; hh = 34
+    while ys[-1] < H + 200: ys.append(ys[-1] + hh); hh *= 1.22
+    for j in range(len(ys) - 1):
+        c.rectangle(X0, ys[j], W + 1000, ys[j + 1] - ys[j]); c.set_source_rgba(*(hx("2FA650")[:3] if j % 2 else hx("27903F")[:3]), 1); c.fill()
+    c.set_source(lgrad(0, piso, 0, H, [(0, (0.02, 0.05, 0.15, 0.35)), (0.4, (0, 0, 0, 0)), (1, (0, 0, 0.1, 0.25))])); c.rectangle(X0, piso, W + 1000, H + 900 - piso); c.fill()
+    def P_(xx, yy):                                            # cancha en perspectiva: (x en metros-ish, profundidad 0..1) → pantalla
+        z = 1 + 3.2 * yy; return 540 + (xx - x * 0.8) * z, piso + 30 + (H + 200 - piso) * (yy ** 1.25)
+    c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_source_rgba(0.96, 1, 0.96, 0.92)
+    c.set_line_width(7); c.move_to(*P_(-1600, 0)); c.line_to(*P_(1600, 0)); c.stroke()
+    c.set_line_width(9); c.move_to(*P_(0, 0)); c.line_to(*P_(0, 1)); c.stroke()
+    for i in range(41):                                        # círculo central
+        an = i / 40 * 2 * math.pi; xx, yy = P_(150 * math.cos(an), 0.38 + 0.2 * math.sin(an)); (c.move_to if i == 0 else c.line_to)(xx, yy)
+    c.set_line_width(8); c.stroke()
+    xx, yy = P_(0, 0.38); c.save(); c.translate(xx, yy); c.scale(1, 0.4); c.arc(0, 0, 16, 0, 6.3); c.restore(); c.fill()
+
+# --- balón, sello y alineación ---
+def sello(F, x, y, tam=560, texto="SIN PERMISO", p=1.0, col="rojo", t=0.0, a=1.0, rot=-0.16):
+    if a <= 0.01 or p <= 0.0: return
+    c = F.c; b = _ob_col(col, "rojo"); P0 = 0.35; w = tam; h = tam * 0.36
+    if p < P0:                                                 # baja grande, con sombra que se acerca
+        u = ease(p / P0); esc = 2.4 - 1.4 * u; al = 0.25 + 0.75 * u
+        _ob_sombra(c, x, y + h * 0.3, w * 0.5 * (0.6 + 0.4 * u), h * 0.3, a * u * 0.8)
+        c.save(); c.translate(x, y - (1 - u) * 260); c.rotate(rot * (1 + (1 - u))); c.scale(esc, esc)
+        rrect(c, -w * 0.32, -h * 2.3, w * 0.64, h * 1.5, 22); c.set_source(lgrad(-w * 0.3, 0, w * 0.3, 0, [(0, hx("B97A45")), (1, hx("6E3F22"))])); c.fill()
+        rrect(c, -w * 0.52, -h * 0.85, w * 1.04, h * 0.85, 12); c.set_source_rgba(0.2, 0.15, 0.2, al * a); c.fill()
+        rrect(c, -w / 2, -h * 0.12, w, h * 0.24, 8); c.set_source_rgba(*b, al * a); c.fill()
+        c.restore(); return
+    q = (p - P0) / (1 - P0)
+    c.save(); tb = max(0.0, 1 - q / 0.15) * 9; c.translate(x + tb * math.sin(t * 80), y + tb * math.cos(t * 67)); c.rotate(rot); c.push_group()
+    rrect(c, -w / 2, -h / 2, w, h, h * 0.16); c.set_source_rgba(*b, 0.92); c.set_line_width(h * 0.09); c.stroke()
+    rrect(c, -w / 2 + h * 0.13, -h / 2 + h * 0.13, w - h * 0.26, h - h * 0.26, h * 0.1); c.set_source_rgba(*b, 0.92); c.set_line_width(h * 0.035); c.stroke()
+    font(c, h * 0.42); e = c.text_extents(texto); fs = h * 0.42 * min(1.0, (w - h * 0.5) / max(1, e.x_advance))
+    globals()["texto"](c, texto, 0, 0, fs, (*b, 0.95))
+    c.set_operator(cairo.OPERATOR_DEST_OUT)                    # tinta gastada: huecos al azar
+    for i in range(70): c.arc(-w / 2 + _ez(11, i) * w, -h / 2 + _ez(12, i) * h, 2 + 7 * _ez(13, i), 0, 6.3); c.set_source_rgba(0, 0, 0, 0.55 + 0.45 * _ez(14, i)); c.fill()
+    c.set_operator(cairo.OPERATOR_OVER); c.pop_group_to_source(); c.paint_with_alpha(a)
+    if q < 0.3:                                                # anillo de golpe y salpicadura
+        r_ = w * (0.55 + 0.6 * q / 0.3); c.save(); c.scale(1, 0.45); c.arc(0, 0, r_, 0, 6.3); c.restore(); c.set_source_rgba(1, 1, 1, 0.6 * (1 - q / 0.3) * a); c.set_line_width(10); c.stroke()
+        for i in range(12):
+            an = i * 0.52 + 0.3; d = w * (0.5 + 0.25 * q / 0.3) * (0.8 + 0.4 * _ez(15, i)); c.arc(math.cos(an) * d, math.sin(an) * d * 0.5, 5 + 6 * _ez(16, i), 0, 6.3); c.set_source_rgba(*b, (1 - q / 0.3) * a); c.fill()
+    if q < 0.55:                                               # el mango se levanta
+        u = ease(q / 0.55); c.save(); c.translate(0, -u * 420); c.rotate(0.15 * u)
+        rrect(c, -w * 0.32, -h * 2.3, w * 0.64, h * 1.5, 22); c.set_source(lgrad(-w * 0.3, 0, w * 0.3, 0, [(0, (0.73, 0.48, 0.27, 1 - u)), (1, (0.43, 0.25, 0.13, 1 - u))])); c.fill()
+        rrect(c, -w * 0.52, -h * 0.85, w * 1.04, h * 0.85, 12); c.set_source_rgba(0.2, 0.15, 0.2, (1 - u) * a); c.fill()
+        c.restore()
+    c.restore()
+
+def alineacion(F, x, y, w=900, nombres=None, p=1.0, t=0.0, k=1.0, a=1.0, resalta=None, titulo="ALINEACION", col="cielo"):
+    """lista de alineación inventada; (x, y) = centro de arriba"""
+    if k <= 0.01 or a <= 0.01: return
+    nombres = nombres or [f"{i + 1:03d}" for i in range(11)]; n = len(nombres); fh = w * 0.105; b = _ob_col(col)
+    c = F.c; sx, sy, ro = _entrada(k); c.save(); c.translate(x, y); c.rotate(ro); c.scale(sx, sy)
+    rrect(c, -w / 2 + 10, 14, w, fh * (n + 1.3), 22); c.set_source_rgba(0, 0, 0, 0.4 * a); c.fill()
+    rrect(c, -w / 2, 0, w, fh * (n + 1.3), 22); c.set_source(lgrad(0, 0, 0, fh * n, [(0, (0.07, 0.1, 0.3, 0.97 * a)), (1, (0.03, 0.04, 0.14, 0.97 * a))])); c.fill()
+    rrect(c, -w / 2, 0, w, fh * 1.1, 22); c.set_source(lgrad(-w / 2, 0, w / 2, 0, [(0, (*b, a)), (1, (*_mezcla(b, (0.1, 0, 0.3), 0.5), a))])); c.fill()
+    texto(c, titulo, 0, fh * 0.55, fh * 0.5, (1, 1, 1, a))
+    pos_col = ["FFC23A"] + ["3FA7FF"] * 4 + ["3BE38A"] * 4 + ["FF5F6E"] * 2
+    for i, nm in enumerate(nombres):
+        e = max(0.0, min(1.0, p * n - i)); 
+        if e <= 0: continue
+        yy = fh * (1.2 + i); dx = (1 - ease(e)) * w * 0.4
+        if i % 2: c.rectangle(-w / 2 + 8 + dx, yy, w - 16, fh); c.set_source_rgba(1, 1, 1, 0.05 * e * a); c.fill()
+        if resalta is not None and i == resalta: rrect(c, -w / 2 + 8, yy + 2, w - 16, fh - 4, 10); c.set_source_rgba(1, 0.85, 0.3, (0.25 + 0.15 * math.sin(t * 6)) * a); c.fill()
+        rrect(c, -w / 2 + 24 + dx, yy + fh * 0.16, fh * 0.95, fh * 0.68, 8); c.set_source_rgba(*hx(pos_col[i % len(pos_col)])[:3], e * a); c.fill()
+        texto(c, str(i + 1), -w / 2 + 24 + fh * 0.475 + dx, yy + fh * 0.5, fh * 0.42, (0.05, 0.05, 0.15, e * a))
+        texto(c, nm, -w / 2 + 60 + fh + dx, yy + fh * 0.5, fh * 0.52, (1, 1, 1, e * a), ancla="l")
+        bw = w * 0.22 * (0.6 + 0.4 * _ez(21, i)); c.rectangle(w / 2 - 40 - w * 0.22 + dx, yy + fh * 0.42, w * 0.22, fh * 0.16); c.set_source_rgba(1, 1, 1, 0.12 * e * a); c.fill()
+        c.rectangle(w / 2 - 40 - w * 0.22 + dx, yy + fh * 0.42, bw * e, fh * 0.16); c.set_source_rgba(*hx("3BE38A")[:3], e * a); c.fill()
+    c.restore()
+
+# --- sonidos ---
+def _letra8():
+    L = int(0.07 * SR); tt = np.arange(L) / SR; ph = 2 * np.pi * np.cumsum(np.where(tt < 0.03, 990.0, 1480.0)) / SR
+    return np.sign(np.sin(ph)) * 0.42 * np.exp(-tt * 28)
+def _candado_sfx():
+    L = int(0.4 * SR); w = np.zeros(L)
+    for t0, f0 in ((0.0, 2600), (0.12, 1800)):
+        i0 = int(t0 * SR); tt = np.arange(L - i0) / SR; w[i0:] += (np.sin(2 * np.pi * f0 * tt) * np.exp(-tt * 70) + 0.7 * _rng.standard_normal(L - i0) * np.exp(-tt * 140))
+    return w / (np.abs(w).max() + 1e-9) * 0.7
+def _sello_sfx():
+    L = int(0.5 * SR); tt = np.arange(L) / SR
+    w = np.sin(2 * np.pi * (70 + 60 * np.exp(-tt * 30)) * tt) * np.exp(-tt * 12) + 0.6 * _rng.standard_normal(L) * np.exp(-tt * 45)
+    return w / (np.abs(w).max() + 1e-9) * 0.85
+def _silbato():
+    L = int(0.75 * SR); tt = np.arange(L) / SR; f = 2900 + 120 * np.sign(np.sin(2 * np.pi * 28 * tt))
+    env = np.minimum(1, tt / 0.02) * np.exp(-np.maximum(0, tt - 0.55) * 20)
+    w = np.sin(2 * np.pi * np.cumsum(f) / SR) * env * 0.5 + 0.08 * _rng.standard_normal(L) * env
+    return w * 0.6
+def _tribuna():
+    L = int(2.5 * SR); tt = np.arange(L) / SR; n = _rng.standard_normal(L)
+    lp = np.convolve(n, np.ones(40) / 40, mode="same"); env = np.minimum(1, tt / 0.5) * np.exp(-np.maximum(0, tt - 1.6) * 3)
+    w = lp * env * (1 + 0.3 * np.sin(2 * np.pi * 1.3 * tt)); return w / (np.abs(w).max() + 1e-9) * 0.5
+SFX.update(letra8=_letra8, candado=_candado_sfx, sello=_sello_sfx, silbato=_silbato, tribuna=_tribuna)
+for _fn in ("pantalla_nombre", "tarjeta_jugador", "alineacion", "candado"):
+    globals()[_fn] = _con_aire(_con_pop(globals()[_fn]))
+globals()["balon"] = _con_pop(balon)
