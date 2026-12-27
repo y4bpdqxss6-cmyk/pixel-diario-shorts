@@ -2,6 +2,10 @@
 
 Un outlier es un Short con 3 veces o más las vistas normales de su canal. Se copia la estructura del gancho, no el tema. Ver `shorts/GUIA-GANCHOS.md` ("Método de outliers").
 
+## ⚠️ Pedidos del público pendientes (léelo antes de escribir la cola)
+
+- **Payback 3 — "tiene un mapa de 1,000k" (comentario `UgyxiAy2wTzTSoeWk2Z4AaABAg`, en "GTA VI: ni sus creadores lo han visto TODO", QcCVjezDMGI, 22 dic).** **El canal le contestó el 23 dic: "preparemos uno, claro que sí".** Es una promesa pública: no se descarta por "juego de nicho" (así se descartó el 26 dic). Va en el próximo Short que responde un comentario: **sábado 2 ene en la mañana** (o antes, si la tarea de la noche lo tiene listo con fuentes). Reglas de siempre: dos fuentes confiables por dato (si "1,000k" o el tamaño del mapa no tiene dos, usa otro dato de Payback 3 que sí las tenga, y dilo así: "nos pediste el mapa de Payback 3…"); burbuja del comentario sin nombre ni foto; dibujo genérico (ciudad, coches y personas por lo que son, nada del juego). Dato a favor: "Cosas que note en Payback³" fue outlier (~3.8×, 15 dic, ver abajo). Al publicar, avisa a Dany para que le conteste con el enlace. Cuando salga, borra este punto.
+
 ## 2026-11-15
 
 **Outliers del nicho (paso 10.2): ninguno comprobado.** Desde la sesión no se pudieron leer vistas de Shorts: las páginas de canales de YouTube llegan vacías al lector web y el feed RSS de YouTube está bloqueado (robots). Las búsquedas web no dieron Shorts de los últimos 30 días con vistas verificables. Por la regla del paso, ningún video se cuenta como outlier este día.
