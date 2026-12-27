@@ -1,4 +1,6 @@
-# Guion en cola — 2026-12-27 #1: Winning Eleven tenía un Roberto LARCOS ⚽
+**Movido del 27 al martes 29 dic, #1 (Dany, 27 dic): el 27 en la mañana sale el pedido del suscriptor (Payback 3) y el lunes 28 es día de serie de 2 partes (regla 12). La tarea de la noche del 27 escribe la serie del 28 como siempre; la del 28 escribe solo el #2 del 29.** El guion va tal cual (ya cumple E2 y E4; E1 se quitó).
+
+# Guion en cola — 2026-12-29 #1: Winning Eleven tenía un Roberto LARCOS ⚽
 
 **Título:** Winning Eleven tenía un Roberto LARCOS ⚽ (41 caracteres)
 Truco: el juego no tenía permiso de usar los nombres reales de los futbolistas famosos, así que les cambiaba un par de letras (y a una selección entera le puso números), y aun así todos sabían quién era quién.

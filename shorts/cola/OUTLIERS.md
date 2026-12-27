@@ -6,7 +6,7 @@ Un outlier es un Short con 3 veces o más las vistas normales de su canal. Se co
 
 Los revisa y los trabaja el analista diario (Dany, 27 dic: "revisa comentarios y trabaja en las peticiones de los subs"). Un pedido se descarta solo si es imposible verificarlo con 2 fuentes, ofensivo o spam; "juego de nicho" no es razón. Cada pedido: fecha, comentario, video, estado.
 
-- **Payback 3 — mapa de "1,000k"** · comentario `UgyxiAy2wTzTSoeWk2Z4AaABAg` en "GTA VI: ni sus creadores lo han visto TODO" (QcCVjezDMGI), 22 dic · el canal prometió el video el 23 dic · **Estado: guion listo en `cola/2027-01-02-1-payback-3-mapa.md` (sábado 2 ene, mañana: Short de comentario).** Dato verificado: más de 1,000 km² (Apex Designs y GamingonPhone) contra 75.84 km² de GTA V (TheGamer y GamesRadar). La tarea de la noche del 1 ene escribe solo el #2 del 2 ene. Ese guion es solo para el 2 ene: no lo uses antes aunque sea el más antiguo de la cola. Al publicar, avisa a Dany y borra este punto.
+- **Payback 3 — mapa de "1,000k"** · comentario `UgyxiAy2wTzTSoeWk2Z4AaABAg` en "GTA VI: ni sus creadores lo han visto TODO" (QcCVjezDMGI), 22 dic · el canal prometió el video el 23 dic · **Estado: guion listo en `cola/2026-12-27-1-payback-3-mapa.md`: sale HOY domingo 27 en la mañana (Dany lo adelantó, excepción a "solo sábados").** Habla del juego, no de GTA (GTA V solo como medida una vez). Winning Eleven pasó a `2026-12-29-1`. Al publicar, avisa a Dany para que le conteste y marca aquí "publicado 2026-12-27".
 
 ## 2026-11-15
 
