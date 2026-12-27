@@ -61,3 +61,5 @@ Video relacionado: Zelda Ocarina iba a ser en primera persona 👁️ (https://y
 ## Publicación
 - Zapier: falló 2 veces (16:2x ET, "429 Too Many Requests"); el video no apareció en el canal.
 - Respaldo Metricool: programado el 27 dic 2026 a las 4:45 pm hora del Este (la hora de la regla 17, 4:30 pm, ya casi pasaba). ID 488846701 · https://app.metricool.com/planner/calendar?blogId=8066507&openWithPostUuid=-7142480710401176262
+- Metricool: a las 4:45 pm dio ERROR "You have reached your Metricool account limit." Tercer intento con Zapier (4:50 pm ET): 429 otra vez.
+- Quedó en shorts/pendientes/2026-12-27-2-zelda-awakening-ladron.mp4 (+ .txt) para subirlo a mano.
