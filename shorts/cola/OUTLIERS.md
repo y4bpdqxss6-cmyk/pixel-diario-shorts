@@ -4,7 +4,9 @@ Un outlier es un Short con 3 veces o más las vistas normales de su canal. Se co
 
 ## ⚠️ Pedidos del público pendientes (léelo antes de escribir la cola)
 
-- **Payback 3 — "tiene un mapa de 1,000k" (comentario `UgyxiAy2wTzTSoeWk2Z4AaABAg`, en "GTA VI: ni sus creadores lo han visto TODO", QcCVjezDMGI, 22 dic).** **El canal le contestó el 23 dic: "preparemos uno, claro que sí".** Es una promesa pública: no se descarta por "juego de nicho" (así se descartó el 26 dic). Va en el próximo Short que responde un comentario: **sábado 2 ene en la mañana** (o antes, si la tarea de la noche lo tiene listo con fuentes). Reglas de siempre: dos fuentes confiables por dato (si "1,000k" o el tamaño del mapa no tiene dos, usa otro dato de Payback 3 que sí las tenga, y dilo así: "nos pediste el mapa de Payback 3…"); burbuja del comentario sin nombre ni foto; dibujo genérico (ciudad, coches y personas por lo que son, nada del juego). Dato a favor: "Cosas que note en Payback³" fue outlier (~3.8×, 15 dic, ver abajo). Al publicar, avisa a Dany para que le conteste con el enlace. Cuando salga, borra este punto.
+Los revisa y los trabaja el analista diario (Dany, 27 dic: "revisa comentarios y trabaja en las peticiones de los subs"). Un pedido se descarta solo si es imposible verificarlo con 2 fuentes, ofensivo o spam; "juego de nicho" no es razón. Cada pedido: fecha, comentario, video, estado.
+
+- **Payback 3 — mapa de "1,000k"** · comentario `UgyxiAy2wTzTSoeWk2Z4AaABAg` en "GTA VI: ni sus creadores lo han visto TODO" (QcCVjezDMGI), 22 dic · el canal prometió el video el 23 dic · **Estado: guion listo en `cola/2027-01-02-1-payback-3-mapa.md` (sábado 2 ene, mañana: Short de comentario).** Dato verificado: más de 1,000 km² (Apex Designs y GamingonPhone) contra 75.84 km² de GTA V (TheGamer y GamesRadar). La tarea de la noche del 1 ene escribe solo el #2 del 2 ene. Ese guion es solo para el 2 ene: no lo uses antes aunque sea el más antiguo de la cola. Al publicar, avisa a Dany y borra este punto.
 
 ## 2026-11-15
 
