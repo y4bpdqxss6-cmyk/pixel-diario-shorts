@@ -57,3 +57,7 @@ RESULTADO: PASA
 - **Grupo:** Nintendo / Game Boy
 
 Video relacionado: Zelda Ocarina iba a ser en primera persona 👁️ (https://youtube.com/shorts/_3nj69txWjQ)
+
+## Publicación
+- Zapier: falló 2 veces (16:2x ET, "429 Too Many Requests"); el video no apareció en el canal.
+- Respaldo Metricool: programado el 27 dic 2026 a las 4:45 pm hora del Este (la hora de la regla 17, 4:30 pm, ya casi pasaba). ID 488846701 · https://app.metricool.com/planner/calendar?blogId=8066507&openWithPostUuid=-7142480710401176262
