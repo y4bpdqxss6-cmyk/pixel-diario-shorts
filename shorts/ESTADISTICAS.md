@@ -918,3 +918,24 @@ Más subs: Creeper iba a ser un cerdo (6; 97 % vista media), Pac-Man (3; 84 %), 
 **Experimento nuevo: E4 · todos los Shorts de 25 a 30 s (70–80 palabras) desde el 27 dic**, para seguir subiendo % visto y likes; se decide con 6 Shorts (≈ 31 dic).
 
 **Problemas:** **cuarta noche seguida sin Short:** "Street Fighter II: ¿Qué pasa si eligen al mismo?" (26 dic) — Zapier 429 dos veces (la tarea reintentó a los 75 s, no a los 10 min de la regla 2 de `INSTRUCCIONES-SHORTS.md`) y Metricool en ERROR por el límite de la cuenta. Quedan 4 Shorts listos sin subir (Mario 3 caballo, GTA VI misión, Resident Evil puerta, Street Fighter II). Calidad nueva: Mario 2 s 0 (personaje cortado por el suelo, nabo borroso).
+
+## 2026-12-28 — Revisión automática (YouTube Analytics vía Zapier)
+
+**Fuentes:** Analytics por video (28 nov–27 dic; llega hasta el **26 dic**), por día, fuentes de tráfico, tipo de contenido y 2 curvas nuevas (GTA VI película, Super Mario Bros. 2); Data API (28 dic, ~16:00 ET) para vistas y likes de los 25 Shorts del 14–28 dic, comentarios y el canal parecido. El 27 dic no hubo revisión. Tablas: `METRICAS-POR-VIDEO.md`; calidad: `CALIDAD.md`.
+
+**Canal (7 días con datos, 20–26 dic, vs 13–19 dic):** **12,384 vistas vs 18,282 (−32 %)** · **likes 80 vs 158 (0.65 vs 0.86 por 100, −24 %)** · subs 11 ganados y 3 perdidos vs 16 y 5 (0.89 vs 0.88 por 1,000: igual). Hoy **70** suscriptores. Tercera semana a la baja; 5 noches seguidas sin segundo Short (23–27 dic). Desde hoy los Shorts del 28 dic al 2 ene están hechos y programados (`programados/PLAN.md`).
+
+**Canal parecido (cambio semanal; antes Crónicas del cartucho, que tiene 562 y queda bajo el rango de 1,000): CULTURA GAMER OG** (`UCE2NlDyQo3Uw1GxUd0XYEhQ`, 1,160 suscriptores, secretos y finales de juegos de los 90 en español). **En 7 días subieron 0 Shorts (el último, el 18 dic); nosotros 4 publicados + 1 programado.** Sus 20 Shorts del 23 nov–18 dic: ~2,240 vistas y **2.3 likes por 100**, de 29 a 46 s; nuestros 15 del 14–26 dic: ~1,240 vistas y ~0.8 likes por 100, de 26 a 35 s. **Lo que hacen distinto:** sus 3 Shorts con más vistas son "el final secreto" de un clásico de maquinita o SNES (Los Simpsons de arcade 4,374, Turtles in Time 3,434, X-Men 3,240): enseñan algo que el jugador de niño casi nunca vio, con la imagen del juego de por medio. Va con E3 (clásicos de los 90) y E5; no hace falta otro experimento.
+
+**Experimentos y pruebas decididos hoy:**
+- *E2 (bucle que no se nota):* 6 con 48 h → **SE QUITA.** 67 % vs 67 % visto, 0.94 vs 0.79 subs por 1,000 (+19 %, meta +30 %), 0.75 vs 0.83 likes por 100. El final pierde menos gente (9–26 % vs 39–45 %) pero no sube el visto ni los subs.
+- *E3 (clásico de los 90) y E4 (25–30 s):* 0 con 48 h (Doom Parte 1 y Payback 3 son los primeros; cuentan el 29–30). Bien aplicados en todos los programados hasta el 2 ene.
+- *Series (Dany):* 7 partes → **0.35 vs 0.99 subs por 1,000 (−65 %)**, likes −10 %, vistas −4 %. Propuesta para Dany: 1 serie por semana.
+- *Render 3D:* 4 vs 22 → sin diferencia (0.87 vs 0.81 subs, 65 % vs 68 % visto).
+- *"¿Qué pasa si…?" (3), comentario (1 con 48 h; Payback cuenta mañana):* faltan datos.
+
+**Experimento nuevo: E5 · uno de cada dos Shorts con "iba a ser otra cosa", sin "lo has hecho mal toda la vida"** (desde los guiones del 3 ene): en 99 Shorts es la fórmula con más likes y más subs a la vez (1.48 por 100 y 1.23 por 1,000; la peor, 0.49 y 0.20). Se decide a más tardar el 10 ene.
+
+**Pedidos del público:** Payback 3 salió el 27 dic (1,109 vistas, 1.1 likes por 100 en 1 día); el canal todavía no le contestó al que lo pidió con el enlace. Nuevo: pregunta del 18 dic en Ms. Pac-Man ("¿los fantasmas no son marcianos?") → guion listo `cola/2027-01-09-1-pac-man-monstruos.md` (sábado 9 ene; en la maquinita y los primeros manuales se llamaban "monstruos", 2 fuentes). Sin comentarios nuevos desde el 22 dic.
+
+**Problemas:** Zapier solo deja 1 subida al día; Doom Parte 2 (hoy, noche) depende de que Dany la suba. Mario 3 caballo, GTA VI misión y Resident Evil puerta siguen sin salir. Calidad nueva: Payback 3 con el mismo mapa quieto del s 0 al 10, y Payback/Doom con solo 13 cambios y huecos de 5.3–5.5 s (al borde del medidor); chips encima del personaje en Doom.
