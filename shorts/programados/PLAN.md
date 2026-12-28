@@ -2,12 +2,14 @@
 
 Todos están hechos. Horas: 11:30 am y 7:30 pm hora del Este (Dany eligió 7:30 pm para la noche).
 Zapier solo deja 1 subida al día (la siguiente sale "throttled"); Metricool está en el límite de la cuenta. Por eso: 1 al día con Zapier, programado; el resto los programa Dany desde YouTube Studio, o Metricool si se libera.
+**Prueba del límite (28 dic, 2:45 pm ET):** 5 h después de la única subida del día (Zelda, 9:25 am) Zapier sigue en 429: no es un bloqueo de unas horas. Por ahora, 1 subida al día.
+
 Enlace de cada video: https://raw.githubusercontent.com/y4bpdqxss6-cmyk/pixel-diario-shorts/main/<archivo>
 
 | Día | Hora (ET) | Título | Archivo | Estado |
 |---|---|---|---|---|
-| Lun 28 dic | 11:30 am | Doom NO te deja mirar arriba ⬆️ (Parte 1) | `shorts/2026-12-28-doom-mirar-arriba.mp4` | Lo sube Dany (28 dic) |
-| Lun 28 dic | 7:30 pm | Doom: ¿Qué pasa si te disparan de lado? 👀 (Parte 2) | `shorts/2026-12-28-doom-cara.mp4` | pendiente |
+| Lun 28 dic | 11:30 am | Doom NO te deja mirar arriba ⬆️ (Parte 1) | `shorts/2026-12-28-doom-mirar-arriba.mp4` | Subido por Dany (akITkRX40_w) |
+| Lun 28 dic | 7:30 pm | Doom: ¿Qué pasa si te disparan de lado? 👀 (Parte 2) | `shorts/2026-12-28-doom-cara.mp4` | Lo sube Dany (Zapier 429 a las 2:45 pm) |
 | Mar 29 dic | 11:30 am | Winning Eleven tenía un Roberto LARCOS ⚽ | `shorts/2026-12-29-winning-eleven-larcos.mp4` | pendiente |
 | Mar 29 dic | 7:30 pm | Street Fighter II: ¿Qué pasa si eligen al mismo? 🥊 | `shorts/pendientes/2026-12-26-2-street-fighter-mismo-luchador.mp4` | pendiente |
 | Mié 30 dic | 11:30 am | Zelda Link's Awakening: ¿Qué pasa si robas en la tienda? 🏪 | `shorts/pendientes/2026-12-27-2-zelda-awakening-ladron.mp4` | PROGRAMADO en YouTube (TllPCmQqMx0) |
