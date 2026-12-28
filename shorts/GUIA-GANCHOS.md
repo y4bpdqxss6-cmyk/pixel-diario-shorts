@@ -135,7 +135,9 @@ Por qué: las vistas se duplicaron pero los suscriptores casi no (9 → 16 por s
 
 YouTube no deja ponerlo por la API: lo pone Dany en la app en 20 segundos. En el aviso de cada Short nuevo, la tarea de producción agrega una línea **"Video relacionado: título (enlace)"** con el Short a enlazar: en una serie, la Parte 2 enlaza a la Parte 1 (y le pide a Dany que, al salir la Parte 2, cambie el de la Parte 1 para que apunte a la Parte 2); en un Short suelto, el Short del canal con más vistas del mismo juego o franquicia, y si no hay, el más visto de los últimos 30 días.
 
-## Prueba de gancho y duración (Dany, 12 dic; dura hasta el 26 dic)
+## Prueba de gancho y duración (Dany, 12–26 dic; TERMINADA)
+
+**Resultado (26 dic, 13 cortos contra 11 largos con 48 h+):** 25-30 s: 72 % visto, 0.91 likes por 100, 46 % se queda, 0.81 subs por 1,000; 30-40 s: 64 %, 0.72, 49 %, 0.83. La caída de los s 4-8 sigue igual en los dos grupos (en casi todos es la más fuerte, entre 12 % y 35 % de la gente). **Se queda:** puntos 1 y 2 (cuadro 0 y segunda sorpresa) siempre; la duración pasa a 25-30 s todos los días como experimento E4 (ver "Experimentos en curso"). El punto 3 y la nota "Prueba corta" ya no aplican.
 
 Por qué: solo 44 % de las vistas se quedan a ver (YouTube Analytics, 12 nov–11 dic) y en el video más visto (Mario 3) mucha gente se va entre el s 4 y el s 8, justo después del gancho.
 
