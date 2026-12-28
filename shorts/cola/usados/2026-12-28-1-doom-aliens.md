@@ -1,3 +1,5 @@
+**descartado (truco repetido: Donkey Kong iba a ser de Popeye, 22 nov — juego que iba a ser de una licencia famosa y terminó con personajes propios). 28 dic.**
+
 # Guion en cola — 2026-12-28 #1 (lunes, serie, mañana): Doom casi fue un juego de ALIENS 👽 (Parte 1)
 
 **Título:** Doom casi fue un juego de ALIENS 👽 (Parte 1) (44 caracteres)
