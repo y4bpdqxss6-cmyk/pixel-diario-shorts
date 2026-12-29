@@ -31,3 +31,6 @@ RESULTADO: PASA
 - **Grupo:** PlayStation
 
 Video relacionado: Mario esconde una canción si no juegas 🎵 (https://youtube.com/shorts/MZY5lFQQFAY)
+
+## Publicación
+- Programado con Zapier el 29 dic a las 3:10 am ET para el 29 dic a las 11:30 am ET. ID f2dGEFfVXzM · https://www.youtube.com/watch?v=f2dGEFfVXzM

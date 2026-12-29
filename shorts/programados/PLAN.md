@@ -9,8 +9,8 @@ Enlace de cada video: https://raw.githubusercontent.com/y4bpdqxss6-cmyk/pixel-di
 | Día | Hora (ET) | Título | Archivo | Estado |
 |---|---|---|---|---|
 | Lun 28 dic | 11:30 am | Doom NO te deja mirar arriba ⬆️ (Parte 1) | `shorts/2026-12-28-doom-mirar-arriba.mp4` | Subido por Dany (akITkRX40_w) |
-| Lun 28 dic | 7:30 pm | Doom: ¿Qué pasa si te disparan de lado? 👀 (Parte 2) | `shorts/2026-12-28-doom-cara.mp4` | Lo sube Dany (Zapier 429 a las 2:45 pm) |
-| Mar 29 dic | 11:30 am | Winning Eleven tenía un Roberto LARCOS ⚽ | `shorts/2026-12-29-winning-eleven-larcos.mp4` | pendiente |
+| Lun 28 dic | 7:30 pm | Doom: ¿Qué pasa si te disparan de lado? 👀 (Parte 2) | `shorts/2026-12-28-doom-cara.mp4` | Subido por Dany (aoUowkbdbC8) |
+| Mar 29 dic | 11:30 am | Winning Eleven tenía un Roberto LARCOS ⚽ | `shorts/2026-12-29-winning-eleven-larcos.mp4` | PROGRAMADO (f2dGEFfVXzM) |
 | Mar 29 dic | 7:30 pm | Street Fighter II: ¿Qué pasa si eligen al mismo? 🥊 | `shorts/pendientes/2026-12-26-2-street-fighter-mismo-luchador.mp4` | pendiente |
 | Mié 30 dic | 11:30 am | Zelda Link's Awakening: ¿Qué pasa si robas en la tienda? 🏪 | `shorts/pendientes/2026-12-27-2-zelda-awakening-ladron.mp4` | PROGRAMADO en YouTube (TllPCmQqMx0) |
 | Mié 30 dic | 7:30 pm | Mortal Kombat le puso EDAD a los juegos 🔞 | `shorts/2026-12-30-mortal-kombat-clasificacion.mp4` | pendiente |
