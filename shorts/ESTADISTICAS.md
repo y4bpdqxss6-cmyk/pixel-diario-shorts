@@ -941,3 +941,23 @@ Más subs: Creeper iba a ser un cerdo (6; 97 % vista media), Pac-Man (3; 84 %), 
 **Problemas:** Zapier solo deja 1 subida al día; Doom Parte 2 (hoy, noche) depende de que Dany la suba. Mario 3 caballo, GTA VI misión y Resident Evil puerta siguen sin salir. Calidad nueva: Payback 3 con el mismo mapa quieto del s 0 al 10, y Payback/Doom con solo 13 cambios y huecos de 5.3–5.5 s (al borde del medidor); chips encima del personaje en Doom.
 
 *28 dic, 6:40 pm ET — segunda corrida de la revisión el mismo día:* la revisión completa ya se hizo a las 3:39 pm (arriba); no se repite ni se agrega experimento (E3, E4 y E5 activos = 3). Comentarios revisados de nuevo: nada nuevo desde el 22 dic. Doom Parte 2 todavía no aparece en el canal a esta hora (ya avisado: depende de que Dany la suba).
+
+## 2026-12-29 — Revisión automática (YouTube Analytics vía Zapier)
+
+**Fuentes:** Analytics por video (29 nov–28 dic; llega hasta el **27 dic**), por día, fuentes de tráfico, tipo de contenido y 1 curva nueva (Payback 3); Data API (29 dic, ~18:40 ET) para vistas y likes de los 25 Shorts del 14–29 dic, comentarios y el canal parecido. Tablas: `METRICAS-POR-VIDEO.md`; calidad: `CALIDAD.md`.
+
+**Canal (7 días con datos, 21–27 dic, vs 14–20 dic):** **11,347 vistas vs 18,289 (−38 %)** · likes 84 vs 156 (**0.74 vs 0.85 por 100**) · subs 10 ganados y 2 perdidos vs 16 y 6 (0.88 vs 0.87 por 1,000: igual; netos +8 vs +10). Hoy **72** suscriptores (+2 desde ayer). Lo nuevo: desde el 28 dic vuelven a salir 2 Shorts al día (Dany subió las dos partes de Doom) y Winning Eleven arrancó con 735 vistas en ~7 h, el mejor arranque de la semana.
+
+**Canal parecido (el mismo de ayer, semana 28 dic–3 ene): CULTURA GAMER OG** (`UCE2NlDyQo3Uw1GxUd0XYEhQ`). 1,160 suscriptores (igual que ayer; nosotros +2). En 7 días: 0 Shorts ellos (el último, 18 dic), 8 nosotros. Sus 12 Shorts de diciembre: ~2,210 vistas y 2.1 likes por 100; nuestros 15–27 dic: ~1,240 y ~0.8. **Lo nuevo de hoy:** también subieron 3 videos largos de 4 min (recopilaciones de sus Shorts: "4 juegos de los 90 que rompieron la cuarta pared", "IA que se rebeló (Part 1)", "La guerra publicitaria") y sacaron **4, 118 y 191 vistas**, contra 1,000–3,500 de sus Shorts. Con ~1,000 suscriptores, el video largo que junta Shorts casi no se ve: va como dato para el plan de video largo (regla de Dany del 12 dic); no cambia nada hoy. Crónicas del cartucho (el anterior) sigue en 562 y bajó a 1 Short cada 1–2 días desde el 24 dic.
+
+**Experimentos y pruebas (nada se decide hoy):**
+- *E3 (clásico de los 90):* 0 de 4 con 48 h. Doom Parte 1 cuenta mañana; Doom Parte 2 y Winning Eleven el 30–31.
+- *E4 (25–30 s):* 1 de 6. Payback 3: 81 % visto, 1.0 likes por 100, 0.92 subs por 1,000 (vs 64 %, 0.72 y 0.83 de los largos). **Doom Parte 2 quedó en 23.9 s**: se aclaró en la guía que nunca se publica de menos de 25 s.
+- *E5:* empieza con los guiones del 3 ene.
+- *Comentarios:* 2 con 48 h (Pokémon 0 y Payback); falta el tercero (9 ene). *"¿Qué pasa si…?":* sigue en 3 con 48 h. *Series y GTA VI:* sin datos nuevos.
+
+**Experimento nuevo:** ninguno (ya hay 3 activos: E3, E4, E5).
+
+**Pedidos del público:** nada nuevo (50 hilos revisados; el último comentario del público es del 22 dic). Payback 3 a las 48 h: 1,161 vistas, 1 suscriptor; el canal todavía no le contestó al que lo pidió con el enlace. Pac-Man monstruos sigue con guion listo para el sábado 9 ene.
+
+**Problemas:** Street Fighter II (hoy, 7:30 pm) no está programado: depende de que Dany lo suba; también Mortal Kombat (30 noche), Crash ×2 (31), Mew y Resident Evil 2 (1 ene) y los dos del 2 ene (Zapier, 1 subida al día). Doom Parte 2 salió de 23.9 s (debajo de E4). Calidad nueva: chip "PARTE 2/2" cortado por la orilla (Doom P2 s 3) y la tarjeta de Winning Eleven debajo del chip y del subtítulo con el zoom (s 5); Winning Eleven tiene solo 8 cambios de imagen.

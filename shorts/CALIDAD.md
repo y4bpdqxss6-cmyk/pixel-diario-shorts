@@ -1,27 +1,26 @@
 # Calidad de los Shorts — Pixel Diario
 
-Revisión: **2026-12-28** (analista automático). Ritmo medido con `shorts/medir_ritmo.sh` en los Shorts publicados desde la revisión anterior (Payback 3, 27 dic; Doom Parte 1, 28 dic); cuadros en el s 0, 3, 5, 10, 20 y el último. Volumen con `volumedetect`. Curvas nuevas: GTA VI película (25 dic) y Super Mario Bros. 2 (26 dic). Payback y Doom todavía no tienen curva (Analytics llega al 26 dic).
+Revisión: **2026-12-29** (analista automático). Ritmo medido con `shorts/medir_ritmo.sh` en los Shorts publicados desde la revisión anterior (Doom Parte 2, 28 dic noche; Winning Eleven, 29 dic); cuadros en el s 0, 3, 5, 7, 10, 20 y el último. Volumen con `volumedetect`. Curva nueva: Payback 3 (27 dic). Doom Parte 1, Doom Parte 2 y Winning Eleven todavía no tienen curva (Analytics llega al 27 dic).
 
-## Dónde se va la gente (curvas nuevas)
+## Dónde se va la gente (curva nueva)
 
 De los que seguían viendo al empezar cada tramo, qué parte se fue:
 
 | Short | % visto | Caída más fuerte | Último 10 % |
 |---|---|---|---|
-| GTA VI película (25 dic, 33 s, E2) | 58 % | **s 4–7: se va 31 %** | 15 % |
-| Super Mario Bros. 2 (26 dic, 27 s, E2, 3D) | 58 % | **s 5–9: se va 41 %** | 21 % |
+| Payback 3 (27 dic, 27 s, comentario, E4) | 81 % | **s 4.6–7.8: se va 22 %** | 14 % |
 
-- La caída más fuerte sigue en el s 4–8 en los 3 últimos con curva (robar coches 35 %, película 31 %, Mario 2 41 %): es la caída más repetida del canal.
+- Cuarta curva seguida con la caída más fuerte en el s 4–8 (robar coches 35 %, película 31 %, Mario 2 41 %, Payback 22 %). Payback pierde menos ahí: el mismo mapa sigue en pantalla del s 0 al 10 (regla 7), aunque se ve quieto.
 
 ## Medidor de ritmo y volumen
 
-- **Payback 3 (27 dic, 26.3 s):** 13 cambios, hueco 5.5 s, se mueve en el cuadro 0 → PASA (justo en el límite). Volumen −16.2 / −1.4 dB.
-- **Doom Parte 1 (28 dic, 25.6 s):** 13 cambios, hueco 5.3 s, se mueve en el cuadro 0 → PASA (al borde). Volumen −16.4 / −1.4 dB.
-- Los 45 últimos Shorts PASAN, pero los dos nuevos tienen la mitad de cambios que Mario 2 (27).
+- **Doom Parte 2 (28 dic, 23.9 s):** 10 cambios, hueco 4.7 s, se mueve en el cuadro 0 → PASA. Volumen −16.5 / −1.3 dB. **Duración debajo de E4 (25–30 s).**
+- **Winning Eleven (29 dic, 26.1 s):** **8 cambios**, hueco 5.2 s, se mueve en el cuadro 0 → PASA (el que menos cambios tiene desde el 29 nov). Volumen −16.4 / −1.2 dB.
+- Los 47 últimos Shorts PASAN, pero los 4 últimos tienen 8–13 cambios (Mario 2 tuvo 27): punto 2 de "Calidad" en la guía, sigue sin corregirse.
 
 ## Problemas nuevos (cuadros)
 
-1. **Payback 3, s 0–10: el mismo mapa con la misma composición en los cuadros del s 0, 3, 5 y 10;** solo cambia el subtítulo y entra el tanque en el s 10. Se ve quieto aunque el medidor pase. → punto 2 de "Calidad" en la guía.
-2. **Doom Parte 1, s 3–5: los chips "PARTE 1/2" e "INTENTO 2" quedan encima del cuerpo del personaje;** en el s 10 Glitch y su globo tapan la cabeza del marine (punto 5 de la guía, ya anotado).
+1. **Doom Parte 2, s 3: el chip "PARTE 2/2" se sale por la orilla derecha** (se lee "PARTE 2/"). → punto 3 de la guía.
+2. **Winning Eleven, s 5: con el zoom, la tarjeta del jugador pasa debajo del chip "DEFENSA · 6" y del subtítulo:** el "6" del chip queda encima del "6" de la tarjeta y la caja tapa la camiseta. → punto 3 de la guía.
 
-Sin problemas en: subtítulos (3–6 palabras, sin pasar del 85 %), burbuja del comentario sin nombre ni foto (Payback), bucle con el cuadro del inicio, volumen parejo.
+Sin problemas en: cuadro 0 con el objeto del gancho grande y completo (la cara con la barra de vida; la tarjeta "R. LARCOS"), subtítulos de 3–6 palabras, bucle con el cuadro del inicio, volumen parejo, personajes por lo que son (marine → soldado; demonio → criatura con cuernos; futbolista genérico).
