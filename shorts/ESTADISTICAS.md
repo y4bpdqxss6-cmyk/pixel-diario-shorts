@@ -961,3 +961,24 @@ Más subs: Creeper iba a ser un cerdo (6; 97 % vista media), Pac-Man (3; 84 %), 
 **Pedidos del público:** nada nuevo (50 hilos revisados; el último comentario del público es del 22 dic). Payback 3 a las 48 h: 1,161 vistas, 1 suscriptor; el canal todavía no le contestó al que lo pidió con el enlace. Pac-Man monstruos sigue con guion listo para el sábado 9 ene.
 
 **Problemas:** Street Fighter II (hoy, 7:30 pm) no está programado: depende de que Dany lo suba; también Mortal Kombat (30 noche), Crash ×2 (31), Mew y Resident Evil 2 (1 ene) y los dos del 2 ene (Zapier, 1 subida al día). Doom Parte 2 salió de 23.9 s (debajo de E4). Calidad nueva: chip "PARTE 2/2" cortado por la orilla (Doom P2 s 3) y la tarjeta de Winning Eleven debajo del chip y del subtítulo con el zoom (s 5); Winning Eleven tiene solo 8 cambios de imagen.
+
+## 2026-12-30 — Revisión automática (YouTube Analytics vía Zapier)
+
+**Fuentes:** Analytics por video (30 nov–29 dic; llega hasta el **28 dic**), por día, fuentes de tráfico, tipo de contenido y 2 curvas nuevas (Doom Parte 1 y 2); Data API (30 dic, ~18:40 ET) para vistas y likes de los 88 Shorts del 30 nov–30 dic, lista de subidas (públicos y programados), comentarios y canal parecido. Tablas: `METRICAS-POR-VIDEO.md`; calidad: `CALIDAD.md`.
+
+**Canal (7 días con datos, 22–28 dic, vs 15–21 dic):** **10,936 vistas vs 18,326 (−40 %)** · likes 87 vs 135 (**0.80 vs 0.74 por 100, +8 %**) · subs 12 ganados y 2 perdidos vs 15 y 5 (**1.10 vs 0.82 por 1,000, +34 %**; netos +10 y +10). Hoy **72** suscriptores (igual que ayer). Lo nuevo: menos vistas, pero cada vista rinde más (likes y subs por vista arriba). Doom Parte 2 lleva 2 subs con 46 h (2.1 por 1,000). Ya salieron Street Fighter II (29, noche) y Zelda (30, mañana).
+
+**Canal parecido (cambio: CULTURA GAMER OG lleva 12 días sin subir nada, ya no sirve para comparar): El Curioso** (`UCwKYp0bp8SagvB34LBRW2-g`), 9,540 suscriptores, secretos y curiosidades de juegos en español (Mario 64, Pokémon, Minecraft, Zelda). **En 7 días subió ~33 Shorts (5 al día: 8 am, 11 am, 2 pm, 4 pm y 6 pm ET); nosotros 8.** Sus 28 Shorts del 23–28 dic: mitad con más de ~31,000 vistas (promedio 74,500, jalado por uno de 777 k), **~3.2 likes por 100**, todos de **35 a 40 s**; nuestros 8 del 22–29 dic: ~1,050 vistas y ~0.8 likes por 100, de 24 a 32 s. **Lo que hacen distinto:** el título señala UN objeto concreto del juego con "Este/esta" y le pone una contradicción al final: "Este nido de Pokémon NUNCA se prende (y no está roto)" 46 k, "Esta estructura de Minecraft está mal" 33 k, "La vida de Mario 64 que se escapa por la pared" 38 k. Y la frecuencia (5 al día). Ni el título (regla 1 de Dany: nombre famoso al inicio) ni la frecuencia los cambia el analista: van como propuesta. Ojo: sus Shorts duran 35–40 s y les va bien; E4 (25–30 s) sigue porque en este canal los cortos se ven más completos.
+
+**Experimentos y pruebas (nada se decide hoy):**
+- *E3 (clásico de los 90):* 1 de 4 con 48 h (Doom Parte 1: 0.6 likes por 100, 0 subs). Lectura temprana con los 4 publicados: 0.81 vs 0.76 likes por 100 (+6 %, la meta es +30 %). Por ahora no sube los likes. Se decide a más tardar el 3 ene.
+- *E4 (25–30 s):* 2 de 6 (Payback, Doom Parte 1): 71 % vs 64 % visto, 0.80 vs 0.72 likes por 100, 0.43 vs 0.83 subs por 1,000.
+- *E5:* empieza con los guiones del 3 ene.
+- *Series (Dany):* 8 partes → **0.30 vs 0.95 subs por 1,000 (−68 %)**, likes −16 %. Sigue la propuesta: 1 serie por semana.
+- *"¿Qué pasa si…?" (termina mañana):* sigue en 3 con 48 h; Doom Parte 2, Street Fighter II y Zelda cuentan el 31 dic–1 ene. *Comentarios:* sigue en 2. *3D:* sin datos nuevos.
+
+**Experimento nuevo:** ninguno (ya hay 3 activos: E3, E4, E5). Los Shorts hasta el 2 ene ya están hechos; lo que cambie entra con los guiones del 3 ene.
+
+**Pedidos del público:** nada nuevo (50 hilos revisados; el último comentario del público sigue siendo del 22 dic). Payback 3: el canal todavía no le contestó al que lo pidió con el enlace (solo la promesa del 23 dic). Pac-Man monstruos: guion listo para el sábado 9 ene.
+
+**Problemas:** **Crash Parte 1 (mañana 31 dic, 11:30 am), Mew (1 ene) y Mario 64 (2 ene) no están subidos** (no aparecen ni como programados en la lista de subidas); los sube Dany. Si Crash Parte 1 no sale, la Parte 2 (programada a las 7:30 pm) sale sola. Calidad: se repite el zoom que mete la caja debajo del subtítulo y fuera del 85 % del ancho (Mortal Kombat edad s 5–7; ya en el punto 3 de la guía).
