@@ -982,3 +982,25 @@ Más subs: Creeper iba a ser un cerdo (6; 97 % vista media), Pac-Man (3; 84 %), 
 **Pedidos del público:** nada nuevo (50 hilos revisados; el último comentario del público sigue siendo del 22 dic). Payback 3: el canal todavía no le contestó al que lo pidió con el enlace (solo la promesa del 23 dic). Pac-Man monstruos: guion listo para el sábado 9 ene.
 
 **Problemas:** **Crash Parte 1 (mañana 31 dic, 11:30 am), Mew (1 ene) y Mario 64 (2 ene) no están subidos** (no aparecen ni como programados en la lista de subidas); los sube Dany. Si Crash Parte 1 no sale, la Parte 2 (programada a las 7:30 pm) sale sola. Calidad: se repite el zoom que mete la caja debajo del subtítulo y fuera del 85 % del ancho (Mortal Kombat edad s 5–7; ya en el punto 3 de la guía).
+
+## 2026-12-31 — Revisión automática (YouTube Analytics vía Zapier)
+
+**Fuentes:** Analytics por video (1–30 dic; llega hasta el **29 dic**), por día, fuentes de tráfico, tipo de contenido y 2 curvas nuevas (Winning Eleven y Street Fighter II); Data API (31 dic, ~18:50 ET) para vistas y likes de los 27 Shorts del 15–30 dic, lista de subidas (públicos y programados), comentarios y canal parecido. Tablas: `METRICAS-POR-VIDEO.md`; calidad: `CALIDAD.md`.
+
+**Canal (7 días con datos, 23–29 dic, vs 16–22 dic):** **10,382 vistas vs 17,947 (−42 %)** · likes 76 vs 126 (**0.73 vs 0.70 por 100**) · subs 9 ganados y 2 perdidos vs 14 y 5 (**0.87 vs 0.78 por 1,000**; netos +7 y +9). Hoy **73** suscriptores (+1). Lo nuevo: con 2 Shorts al día otra vez, el canal volvió a ~1,830 vistas diarias el 28–29 dic (25–27 dic, con 1 al día: ~1,170). Mortal Kombat edad arrancó con 1.4 likes por 100 en 24 h, el mejor arranque desde Ms. Pac-Man.
+
+**Canal parecido (el mismo de ayer; se cambia la semana que viene): El Curioso** (`UCwKYp0bp8SagvB34LBRW2-g`): **10,100 suscriptores (+560 en un día)**. Sigue con 5 Shorts al día (15 del 28 al 31 dic); nosotros 5 en esos días. Mediana de esos 15: ~48,000 vistas y **~3 likes por 100**, de 34 a 40 s; los nuestros del 28–30 dic: ~930 vistas y ~1.0. **Lo distinto de hoy:** su Short más grande de la semana (2.19 M vistas, 66 k likes, **1,683 comentarios**) es "Pidieron CORTAR a los gatos de este juego... y el estudio respondió así", y el que más comenta después es un reto al que mira ("¿Jugarías a este juego de VR mortal?", 72). Retan o ponen a elegir al público; nosotros llevamos 9 días sin un solo comentario del público. De ahí sale E6.
+
+**Experimentos y pruebas:**
+- *E3 (clásico de los 90): SE QUITA.* 4 con 48 h (Doom ×2, Winning Eleven, Street Fighter II) vs 21 sin E3 del 15–27 dic: 0.74 vs 0.75 likes por 100 (Data API 0.86 vs 0.75, +15 %; meta +30 %), **881 vs 1,275 vistas (−31 %)**, 0.57 vs 0.90 subs por 1,000.
+- *E4 (25–30 s): SIGUE, 4 de 6.* 74 % vs 64 % visto (+10 puntos), 0.79 vs 0.72 likes (+10 %), **0.27 vs 0.83 subs por 1,000**. Se decide a más tardar el 3 ene.
+- *E5:* empieza con los guiones del 3 ene.
+- *"¿Qué pasa si…?" (Dany, terminó hoy):* 5 con 48 h vs 10 sin él: **1.01 vs 0.73 subs por 1,000 (+38 %)**, 0.62 vs 0.75 likes por 100 (−17 %), 73 % vs 68 % visto. Propuesta: una semana más, 1 al día.
+- *Series:* 9 partes: 0.48 vs 0.87 subs por 1,000 (−45 %). Sigue la propuesta: 1 por semana.
+- *Comentarios, 3D:* sin datos nuevos.
+
+**Experimento nuevo: E6** — en el Short de la noche, el comentario fijado reta a adivinar el porqué con 2 opciones y la respuesta sale en el video. Ya va en Resident Evil 2 (1 ene) y Ermac (2 ene) en `programados/PLAN.md`. Se mide en comentarios por 1,000 vistas y likes por 100 contra el Short de la mañana.
+
+**Pedidos del público:** nada nuevo (50 hilos; el último comentario del público sigue siendo del 22 dic). Payback 3: el canal todavía no le contestó al que lo pidió con el enlace. Pac-Man monstruos: guion listo para el sábado 9 ene.
+
+**Problemas:** **Crash Parte 1 no salió hoy** (no estaba subido) y la Parte 2 sale sola a las 7:30 pm; se avisó a Dany a las 6:45 pm. Mew (1 ene) y Mario 64 (2 ene) siguen sin subir. Calidad: se repite por cuarta vez el zoom que saca el dibujo por la orilla (Crash Parte 1 s 3–5).
