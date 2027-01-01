@@ -1,6 +1,6 @@
 # Calidad de los Shorts — Pixel Diario
 
-Revisión: **2026-12-31** (analista automático). Desde la revisión anterior solo salió Mortal Kombat edad (30 dic, noche), revisado ayer. Hoy se revisan los dos de Crash (Parte 1, que no salió, y Parte 2, que sale hoy 7:30 pm): medidor, y cuadros en el s 0, 3, 5, 10, 20 y el último. Curvas nuevas: Winning Eleven y Street Fighter II (Analytics llega al 29 dic).
+Revisión: **2027-01-01** (analista automático). Desde la revisión anterior no salió ningún Short nuevo (Mew no se subió; Crash Parte 2 se revisó ayer). Hoy se revisan los dos que salen ya programados: Resident Evil 2 (hoy 7:30 pm) y Mortal Kombat Ermac (2 ene, 7:30 pm): medidor y cuadros en el s 0, 3, 5, 10, 20 y el último. Curvas nuevas: Zelda ladrón y Mortal Kombat edad (Analytics hasta el 31 dic).
 
 ## Dónde se va la gente (curvas nuevas)
 
@@ -8,21 +8,22 @@ De los que seguían viendo al empezar cada tramo, qué parte se fue:
 
 | Short | % visto | Caída más fuerte | Último 10 % |
 |---|---|---|---|
-| Winning Eleven (29 dic, 27 s, E3, E4) | 68 % | **s 4.3–6.2: se va 18 %**; después baja parejo hasta la mitad (s 6–13: se va otro 40 %) | 16 % |
-| Street Fighter II (29 dic, 26 s, qué pasa si, E3, E4) | **85 %** | **s 1–2.3: se va 15 %**; segunda s 4.7–6.2 (se va 13 %) | 5 % |
+| Zelda ladrón (30 dic, 28 s, qué pasa si, E4) | 80 % | **s 4.5–5.6: se va 15 %** | 21 % |
+| Mortal Kombat edad (30 dic, 29 s, E3, E4; 47 h) | 82 % | **s 4.4–6.1: se va 18 %** | 21 % |
 
-- Winning Eleven: séptima curva seguida con la caída más fuerte en el s 4–8 (ya es la regla 7 de "Aprendizajes"). Tiene solo 8 cambios de imagen (anotado ayer).
-- Street Fighter II es la primera curva en semanas donde la caída más fuerte es antes del s 3, y a cambio casi nadie se va del s 13 al final (de 0.69 a 0.62): el mejor final del mes. Es un solo video: se mira si se repite.
+- Novena y décima curva seguidas con la caída más fuerte en el s 4–8 (regla 7 de "Aprendizajes"). En los dos, la gente que llega al s 10 casi toda se queda hasta el final.
+- El último 10 % pierde 21 % en los dos (Street Fighter II, 5 %): el final de Zelda y Mortal Kombat no engancha con el bucle como el de Street Fighter II.
 
 ## Medidor de ritmo
 
-- **Crash Parte 2 (hoy 7:30 pm):** hueco 5.3 s, se mueve en el cuadro 0 → PASA (al borde, como Payback y Doom Parte 1: punto 2 de "Calidad" en la guía).
-- **Crash Parte 1 (no salió):** hueco 4.6 s, se mueve en el cuadro 0 → PASA.
+- **Resident Evil 2 (hoy):** 25.1 s, 12 cambios, hueco 5.2 s, se mueve en el cuadro 0 → PASA (al borde, como Crash Parte 2, Payback y Doom Parte 1).
+- **Mortal Kombat Ermac (2 ene):** 25.4 s, 14 cambios, hueco 2.4 s → PASA.
 
-## Problemas nuevos (cuadros)
+## Problemas (cuadros)
 
-Ninguno nuevo. Se repite uno que ya está en la guía:
+Ninguno nuevo. Se repiten dos que ya están en la guía:
 
-1. **Crash Parte 1, s 3–5: con el zoom, la fila de 5 colores (rojo, azul, verde, café, naranja) se corta por las dos orillas ("JO", "NARAN").** Mismo error que Mortal Kombat edad, Winning Eleven y Doom Parte 2 → punto 3 de "Calidad" en la guía (cuarto Short seguido).
+1. **Resident Evil 2, s 3: con el zoom, la barra "JUEGO 1: 70%" se sale por la orilla izquierda.** Quinto Short seguido con el zoom que saca algo por la orilla → punto 3 de "Calidad" en la guía (se agregó: revisar el cuadro de la mitad de cada zoom antes de renderizar).
+2. **Ermac, s 20: el globo "¡Existe!" de Glitch tapa la parte de abajo del luchador fantasma** → punto 5 de "Calidad".
 
-Sin problemas en: cuadro 0 con el animal grande y completo y el texto del gancho de 3–4 palabras ("ES UN ANIMAL REAL", "NARANJA POR DESCARTE"), subtítulos de 3–6 palabras, bucle con el cuadro del inicio, chip "PARTE 2/2" dentro de la orilla, personajes por lo que son (Crash → ratón/marsupial gris de diseño propio, sin los colores ni rasgos del personaje; zorro real; mascota y Glitch sin tapar lo que se explica).
+Sin problemas en: cuadro 0 con el objeto del gancho grande y el texto de 3–4 palabras ("LO HICIERON DOS VECES", "EL LUCHADOR FANTASMA"), subtítulos de 2–4 palabras sobre caja oscura, bucle con el cuadro del inicio (los dos terminan en la misma imagen del s 0), chips que no repiten la voz ("70 % LISTO", "PRUEBA DE JUEGO", "FALLAS: +1"), personajes por lo que son (zombi genérico, luchador ninja de diseño propio, sin colores ni rasgos de los personajes).

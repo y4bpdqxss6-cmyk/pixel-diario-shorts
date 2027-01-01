@@ -1004,3 +1004,23 @@ Más subs: Creeper iba a ser un cerdo (6; 97 % vista media), Pac-Man (3; 84 %), 
 **Pedidos del público:** nada nuevo (50 hilos; el último comentario del público sigue siendo del 22 dic). Payback 3: el canal todavía no le contestó al que lo pidió con el enlace. Pac-Man monstruos: guion listo para el sábado 9 ene.
 
 **Problemas:** **Crash Parte 1 no salió hoy** (no estaba subido) y la Parte 2 sale sola a las 7:30 pm; se avisó a Dany a las 6:45 pm. Mew (1 ene) y Mario 64 (2 ene) siguen sin subir. Calidad: se repite por cuarta vez el zoom que saca el dibujo por la orilla (Crash Parte 1 s 3–5).
+
+## 2027-01-01 — Revisión automática (YouTube Analytics vía Zapier)
+
+**Fuentes:** Analytics por video (30 nov–31 dic), por día (hasta el **30 dic**), fuentes de tráfico, tipo de contenido y 2 curvas nuevas (Zelda ladrón, Mortal Kombat edad); Data API (1 ene, ~18:40 ET) para vistas y likes, lista de subidas, comentarios y canal parecido. Tablas: `METRICAS-POR-VIDEO.md`; calidad: `CALIDAD.md`.
+
+**Canal (7 días con datos, 24–30 dic, vs 17–23 dic):** **10,324 vistas vs 16,595 (−38 %)** · likes 88 vs 115 (**0.85 vs 0.69 por 100, +23 %**) · subs 9 ganados y 1 perdido vs 11 y 5 (**0.87 vs 0.66 por 1,000, +32 %**; netos +8 y +6). Hoy **73** suscriptores (igual que ayer). Lo nuevo: menos vistas, pero cada vista deja más likes y más suscriptores que la semana de GTA VI. Llegó el primer comentario del público desde el 22 dic (Crash Parte 2, no es pedido).
+
+**Canal parecido (el mismo desde el 30 dic; se cambia el 6 ene): El Curioso** (`UCwKYp0bp8SagvB34LBRW2-g`): **10,400 suscriptores (+300 desde ayer)**, 15 Shorts del 29 dic al 1 ene (~5 al día; nosotros 4 en esos días). Mediana: **31,041 vistas y 2.2 likes por 100**; nuestros 7 Shorts del 27–31 dic: 981 vistas y 0.9. **Lo distinto de hoy:** **los 15 duran de 34 a 39 s, todos**; los nuestros, 24–29 s desde el 27 dic. Sus títulos nombran un juego famoso y algo que el jugador puede hacer o encontrar ("¿Sabías que puedes cargar a este enemigo en Mario 64?", 36 k; "Cómo domesticar a un Saqueador en Minecraft", 54 k; "¿Sabías que Bowser puede perder solo?", 130 k).
+
+**Experimentos y pruebas:**
+- *E4 (todos de 25–30 s): SE QUITA.* 5 con 48 h (Payback, Doom Parte 1, Winning Eleven, Street Fighter II, Zelda ladrón) vs los 11 largos del 12–25 dic: **75 % vs 64 % visto** (+11 puntos), 0.87 vs 0.72 likes por 100 (+21 %, meta +25 %), **0.22 vs 0.83 subs por 1,000**, 42 % vs 49 % se queda. Con Mortal Kombat edad (47 h): 0.97 likes (+35 %) y 0.37 subs. La duración vuelve a 20–40 s (regla 8). Propuesta para Dany: cambiar la línea 15 de CLAUDE.md.
+- *E5:* sin Shorts todavía (producción en pausa hasta el 3 ene). *E6:* empieza hoy con Resident Evil 2; se mide desde el 4 ene.
+- *"¿Qué pasa si…?" (cerrada):* entra Zelda (0 subs): 6 con 48 h, 0.88 vs 0.73 subs por 1,000 (+20 %; ayer +38 %), 0.70 vs 0.75 likes por 100, 74 % vs 68 % visto.
+- *Series, comentarios, 3D:* sin datos nuevos (Crash Parte 2 es muy nuevo).
+
+**Experimento nuevo: E7** — en el Short que no es de E5, un secreto que el jugador puede probar él mismo y, después del s 18, una frase que dice cómo probarlo. Se mide en subs por 1,000 contra los Shorts de E5; se decide con 4 (≈ 8 ene, a más tardar el 12 ene).
+
+**Pedidos del público:** nada nuevo (1 comentario nuevo, "Nanan a" en Crash Parte 2, no es pedido). Payback 3: el canal todavía no le contestó con el enlace al que lo pidió. Pac-Man monstruos: guion listo para el sábado 9 ene.
+
+**Problemas:** **Mew no salió hoy** (no está subido) y Mario 64 (2 ene, 11:30 am) tampoco está subido; Crash Parte 1 sigue sin salir. Del 3 ene en adelante no hay ningún Short hecho: la producción vuelve el 3 ene a las 9 am ET (pausa aprobada por Dany), y ese día la mañana se hace con la cola vacía. Calidad: se repite por quinta vez el zoom que saca el dibujo por la orilla (Resident Evil 2 s 3).
